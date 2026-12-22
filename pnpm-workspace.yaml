@@ -32,8 +32,11 @@ allowBuilds:
   better-sqlite3: false
   esbuild: true
   lightningcss: true
+  workerd: true
 
 overrides:
+  "cf@1.2.0>miniflare": 5.20261217.0
+  "cf@1.2.0>@cloudflare/runtime-types": 1.0.7
   "@tanstack/query-core": 5.108.9
   isbot: 5.2.1
   systeminformation: ^5.33.16

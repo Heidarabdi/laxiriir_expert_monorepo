@@ -6,6 +6,7 @@ import {
 	Link,
 	Outlet,
 	Scripts,
+	useLocation,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { ThemeProvider } from "next-themes";
@@ -43,6 +44,12 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 
 function RootApplication() {
 	const { queryClient } = Route.useRouteContext();
+	const pathname = useLocation({ select: (location) => location.pathname });
+	const preview = import.meta.env.MODE === "workers";
+	const restricted =
+		/^\/(login|register|forgot-password|reset-password|verify-email|bookings|admin|client|expert)(\/|$)/.test(
+			pathname,
+		);
 
 	return (
 		<ThemeProvider
@@ -53,7 +60,24 @@ function RootApplication() {
 		>
 			<QueryClientProvider client={queryClient}>
 				<TooltipProvider>
-					<Outlet />
+					{preview && (
+						<p className="bg-primary px-4 py-2 text-center text-primary-foreground text-sm">
+							Public preview · Explore experts and availability. Accounts and
+							bookings are disabled.
+						</p>
+					)}
+					{preview && restricted ? (
+						<main className="p-12 text-center">
+							<h1 className="mb-6 font-semibold text-2xl">
+								Accounts are unavailable during the preview
+							</h1>
+							<Button asChild>
+								<Link to="/experts">Browse experts</Link>
+							</Button>
+						</main>
+					) : (
+						<Outlet />
+					)}
 					<Toaster richColors />
 				</TooltipProvider>
 			</QueryClientProvider>

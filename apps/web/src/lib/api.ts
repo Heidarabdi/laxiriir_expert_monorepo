@@ -11,7 +11,9 @@ import type {
 } from "@repo/contracts/auth";
 
 export const API_BASE_URL = normalizeApiBaseUrl(
-	import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8081",
+	import.meta.env.MODE === "workers"
+		? ""
+		: (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8081"),
 );
 
 export class ApiError extends Error {
@@ -79,6 +81,7 @@ async function authRequest<TResponse>(
 }
 
 export async function getCurrentUserOrNull() {
+	if (import.meta.env.MODE === "workers") return null;
 	try {
 		return await accountApi.getCurrentUser();
 	} catch (error) {

@@ -7,7 +7,12 @@ import type { AppOptions } from "./app-options.js";
 
 export type BuildServerOptions = AppOptions;
 
-export function buildServer({ auth, config, database, logger }: BuildServerOptions) {
+export function buildServer({
+	auth,
+	config,
+	database,
+	logger,
+}: BuildServerOptions) {
 	const sourceDirectory = fileURLToPath(new URL(".", import.meta.url));
 	const server = Fastify({
 		bodyLimit: 1_048_576,
@@ -21,6 +26,26 @@ export function buildServer({ auth, config, database, logger }: BuildServerOptio
 		trustProxy: config.TRUST_PROXY,
 	});
 	const requestErrors = new WeakMap<object, Error>();
+	if (config.PUBLIC_PREVIEW) {
+		const publicRoutes = new Set([
+			"/health",
+			"/api/v1/ping",
+			"/api/v1/experts",
+			"/api/v1/experts/:id/availability",
+		]);
+		server.addHook("onRequest", async (request, reply) => {
+			const route = request.routeOptions.url?.replace(/\/$/, "") ?? "";
+			if (
+				(request.method === "GET" || request.method === "HEAD") &&
+				publicRoutes.has(route)
+			)
+				return;
+			const statusCode = route === "/api/v1/me" ? 401 : 403;
+			return reply
+				.code(statusCode)
+				.send({ statusCode, message: "Public preview is read-only." });
+		});
+	}
 
 	server.addHook("onError", async (request, _reply, error) => {
 		requestErrors.set(request, error);

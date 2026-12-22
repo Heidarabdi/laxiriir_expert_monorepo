@@ -317,7 +317,10 @@ function ExpertProfilePage() {
 													<ArrowRightIcon className="shrink-0 text-muted-foreground" />
 												</Link>
 											) : (
-												<Link to="/login">
+												<Link
+													to="/login"
+													disabled={import.meta.env.MODE === "workers"}
+												>
 													<span className="flex items-center gap-3">
 														<CalendarDaysIcon className="shrink-0 text-primary" />
 														<span className="flex flex-col">
@@ -337,7 +340,7 @@ function ExpertProfilePage() {
 								)}
 							</CardContent>
 
-							{slots.length > 0 ? (
+							{slots.length > 0 && import.meta.env.MODE !== "workers" ? (
 								<CardFooter className="border-t pt-4">
 									{isClient ? (
 										<Button asChild className="w-full">

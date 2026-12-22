@@ -145,6 +145,8 @@ function UserMenu() {
 		await navigate({ to: "/" });
 	}
 
+	if (import.meta.env.MODE === "workers")
+		return <span className="text-muted-foreground text-xs">Browse only</span>;
 	if (isPending) return <Skeleton className="size-9 rounded-full" />;
 	if (!user) {
 		return (

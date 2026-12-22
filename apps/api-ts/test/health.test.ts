@@ -4,6 +4,24 @@ import { createTestConfig } from "./helpers.js";
 
 const servers: Array<ReturnType<typeof buildServer>> = [];
 
+it("limits public previews to browsing, even on the direct service URL", async () => {
+	const server = buildServer({
+		config: createTestConfig({ PUBLIC_PREVIEW: "true" }),
+	});
+	servers.push(server);
+	expect((await server.inject("/health")).statusCode).toBe(200);
+	for (const url of [
+		"/api/auth/sign-in/email",
+		"/api/auth/sign-up/email",
+		"/api/auth/request-password-reset",
+		"/api/v1/bookings",
+		"/api/v1/experts",
+	]) {
+		expect((await server.inject({ method: "POST", url })).statusCode).toBe(403);
+	}
+	expect((await server.inject("/documentation/json")).statusCode).toBe(403);
+});
+
 afterEach(async () => {
 	await Promise.all(servers.splice(0).map((server) => server.close()));
 });

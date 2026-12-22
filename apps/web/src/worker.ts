@@ -1,0 +1,24 @@
+import server from "@tanstack/react-start/server-entry";
+
+export default {
+	async fetch(request: Request) {
+		const url = new URL(request.url);
+		if (!url.pathname.startsWith("/api/")) return server.fetch(request);
+
+		const origin = import.meta.env.VITE_RENDER_ORIGIN;
+		if (!origin || !/^https:\/\/[a-z0-9-]+\.onrender\.com$/.test(origin)) {
+			return Response.json({ message: "API unavailable" }, { status: 503 });
+		}
+		if (
+			request.method !== "GET" ||
+			!/^\/api\/v1\/(ping|experts(\/[^/]+\/availability)?)$/.test(url.pathname)
+		) {
+			return Response.json(
+				{ message: "Public preview is read-only." },
+				{ status: 403 },
+			);
+		}
+		// Never forward browser credentials to the public preview service.
+		return fetch(origin + url.pathname, { redirect: "manual" });
+	},
+};

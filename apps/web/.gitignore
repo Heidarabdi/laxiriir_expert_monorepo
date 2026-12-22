@@ -7,6 +7,7 @@ dist-ssr
 !.env.example
 .tanstack
 .wrangler
+.cloudflare
 .output
 .vinxi
 __unconfig*
