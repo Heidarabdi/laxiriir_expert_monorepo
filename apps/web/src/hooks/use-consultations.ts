@@ -38,9 +38,13 @@ export function useExperts() {
 	});
 }
 
-export function useExpertAvailability(expertId: string | null) {
+export function useExpertAvailability(
+	expertId: string | null,
+	options?: { refetchOnMount: "always" },
+) {
 	return useQuery({
 		enabled: Boolean(expertId),
+		...options,
 		queryFn: () => consultationApi.listAvailability(expertId as string),
 		queryKey: ["consultations", "availability", expertId],
 	});

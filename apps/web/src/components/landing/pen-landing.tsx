@@ -137,7 +137,7 @@ const questions = [
 
 export function PenLanding() {
 	return (
-		<PublicShell>
+		<PublicShell landingVariant="pen">
 			<main className="landing-page">
 				<Hero />
 				<SocialProof />
