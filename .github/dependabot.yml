@@ -4,13 +4,27 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+    open-pull-requests-limit: 1
+    # Coordinate major framework and runtime upgrades manually.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
+      workspace-security:
+        applies-to: security-updates
+        patterns: ["*"]
       workspace-updates:
+        applies-to: version-updates
         update-types: [minor, patch]
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
       interval: weekly
+    open-pull-requests-limit: 1
     groups:
+      actions-security:
+        applies-to: security-updates
+        patterns: ["*"]
       actions:
+        applies-to: version-updates
         patterns: ["*"]
