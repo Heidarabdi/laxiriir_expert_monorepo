@@ -47,7 +47,8 @@ export const account = pgTable(
 	{
 		id: text("id").primaryKey(),
 		accountId: text("account_id").notNull(),
-		issuer: text("issuer").notNull(),
+		// Preserve historical values from Better Auth 1.7.0–1.7.2.
+		issuer: text("issuer"),
 		providerId: text("provider_id").notNull(),
 		userId: text("user_id")
 			.notNull()
@@ -66,8 +67,8 @@ export const account = pgTable(
 	},
 	(table) => [
 		index("account_userId_idx").on(table.userId),
-		uniqueIndex("account_issuer_accountId_idx").on(
-			table.issuer,
+		uniqueIndex("account_providerId_accountId_idx").on(
+			table.providerId,
 			table.accountId,
 		),
 	],

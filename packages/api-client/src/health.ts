@@ -2,7 +2,9 @@ export const HEALTH_PATH = "/health";
 export const API_V1_PING_PATH = "/api/v1/ping";
 
 export function normalizeApiBaseUrl(baseUrl: string) {
-	return baseUrl.replace(/\/+$/, "");
+	let end = baseUrl.length;
+	while (end > 0 && baseUrl[end - 1] === "/") end--;
+	return baseUrl.slice(0, end);
 }
 
 export function joinApiUrl(baseUrl: string, path: string) {
