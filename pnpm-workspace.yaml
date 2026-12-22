@@ -15,18 +15,18 @@ catalog:
   vitest: ^5.1.2
 
   # Linter / Formatter
-  "@biomejs/biome": ^2.2.0
-  prettier: ^3.8.1
+  "@biomejs/biome": ^2.6.11
+  prettier: ^3.10.3
 
   # Tailwind CSS V4
-  tailwindcss: ^4.2.1
-  "@tailwindcss/vite": ^4.2.1
+  tailwindcss: ^4.3.5
+  "@tailwindcss/vite": ^4.3.5
 
   # React / Expo
   react: 19.2.0
   react-dom: 19.2.0
-  react-native: 0.83.2
-  expo: ~55.0.4
+  react-native: 0.83.10
+  expo: ~55.0.32
 
 allowBuilds:
   better-sqlite3: false
@@ -34,7 +34,7 @@ allowBuilds:
   lightningcss: true
 
 overrides:
-  "@tanstack/query-core": 5.102.6
+  "@tanstack/query-core": 5.108.9
   isbot: 5.2.1
   systeminformation: ^5.33.16
   "seroval@<1.6.8": ^1.6.8
