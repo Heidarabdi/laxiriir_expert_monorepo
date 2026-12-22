@@ -6,13 +6,13 @@ packages:
 catalog:
   # Base Shared Types & Tooling
   typescript: ^5.9.2
-  "@types/node": ^20.17.16
+  "@types/node": ^22.18.0
   "@types/react": ~19.2.2
 
   # Validation / Env
   zod: ^4.6.6
   dotenv: ^16.4.7
-  vitest: ^4.1.0
+  vitest: ^5.1.2
 
   # Linter / Formatter
   "@biomejs/biome": ^2.2.0
