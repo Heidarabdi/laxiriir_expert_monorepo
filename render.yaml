@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: laxiriir-expert-api
+    runtime: node
+    plan: free
+    branch: main
+    autoDeployTrigger: checksPass
+    healthCheckPath: /health
+    buildCommand: npx --yes pnpm@11.19.0 --filter api-ts... install --frozen-lockfile --prod=false && npx --yes pnpm@11.19.0 --filter api-ts build
+    startCommand: cd apps/api-ts && node dist/app.js
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: PUBLIC_PREVIEW
+        value: "true"
+      - key: SEED_DEVELOPMENT_DATA
+        value: "false"
+      - key: DATABASE_URL
+        sync: false
+      - key: BETTER_AUTH_SECRET
+        generateValue: true
+      - key: BETTER_AUTH_URL
+        value: https://laxiriir-expert.xxyzz.workers.dev
+      - key: TRUSTED_ORIGINS
+        value: https://laxiriir-expert.xxyzz.workers.dev

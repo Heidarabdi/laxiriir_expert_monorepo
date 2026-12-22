@@ -32,6 +32,10 @@ export const apiConfigSchema = z
 			.enum(["development", "production", "test"])
 			.default("development"),
 		PORT: z.coerce.number().int().min(1).max(65_535).default(8081),
+		PUBLIC_PREVIEW: z
+			.enum(["true", "false"])
+			.default("false")
+			.transform((value) => value === "true"),
 		RESEND_API_KEY: z.string().default(""),
 		SEED_DEVELOPMENT_DATA: z
 			.enum(["true", "false"])
@@ -77,6 +81,7 @@ export const apiConfigSchema = z
 
 		if (
 			config.NODE_ENV === "production" &&
+			!config.PUBLIC_PREVIEW &&
 			(!config.EMAIL_FROM || !config.RESEND_API_KEY)
 		) {
 			context.addIssue({

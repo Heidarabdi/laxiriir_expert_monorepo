@@ -4,6 +4,7 @@ permissions:
   contents: read
 
 on:
+  workflow_dispatch:
   pull_request:
     branches:
       - main
@@ -77,3 +78,35 @@ jobs:
 
       - name: Validate monorepo
         run: pnpm exec turbo run lint typecheck test build
+
+      - name: Build the Workers preview
+        run: pnpm --dir apps/web exec vite build --mode workers
+        env:
+          VITE_RENDER_ORIGIN: ${{ vars.RENDER_API_ORIGIN || 'https://preview.onrender.com' }}
+
+  deploy-worker:
+    needs: [dependency-audit, validate]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.RENDER_API_ORIGIN != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --dir apps/web exec vite build --mode workers
+        env:
+          VITE_RENDER_ORIGIN: ${{ vars.RENDER_API_ORIGIN }}
+      - name: Publish only the current main commit
+        working-directory: apps/web
+        run: |
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          pnpm exec cf deploy --prebuilt --no-provision
+        env:
+          CLOUDFLARE_ACCOUNT_ID: "6e7d07aed8187115d7a9cdaac3a99da9"
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

@@ -154,30 +154,32 @@ export function RevisedLanding() {
 
 				<ExpertDirectory />
 
-				<section
-					aria-labelledby="expert-invite-title"
-					className="revised-container py-16 md:py-24"
-				>
-					<div className="revised-invite flex flex-col items-start gap-8 rounded-2xl border p-7 md:flex-row md:items-center md:justify-between md:p-12">
-						<div className="max-w-xl">
-							<h2 id="expert-invite-title" className="revised-section-title">
-								Your experience could
-								<br />
-								be someone’s next step.
-							</h2>
-							<p className="mt-5 max-w-lg text-muted-foreground leading-relaxed">
-								Create an expert profile, set your availability, and make room
-								for the conversations you’re best placed to have.
-							</p>
+				{import.meta.env.MODE !== "workers" && (
+					<section
+						aria-labelledby="expert-invite-title"
+						className="revised-container py-16 md:py-24"
+					>
+						<div className="revised-invite flex flex-col items-start gap-8 rounded-2xl border p-7 md:flex-row md:items-center md:justify-between md:p-12">
+							<div className="max-w-xl">
+								<h2 id="expert-invite-title" className="revised-section-title">
+									Your experience could
+									<br />
+									be someone’s next step.
+								</h2>
+								<p className="mt-5 max-w-lg text-muted-foreground leading-relaxed">
+									Create an expert profile, set your availability, and make room
+									for the conversations you’re best placed to have.
+								</p>
+							</div>
+							<Button asChild size="lg" className="shrink-0">
+								<Link to="/register">
+									Join as an expert
+									<ArrowRightIcon data-icon="inline-end" />
+								</Link>
+							</Button>
 						</div>
-						<Button asChild size="lg" className="shrink-0">
-							<Link to="/register">
-								Join as an expert
-								<ArrowRightIcon data-icon="inline-end" />
-							</Link>
-						</Button>
-					</div>
-				</section>
+					</section>
+				)}
 
 				<section
 					aria-labelledby="questions-title"
