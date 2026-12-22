@@ -43,6 +43,21 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Verify Dependabot grouping and routine PR limits
+        shell: ruby {0}
+        run: |
+          require "yaml"
+          updates = YAML.safe_load_file(".github/dependabot.yml").fetch("updates")
+          abort "Expected one routine PR per ecosystem, two in total" unless
+            updates.size == 2 && updates.all? { |entry| entry["open-pull-requests-limit"] == 1 }
+          updates.each do |entry|
+            groups = entry.fetch("groups").values
+            %w[security-updates version-updates].each do |kind|
+              abort "Missing #{kind} group for #{entry['package-ecosystem']}" unless
+                groups.any? { |group| group["applies-to"] == kind }
+            end
+          end
+
       - name: Install pnpm
         uses: pnpm/action-setup@v4
         with:
