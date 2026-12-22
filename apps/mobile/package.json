@@ -13,7 +13,7 @@
 		"build": "tsc --noEmit",
 		"clean": "node -e \"require('node:fs').rmSync('.expo', { recursive: true, force: true }); require('node:fs').rmSync('.turbo', { recursive: true, force: true })\"",
 		"lint": "biome lint .",
-		"test": "node -e \"process.exit(0)\"",
+		"test": "node --test",
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {

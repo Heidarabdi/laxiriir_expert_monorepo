@@ -7,7 +7,7 @@ catalog:
   # Base Shared Types & Tooling
   typescript: ^5.9.2
   "@types/node": ^22.18.0
-  "@types/react": ~19.3.4
+  "@types/react": ~19.2.2
 
   # Validation / Env
   zod: ^4.6.6
@@ -23,9 +23,9 @@ catalog:
   "@tailwindcss/vite": ^4.3.5
 
   # React / Expo
-  react: 19.3.1
-  react-dom: 19.3.1
-  react-native: 0.89.1
+  react: 19.2.0
+  react-dom: 19.2.0
+  react-native: 0.83.10
   expo: ~55.0.32
 
 allowBuilds:
@@ -34,7 +34,7 @@ allowBuilds:
   lightningcss: true
 
 overrides:
-  "@tanstack/query-core": 5.102.6
+  "@tanstack/query-core": 5.108.9
   isbot: 5.2.1
   systeminformation: ^5.33.16
   "seroval@<1.6.8": ^1.6.8
