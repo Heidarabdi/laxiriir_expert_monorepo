@@ -1,7 +1,7 @@
 import { createAuthClient } from "@repo/api-client/auth";
 import { createConsultationClient } from "@repo/api-client/consultations";
 import { createEngagementClient } from "@repo/api-client/engagements";
-import { joinApiUrl } from "@repo/api-client/health";
+import { joinApiUrl, normalizeApiBaseUrl } from "@repo/api-client/health";
 import type { ApiRequestOptions } from "@repo/api-client/request";
 import { createWorkspaceClient } from "@repo/api-client/workspace";
 import type {
@@ -10,9 +10,9 @@ import type {
 	SignUpInput,
 } from "@repo/contracts/auth";
 
-export const API_BASE_URL = (
-	import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8081"
-).replace(/\/+$/, "");
+export const API_BASE_URL = normalizeApiBaseUrl(
+	import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8081",
+);
 
 export class ApiError extends Error {
 	readonly status: number;
