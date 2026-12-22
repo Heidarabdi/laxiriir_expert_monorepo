@@ -11,16 +11,22 @@ export function StaticPage({
 }) {
 	return (
 		<PublicShell>
-			<main className="mx-auto min-h-[65svh] max-w-3xl px-4 py-20 sm:px-6">
-				<p className="mb-3 font-medium text-muted-foreground text-sm uppercase tracking-[0.2em]">
-					{eyebrow}
-				</p>
-				<h1 className="text-balance font-semibold text-4xl tracking-tight sm:text-5xl">
-					{title}
-				</h1>
-				<div className="mt-8 space-y-5 text-lg text-muted-foreground leading-8">
-					{children}
-				</div>
+			<main id="main-content" className="landing-revised min-h-[70svh]">
+				<section className="border-b bg-[var(--revised-section)] py-14 md:py-20">
+					<div className="revised-container">
+						<div className="max-w-2xl">
+							<p className="font-medium text-primary text-sm uppercase tracking-[0.18em]">
+								{eyebrow}
+							</p>
+							<h1 className="revised-section-title mt-3">{title}</h1>
+						</div>
+					</div>
+				</section>
+				<section className="revised-container py-12 md:py-16">
+					<div className="max-w-3xl space-y-5 text-lg text-muted-foreground leading-8">
+						{children}
+					</div>
+				</section>
 			</main>
 		</PublicShell>
 	);

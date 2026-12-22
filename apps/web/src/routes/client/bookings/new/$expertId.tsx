@@ -1,6 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeftIcon, CalendarDaysIcon, CheckIcon } from "lucide-react";
-import { useState } from "react";
 
 import { PageShell } from "@/components/page-shell";
 import { ProtectedPage } from "@/components/protected-page";
@@ -32,6 +31,7 @@ import {
 	useExpertAvailability,
 	useExperts,
 } from "@/hooks/use-consultations";
+import { bookingSlots } from "@/lib/booking-slots";
 import {
 	formatDate,
 	formatPrice,
@@ -40,6 +40,16 @@ import {
 } from "@/lib/format";
 
 export const Route = createFileRoute("/client/bookings/new/$expertId")({
+	validateSearch: (search: Record<string, unknown>): { slotId?: number } => {
+		const parsed =
+			typeof search.slotId === "string" ? Number(search.slotId) : search.slotId;
+		return {
+			slotId:
+				typeof parsed === "number" && Number.isSafeInteger(parsed) && parsed > 0
+					? parsed
+					: undefined,
+		};
+	},
 	component: NewBookingRoute,
 	head: () => ({ meta: [{ title: "Book a Session | Laxiriir Expert" }] }),
 });
@@ -56,22 +66,37 @@ function NewBookingRoute() {
 
 function NewBookingPage() {
 	const { expertId } = Route.useParams();
+	const { slotId } = Route.useSearch();
 	const navigate = useNavigate();
 	const expertsQuery = useExperts();
-	const availabilityQuery = useExpertAvailability(expertId);
+	const availabilityQuery = useExpertAvailability(expertId, {
+		refetchOnMount: "always",
+	});
 	const bookingMutation = useCreateBooking();
-	const [selectedSlotId, setSelectedSlotId] = useState("");
 	const expert = expertsQuery.data?.experts.find(
 		(item) => item.id === expertId,
 	);
-	const slots = availabilityQuery.data?.slots ?? [];
+	const { slots, selected } = bookingSlots(
+		availabilityQuery.data?.slots ?? [],
+		expertId,
+		slotId,
+	);
+	const canConfirm =
+		selected &&
+		availabilityQuery.isSuccess &&
+		!availabilityQuery.isFetching &&
+		!bookingMutation.isPending;
 	const error =
 		expertsQuery.error ?? availabilityQuery.error ?? bookingMutation.error;
 
 	async function confirmBooking() {
-		if (!selectedSlotId) return;
+		if (!canConfirm || !selected) return;
+		if (Date.parse(selected.startsAt) <= Date.now()) {
+			await availabilityQuery.refetch();
+			return;
+		}
 		const response = await bookingMutation.mutateAsync({
-			availabilitySlotId: Number(selectedSlotId),
+			availabilitySlotId: selected.id,
 		});
 		await navigate({
 			params: { bookingId: response.booking.id },
@@ -163,6 +188,15 @@ function NewBookingPage() {
 						</CardDescription>
 					</CardHeader>
 					<CardContent className="flex flex-col gap-5">
+						{slotId &&
+						!selected &&
+						availabilityQuery.isSuccess &&
+						!availabilityQuery.isFetching ? (
+							<p className="text-muted-foreground text-sm" role="status">
+								That time is no longer available.
+								{slots.length > 0 ? " Choose another time." : null}
+							</p>
+						) : null}
 						{availabilityQuery.isPending ? (
 							<div className="flex flex-col gap-3">
 								<Skeleton className="h-11" />
@@ -185,9 +219,16 @@ function NewBookingPage() {
 						{slots.length > 0 ? (
 							<ToggleGroup
 								className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1"
-								onValueChange={setSelectedSlotId}
+								onValueChange={(value) =>
+									void navigate({
+										from: Route.fullPath,
+										replace: true,
+										resetScroll: false,
+										search: { slotId: value ? Number(value) : undefined },
+									})
+								}
 								type="single"
-								value={selectedSlotId}
+								value={selected ? String(selected.id) : ""}
 								variant="outline"
 							>
 								{slots.map((slot) => (
@@ -208,7 +249,7 @@ function NewBookingPage() {
 							</ToggleGroup>
 						) : null}
 						<Button
-							disabled={!selectedSlotId || bookingMutation.isPending}
+							disabled={!canConfirm}
 							onClick={() => void confirmBooking()}
 						>
 							{bookingMutation.isPending ? (

@@ -1,94 +1,402 @@
+import type { ExpertSummary } from "@repo/contracts/consultations";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import {
+	ArrowRightIcon,
+	BookmarkCheckIcon,
+	BookmarkIcon,
+	RefreshCwIcon,
+	SearchIcon,
+	XIcon,
+} from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
 
 import { PublicShell } from "@/components/public-shell";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
 	Card,
+	CardAction,
 	CardContent,
 	CardFooter,
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card";
+import {
+	Empty,
+	EmptyContent,
+	EmptyDescription,
+	EmptyHeader,
+	EmptyMedia,
+	EmptyTitle,
+} from "@/components/ui/empty";
+import {
+	InputGroup,
+	InputGroupAddon,
+	InputGroupButton,
+	InputGroupInput,
+} from "@/components/ui/input-group";
+import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useCurrentUser } from "@/hooks/use-auth";
 import { useExperts } from "@/hooks/use-consultations";
-import { formatPrice } from "@/lib/format";
+import {
+	useRemoveSavedExpert,
+	useSavedExperts,
+	useSaveExpert,
+} from "@/hooks/use-engagements";
+import { searchExperts } from "@/lib/expert-search";
+import { formatPrice, messageFrom } from "@/lib/format";
 
 export const Route = createFileRoute("/experts/")({
+	validateSearch: (
+		search: Record<string, unknown>,
+	): { category?: string; q?: string } => ({
+		category:
+			typeof search.category === "string" && search.category.trim()
+				? search.category.trim()
+				: undefined,
+		q:
+			typeof search.q === "string" && search.q.trim()
+				? search.q.trim()
+				: undefined,
+	}),
 	component: ExpertsPage,
-	head: () => ({ meta: [{ title: "Experts | Laxiriir Expert" }] }),
+	head: () => ({
+		meta: [
+			{ title: "Expert Directory | Laxiriir Expert" },
+			{
+				name: "description",
+				content:
+					"Browse approved specialists, filter by specialty, compare rates, and explore available consultation times.",
+			},
+		],
+	}),
 });
+
 function ExpertsPage() {
+	const initialSearch = Route.useSearch();
+	const [searchQuery, setSearchQuery] = useState(initialSearch.q ?? "");
+	const [selectedCategory, setSelectedCategory] = useState(
+		initialSearch.category ?? "",
+	);
 	const query = useExperts();
+	const { data: user } = useCurrentUser();
+	const isClient = user?.primaryRole === "client";
+	const savedExpertsQuery = useSavedExperts(isClient);
+	const saveExpertMutation = useSaveExpert();
+	const removeSavedExpertMutation = useRemoveSavedExpert();
+
 	const experts = query.data?.experts ?? [];
+	const categories = [
+		...new Set(experts.map((expert) => expert.category).filter(Boolean)),
+	];
+	const savedIds = new Set(
+		savedExpertsQuery.data?.savedExperts.map((item) => item.expert.id) ?? [],
+	);
+
+	const categoryFiltered = selectedCategory
+		? experts.filter((expert) => expert.category === selectedCategory)
+		: experts;
+	const matches = searchExperts(categoryFiltered, searchQuery);
+	const hasActiveFilter = Boolean(searchQuery.trim() || selectedCategory);
+
+	async function handleToggleSave(expert: ExpertSummary) {
+		const currentlySaved = savedIds.has(expert.id);
+		try {
+			if (currentlySaved) {
+				await removeSavedExpertMutation.mutateAsync(expert.id);
+				toast.success(`Removed ${expert.displayName} from saved experts.`);
+			} else {
+				await saveExpertMutation.mutateAsync(expert.id);
+				toast.success(`Saved ${expert.displayName}.`);
+			}
+		} catch (error) {
+			toast.error(messageFrom(error, "Unable to update saved experts."));
+		}
+	}
+
+	function clearFilters() {
+		setSearchQuery("");
+		setSelectedCategory("");
+	}
+
 	return (
 		<PublicShell>
-			<main className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
-				<div className="mb-10 max-w-2xl">
-					<p className="font-medium text-muted-foreground text-sm uppercase tracking-[0.2em]">
-						Directory
-					</p>
-					<h1 className="mt-3 font-semibold text-4xl tracking-tight">
-						Approved experts
-					</h1>
-					<p className="mt-4 text-muted-foreground">
-						Explore live expert profiles and their current consultation
-						availability.
-					</p>
-				</div>
-				{query.isError ? (
-					<Alert variant="destructive">
-						<AlertTitle>Unable to load experts</AlertTitle>
-						<AlertDescription>{query.error.message}</AlertDescription>
-					</Alert>
-				) : null}
-				<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-					{query.isPending
-						? [1, 2, 3].map((item) => <Skeleton className="h-72" key={item} />)
-						: experts.map((expert) => (
-								<Card key={expert.id}>
-									<CardHeader>
-										<div className="flex items-center gap-3">
-											<Avatar size="lg">
-												<AvatarImage src={expert.avatarUrl} />
-												<AvatarFallback>
-													{expert.displayName.slice(0, 2)}
-												</AvatarFallback>
-											</Avatar>
-											<div>
-												<CardTitle>{expert.displayName}</CardTitle>
-												<p className="text-muted-foreground text-sm">
+			<main id="main-content" className="landing-revised min-h-[75svh]">
+				<section
+					aria-labelledby="directory-heading"
+					className="border-b bg-[var(--revised-section)] py-14 md:py-20"
+				>
+					<div className="revised-container">
+						<div className="max-w-2xl">
+							<p className="font-medium text-primary text-sm uppercase tracking-[0.18em]">
+								Expert Directory
+							</p>
+							<h1
+								id="directory-heading"
+								className="revised-section-title mt-3"
+							>
+								Find the right specialist for your next conversation.
+							</h1>
+							<p className="mt-4 text-lg text-muted-foreground leading-relaxed">
+								Explore approved experts, compare backgrounds and session rates,
+								and open any profile to inspect live consultation availability.
+							</p>
+						</div>
+
+						<div className="mt-8 flex flex-col gap-4">
+							<Label htmlFor="experts-directory-search" className="sr-only">
+								Search experts by name, specialty, or topic
+							</Label>
+							<InputGroup className="h-12 max-w-xl bg-background">
+								<InputGroupAddon>
+									<SearchIcon aria-hidden="true" />
+								</InputGroupAddon>
+								<InputGroupInput
+									id="experts-directory-search"
+									type="search"
+									placeholder="Search by name, specialty, or question…"
+									value={searchQuery}
+									onChange={(event) => setSearchQuery(event.target.value)}
+									aria-controls="experts-directory-results"
+								/>
+								{searchQuery ? (
+									<InputGroupAddon align="inline-end">
+										<InputGroupButton
+											aria-label="Clear search query"
+											onClick={() => setSearchQuery("")}
+											size="icon-xs"
+											type="button"
+											variant="ghost"
+										>
+											<XIcon />
+										</InputGroupButton>
+									</InputGroupAddon>
+								) : null}
+							</InputGroup>
+
+							{categories.length > 0 ? (
+								<fieldset
+									aria-label="Filter by specialty"
+									className="flex flex-wrap gap-2"
+								>
+									<Button
+										size="sm"
+										type="button"
+										variant={!selectedCategory ? "default" : "outline"}
+										aria-pressed={!selectedCategory}
+										onClick={() => setSelectedCategory("")}
+									>
+										All specialties
+									</Button>
+									{categories.map((category) => (
+										<Button
+											key={category}
+											size="sm"
+											type="button"
+											variant={
+												selectedCategory === category ? "default" : "outline"
+											}
+											aria-pressed={selectedCategory === category}
+											onClick={() =>
+												setSelectedCategory((current) =>
+													current === category ? "" : category,
+												)
+											}
+										>
+											{category}
+										</Button>
+									))}
+								</fieldset>
+							) : null}
+						</div>
+					</div>
+				</section>
+
+				<section
+					id="experts-directory-results"
+					aria-busy={query.isPending}
+					className="revised-container py-12 md:py-16"
+				>
+					{query.isPending ? (
+						<div
+							role="status"
+							className="grid gap-5 md:grid-cols-2 lg:grid-cols-3"
+						>
+							<span className="sr-only">Loading approved experts</span>
+							{[1, 2, 3, 4, 5, 6].map((item) => (
+								<Skeleton className="h-72 rounded-xl" key={item} />
+							))}
+						</div>
+					) : query.isError ? (
+						<Empty className="border bg-card py-14">
+							<EmptyHeader>
+								<EmptyMedia variant="icon">
+									<RefreshCwIcon />
+								</EmptyMedia>
+								<EmptyTitle>Unable to load the expert directory</EmptyTitle>
+								<EmptyDescription>
+									{messageFrom(
+										query.error,
+										"Please try again in a moment. Your filters will stay in place.",
+									)}
+								</EmptyDescription>
+							</EmptyHeader>
+							<EmptyContent>
+								<Button
+									disabled={query.isFetching}
+									onClick={() => void query.refetch()}
+									variant="outline"
+								>
+									{query.isFetching ? "Trying again…" : "Try again"}
+								</Button>
+							</EmptyContent>
+						</Empty>
+					) : matches.length === 0 ? (
+						<Empty className="border bg-card py-14">
+							<EmptyHeader>
+								<EmptyMedia variant="icon">
+									<SearchIcon />
+								</EmptyMedia>
+								<EmptyTitle>
+									{experts.length > 0
+										? "No experts match your current filters"
+										: "No approved experts are available yet"}
+								</EmptyTitle>
+								<EmptyDescription>
+									{experts.length > 0
+										? "Try searching for a broader topic or clear your active specialty filter."
+										: "Approved expert profiles will appear here as soon as they publish availability."}
+								</EmptyDescription>
+							</EmptyHeader>
+							{hasActiveFilter ? (
+								<EmptyContent>
+									<Button onClick={clearFilters} variant="outline">
+										Clear filters
+									</Button>
+								</EmptyContent>
+							) : null}
+						</Empty>
+					) : (
+						<>
+							<div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+								<p role="status" className="text-muted-foreground text-sm">
+									Showing{" "}
+									<span className="font-medium text-foreground">
+										{matches.length}
+									</span>{" "}
+									{matches.length === 1
+										? "approved expert"
+										: "approved experts"}
+									{selectedCategory ? ` in ${selectedCategory}` : ""}
+								</p>
+								{hasActiveFilter ? (
+									<Button
+										className="h-auto p-0 text-sm"
+										onClick={clearFilters}
+										variant="link"
+									>
+										Reset filters
+									</Button>
+								) : null}
+							</div>
+
+							<div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+								{matches.map((expert) => {
+									const isSaved = savedIds.has(expert.id);
+									return (
+										<Card
+											className="flex flex-col justify-between shadow-none transition-colors hover:border-primary/40"
+											key={expert.id}
+										>
+											<CardHeader className="gap-4">
+												<div className="flex items-start justify-between gap-3">
+													<div className="flex min-w-0 items-center gap-3.5">
+														<Avatar className="size-14 shrink-0 rounded-xl">
+															<AvatarImage
+																alt=""
+																className="object-cover"
+																loading="lazy"
+																src={expert.avatarUrl}
+															/>
+															<AvatarFallback className="rounded-xl bg-accent font-medium text-accent-foreground">
+																{expert.displayName.slice(0, 2).toUpperCase()}
+															</AvatarFallback>
+														</Avatar>
+														<div className="min-w-0">
+															<Badge className="mb-1.5" variant="secondary">
+																{expert.category}
+															</Badge>
+															<CardTitle className="truncate text-xl tracking-tight">
+																<Link
+																	className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-4"
+																	params={{ id: expert.id }}
+																	to="/experts/$id"
+																>
+																	{expert.displayName}
+																</Link>
+															</CardTitle>
+														</div>
+													</div>
+													{isClient ? (
+														<CardAction>
+															<Button
+																aria-label={
+																	isSaved
+																		? `Remove ${expert.displayName} from saved experts`
+																		: `Save ${expert.displayName}`
+																}
+																disabled={
+																	saveExpertMutation.isPending ||
+																	removeSavedExpertMutation.isPending
+																}
+																onClick={() => void handleToggleSave(expert)}
+																size="icon-sm"
+																variant={isSaved ? "secondary" : "ghost"}
+															>
+																{isSaved ? (
+																	<BookmarkCheckIcon />
+																) : (
+																	<BookmarkIcon />
+																)}
+															</Button>
+														</CardAction>
+													) : null}
+												</div>
+												<p className="font-medium text-primary text-sm">
 													{expert.title}
 												</p>
-											</div>
-										</div>
-									</CardHeader>
-									<CardContent>
-										<Badge variant="secondary">{expert.category}</Badge>
-										<p className="mt-4 line-clamp-3 text-muted-foreground text-sm">
-											{expert.bio}
-										</p>
-									</CardContent>
-									<CardFooter className="justify-between">
-										<p className="font-medium">
-											{formatPrice(expert.hourlyRateCents)}
-										</p>
-										<Button asChild>
-											<Link params={{ id: expert.id }} to="/experts/$id">
-												View profile
-											</Link>
-										</Button>
-									</CardFooter>
-								</Card>
-							))}
-				</div>
-				{!query.isPending && experts.length === 0 ? (
-					<p className="rounded-xl border border-dashed p-12 text-center text-muted-foreground">
-						No approved experts are available yet.
-					</p>
-				) : null}
+											</CardHeader>
+											<CardContent className="flex-1">
+												<p className="line-clamp-3 text-pretty text-muted-foreground text-sm leading-relaxed">
+													{expert.bio}
+												</p>
+											</CardContent>
+											<CardFooter className="mt-2 items-center justify-between border-t pt-4">
+												<div>
+													<p className="text-muted-foreground text-xs">
+														Session rate
+													</p>
+													<p className="font-semibold text-base text-foreground">
+														{formatPrice(expert.hourlyRateCents)}
+													</p>
+												</div>
+												<Button asChild variant="outline">
+													<Link params={{ id: expert.id }} to="/experts/$id">
+														View profile
+														<ArrowRightIcon data-icon="inline-end" />
+													</Link>
+												</Button>
+											</CardFooter>
+										</Card>
+									);
+								})}
+							</div>
+						</>
+					)}
+				</section>
 			</main>
 		</PublicShell>
 	);

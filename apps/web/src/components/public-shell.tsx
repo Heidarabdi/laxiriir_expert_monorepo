@@ -242,7 +242,12 @@ function MobileNavigation() {
 					{publicLinks.map((item) => (
 						<SheetClose asChild key={item.to}>
 							<Button asChild className="justify-start" variant="ghost">
-								<Link to={item.to}>{item.label}</Link>
+								<Link
+									activeProps={{ className: "bg-secondary text-foreground" }}
+									to={item.to}
+								>
+									{item.label}
+								</Link>
 							</Button>
 						</SheetClose>
 					))}
@@ -254,10 +259,10 @@ function MobileNavigation() {
 
 export function PublicShell({
 	children,
-	landingVariant,
+	landingVariant = "revised",
 }: {
 	children: React.ReactNode;
-	landingVariant?: "revised";
+	landingVariant?: "pen" | "revised";
 }) {
 	return (
 		<div
@@ -278,6 +283,7 @@ export function PublicShell({
 					<nav className="mx-auto hidden items-center gap-8 font-medium text-muted-foreground text-sm lg:flex">
 						{publicLinks.map((item) => (
 							<Link
+								activeProps={{ className: "text-foreground" }}
 								className="transition-colors hover:text-foreground"
 								key={item.to}
 								to={item.to}
