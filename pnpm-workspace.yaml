@@ -35,6 +35,7 @@ allowBuilds:
   workerd: true
 
 overrides:
+  "es-toolkit@<1.53.1": 1.53.1
   "cf@1.2.0>miniflare": 5.20261217.0
   "cf@1.2.0>@cloudflare/runtime-types": 1.0.7
   "@tanstack/query-core": 5.108.9

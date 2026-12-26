@@ -1,11 +1,8 @@
 // Separate entry point for the hosted test site. Never load the regular .env files.
-import { fileURLToPath } from "node:url";
-import fastifyStatic from "@fastify/static";
 import { createAuth } from "./dist/auth/factory.js";
 import { readApiConfig } from "./dist/config.js";
 import { createPostgresDatabase } from "./dist/db/postgres.js";
 import { buildServer } from "./dist/server.js";
-import web from "../web/dist/server/server.js";
 
 const origin = process.env.RENDER_EXTERNAL_URL;
 const previewOrigin = "https://dev-laxiriir-expert.xxyzz.workers.dev";
@@ -69,29 +66,10 @@ server.addHook("preValidation", async (request, reply) => {
 			.send({ message: "Use a test address like alex@example.test." });
 	}
 });
-server.register(fastifyStatic, {
-	root: fileURLToPath(new URL("../web/dist/client/", import.meta.url)),
-	wildcard: false,
-	index: false,
-});
-server.get("/*", async (request, reply) => {
-	if (request.url.startsWith("/api/")) return reply.code(404).send();
-	const response = await web.fetch(new Request(origin + request.url));
-	reply.code(response.status);
-	reply.type(response.headers.get("content-type") ?? "text/html");
-	if (response.headers.has("location"))
-		reply.header("location", response.headers.get("location"));
-	return reply.send(await response.text());
-});
 if (process.argv.includes("--check")) {
 	const { strict: assert } = await import("node:assert");
 	try {
-		const login = await server.inject("/login");
-		assert.equal(login.statusCode, 200);
-		assert.match(login.body, /Test site/);
-		const asset = login.body.match(/href="(\/assets\/[^"]+\.css)"/)?.[1];
-		assert.ok(asset);
-		assert.equal((await server.inject(asset)).statusCode, 200);
+		assert.equal((await server.inject("/health")).statusCode, 200);
 		for (const [path, status] of [
 			["sign-up/email", 400],
 			["request-password-reset", 403],
