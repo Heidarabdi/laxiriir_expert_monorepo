@@ -8,7 +8,7 @@ const origin = process.env.RENDER_EXTERNAL_URL;
 const previewOrigin = "https://dev-laxiriir-expert.xxyzz.workers.dev";
 const connection = new URL(process.env.SANDBOX_DATABASE_URL);
 if (
-	!/^https:\/\/laxiriir-dev(-[a-z0-9]+)?\.onrender\.com$/.test(origin) ||
+	!/^https:\/\/laxiriir-dev(-pr-[1-9]\d*)?\.onrender\.com$/.test(origin) ||
 	connection.pathname !== "/laxiriir_dev" ||
 	connection.username !== "laxiriir_dev" ||
 	!connection.hostname.endsWith(".neon.tech") ||

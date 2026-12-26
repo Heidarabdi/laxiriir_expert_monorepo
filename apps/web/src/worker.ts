@@ -8,7 +8,7 @@ export default {
 		const origin = import.meta.env.VITE_RENDER_ORIGIN;
 		if (import.meta.env.MODE === "sandbox") {
 			if (
-				!/^https:\/\/laxiriir-dev(-[a-z0-9]+)?\.onrender\.com$/.test(origin)
+				!/^https:\/\/laxiriir-dev(-pr-[1-9]\d*)?\.onrender\.com$/.test(origin)
 			) {
 				return new Response("Missing test API", { status: 503 });
 			}
@@ -16,6 +16,13 @@ export default {
 			target.pathname = url.pathname;
 			target.search = url.search;
 			const upstream = new Request(target, request);
+			// Only translate same-origin requests from this account's numbered PRs.
+			if (
+				/^pr-[1-9]\d*-laxiriir-expert\.xxyzz\.workers\.dev$/.test(url.hostname) &&
+				request.headers.get("origin") === url.origin
+			) {
+				upstream.headers.set("origin", origin);
+			}
 			for (const key of [
 				"host",
 				"forwarded",

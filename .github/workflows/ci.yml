@@ -89,6 +89,85 @@ jobs:
         env:
           VITE_RENDER_ORIGIN: ${{ vars.RENDER_API_ORIGIN || 'https://preview.onrender.com' }}
 
+  deploy-preview:
+    needs: [dependency-audit, validate]
+    if: >-
+      github.ref == 'refs/heads/dev' ||
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       github.actor != 'dependabot[bot]' &&
+       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association))
+    permissions:
+      contents: read
+      deployments: read
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      PR: ${{ github.event.pull_request.number }}
+      PREVIEW: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'dev' }}
+      VITE_RENDER_ORIGIN: https://laxiriir-dev.onrender.com
+    environment:
+      name: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'dev' }}
+      url: ${{ steps.publish.outputs.url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Request a Render API preview for a trusted PR into dev
+        if: github.event_name == 'pull_request' && github.base_ref == 'dev'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/labels" -f 'labels[]=render-preview' --silent
+          # Only accept an active deployment from Render for this exact commit.
+          for i in {1..12}; do
+            id=$(gh api "repos/$GITHUB_REPOSITORY/deployments?sha=$HEAD_SHA" \
+              --jq '[.[] | select(.creator.login == "render[bot]")][0].id // empty')
+            if [[ -n "$id" ]]; then
+              url=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" \
+                --jq '.[0] | select(.state == "success") | .environment_url // empty')
+              if [[ "$url" == "https://laxiriir-dev-pr-$PR.onrender.com" || "$url" == "https://laxiriir-dev-pr-$PR.onrender.com/" ]]; then
+                echo "VITE_RENDER_ORIGIN=${url%/}" >> "$GITHUB_ENV"
+                exit 0
+              fi
+            fi
+            sleep 10
+          done
+          echo "::warning::No verified Render PR deployment. Using the shared dev API for this preview."
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --dir apps/web exec vite build --mode sandbox
+        env:
+          CLOUDFLARE_PREVIEW_BUILD: "true"
+      - name: Prevent a stale workflow from publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ -n "$PR" ]]; then
+            test "$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq 'select(.state == "open") | .merge_commit_sha')" = "$GITHUB_SHA"
+          else
+            test "$(gh api "repos/$GITHUB_REPOSITORY/branches/dev" --jq .commit.sha)" = "$GITHUB_SHA"
+          fi
+      - name: Publish named Worker Preview
+        id: publish
+        working-directory: apps/web
+        env:
+          CLOUDFLARE_ACCOUNT_ID: "6e7d07aed8187115d7a9cdaac3a99da9"
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          pnpm exec cf previews deploy --preview-name "$PREVIEW" --prebuilt
+          url="https://$PREVIEW-laxiriir-expert.xxyzz.workers.dev"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "[Open $PREVIEW]($url) · API $VITE_RENDER_ORIGIN" >> "$GITHUB_STEP_SUMMARY"
+
   deploy-worker:
     needs: [dependency-audit, validate]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.RENDER_API_ORIGIN != ''
