@@ -1,0 +1,23 @@
+# Managed independently of the public service in render.yaml.
+services:
+  - type: web
+    name: laxiriir-dev
+    runtime: node
+    plan: free
+    region: oregon
+    branch: dev
+    autoDeployTrigger: checksPass
+    previews:
+      generation: manual
+    healthCheckPath: /health
+    buildCommand: npx --yes pnpm@11.19.0 --filter api-ts... install --frozen-lockfile --prod=false && npx --yes pnpm@11.19.0 --filter api-ts build && node apps/api-ts/sandbox.mjs --check
+    startCommand: node apps/api-ts/sandbox.mjs
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: SANDBOX_SECRET
+        sync: false
+      - key: SANDBOX_DATABASE_URL
+        sync: false
