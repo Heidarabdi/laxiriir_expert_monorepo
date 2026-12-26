@@ -123,12 +123,16 @@ jobs:
           gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/labels" -f 'labels[]=render-preview' --silent
           # Only accept an active deployment from Render for this exact commit.
           for i in {1..12}; do
-            id=$(gh api "repos/$GITHUB_REPOSITORY/deployments?sha=$HEAD_SHA" \
-              --jq '[.[] | select(.creator.login == "render[bot]")][0].id // empty')
+            # Render may create the deployment on behalf of the GitHub user.
+            id=$(gh api "repos/$GITHUB_REPOSITORY/deployments?sha=$HEAD_SHA" |
+              jq -r --arg suffix " - laxiriir-dev PR #$PR" \
+                '[.[] | select(.performed_via_github_app.slug == "render" and
+                  (.environment | endswith($suffix)))][0].id // empty')
             if [[ -n "$id" ]]; then
               url=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" \
-                --jq '.[0] | select(.state == "success") | .environment_url // empty')
+                --jq '.[0] | select(.performed_via_github_app.slug == "render" and .state == "success") | .environment_url // empty')
               if [[ "$url" == "https://laxiriir-dev-pr-$PR.onrender.com" || "$url" == "https://laxiriir-dev-pr-$PR.onrender.com/" ]]; then
+                echo "Verified Render API for PR #$PR at $url"
                 echo "VITE_RENDER_ORIGIN=${url%/}" >> "$GITHUB_ENV"
                 exit 0
               fi
