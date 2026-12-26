@@ -6,6 +6,26 @@ export default {
 		if (!url.pathname.startsWith("/api/")) return server.fetch(request);
 
 		const origin = import.meta.env.VITE_RENDER_ORIGIN;
+		if (import.meta.env.MODE === "sandbox") {
+			if (
+				!/^https:\/\/laxiriir-dev(-[a-z0-9]+)?\.onrender\.com$/.test(origin)
+			) {
+				return new Response("Missing test API", { status: 503 });
+			}
+			const target = new URL(origin);
+			target.pathname = url.pathname;
+			target.search = url.search;
+			const upstream = new Request(target, request);
+			for (const key of [
+				"host",
+				"forwarded",
+				"x-forwarded-host",
+				"x-forwarded-for",
+			]) {
+				upstream.headers.delete(key);
+			}
+			return fetch(upstream, { redirect: "manual" });
+		}
 		if (!origin || !/^https:\/\/[a-z0-9-]+\.onrender\.com$/.test(origin)) {
 			return Response.json({ message: "API unavailable" }, { status: 503 });
 		}

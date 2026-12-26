@@ -8,8 +8,13 @@ import { defineConfig } from "vite";
 const config = defineConfig(({ mode }) => ({
 	envPrefix: "VITE_",
 	plugins: [
-		mode !== "workers" && devtools({ consolePiping: { enabled: false } }),
-		mode === "workers" && cloudflare({ viteEnvironment: { name: "ssr" } }),
+		mode !== "workers" &&
+			mode !== "sandbox" &&
+			devtools({ consolePiping: { enabled: false } }),
+		(mode === "workers" ||
+			(mode === "sandbox" &&
+				process.env.CLOUDFLARE_PREVIEW_BUILD === "true")) &&
+			cloudflare({ viteEnvironment: { name: "ssr" } }),
 		tailwindcss(),
 		tanstackStart(),
 		viteReact(),

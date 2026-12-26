@@ -79,6 +79,9 @@ jobs:
       - name: Validate monorepo
         run: pnpm exec turbo run lint typecheck test build
 
+      - name: Check hosted test site without database credentials
+        run: sh scripts/build-sandbox.sh
+
       - name: Build the Workers preview
         run: pnpm --dir apps/web exec vite build --mode workers
         env:

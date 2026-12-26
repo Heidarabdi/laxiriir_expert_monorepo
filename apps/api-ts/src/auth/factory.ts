@@ -46,7 +46,9 @@ export function createAuth(database: DB, config: ApiConfig) {
 		advanced: {
 			defaultCookieAttributes: {
 				sameSite: config.NODE_ENV === "production" ? "none" : "lax",
-				secure: config.NODE_ENV === "production",
+				secure:
+					config.NODE_ENV === "production" ||
+					config.BETTER_AUTH_URL.startsWith("https://"),
 			},
 		},
 		appName: "Laxiriir Expert",

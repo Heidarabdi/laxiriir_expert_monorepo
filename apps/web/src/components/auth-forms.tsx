@@ -112,12 +112,14 @@ export function LoginForm() {
 						<Field>
 							<div className="flex items-center justify-between gap-4">
 								<FieldLabel htmlFor={field.name}>Password</FieldLabel>
-								<Link
-									className="text-primary text-xs hover:underline"
-									to="/forgot-password"
-								>
-									Forgot password?
-								</Link>
+								{import.meta.env.MODE !== "sandbox" && (
+									<Link
+										className="text-primary text-xs hover:underline"
+										to="/forgot-password"
+									>
+										Forgot password?
+									</Link>
+								)}
 							</div>
 							<Input
 								autoComplete="current-password"
@@ -254,7 +256,11 @@ export function RegisterForm() {
 								id={field.name}
 								onChange={(event) => field.handleChange(event.target.value)}
 								required
-								placeholder="sarah@example.com"
+								placeholder={
+									import.meta.env.MODE === "sandbox"
+										? "sarah@example.test"
+										: "sarah@example.com"
+								}
 								type="email"
 								value={field.state.value}
 							/>

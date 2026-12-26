@@ -11,7 +11,7 @@ import type {
 } from "@repo/contracts/auth";
 
 export const API_BASE_URL = normalizeApiBaseUrl(
-	import.meta.env.MODE === "workers"
+	import.meta.env.MODE === "workers" || import.meta.env.MODE === "sandbox"
 		? ""
 		: (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8081"),
 );

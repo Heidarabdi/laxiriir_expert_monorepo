@@ -60,6 +60,12 @@ function RootApplication() {
 		>
 			<QueryClientProvider client={queryClient}>
 				<TooltipProvider>
+					{import.meta.env.MODE === "sandbox" && (
+						<p className="bg-amber-100 px-4 py-2 text-center text-amber-950 text-sm">
+							Test site · Use a made-up @example.test address and a test
+							password. Bookings are simulated. No emails are sent.
+						</p>
+					)}
 					{preview && (
 						<p className="bg-primary px-4 py-2 text-center text-primary-foreground text-sm">
 							Public preview · Explore experts and availability. Accounts and
