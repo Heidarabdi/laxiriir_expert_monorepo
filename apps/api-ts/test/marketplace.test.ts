@@ -54,7 +54,12 @@ it("reviews applications, blocks bypasses and locks booking prices and policy", 
 		expect((await client.send(settings)).statusCode).toBe(403);
 		const first = await admin.send(settings);
 		expect(first.statusCode, first.body).toBe(200);
-		const policy = { ...defaultPolicy, commission: 12, reschedules: 0 };
+		const policy = {
+			...defaultPolicy,
+			promotion: { enabled: true, priceCents: 1000, days: 7, slots: 2 },
+			commission: 12,
+			reschedules: 0,
+		};
 		expect(
 			(
 				await admin.send(settings, "PUT", {
@@ -131,6 +136,33 @@ it("reviews applications, blocks bypasses and locks booking prices and policy", 
 		expect(
 			(await expert.send(services, "PUT", { services: [service] })).statusCode,
 		).toBe(200);
+		const promos = "marketplace/promotions";
+		const promoRequest = {
+			expertId: expert.id,
+			version: 0,
+			action: "sponsorRequest",
+			price: 1000,
+			days: 7,
+			reference: "",
+			reason: "Test placement",
+		};
+		expect((await client.send(promos, "POST", promoRequest)).statusCode).toBe(
+			403,
+		);
+		const sent = await expert.send(promos, "POST", promoRequest);
+		expect(sent.statusCode, sent.body).toBe(200);
+		const approve = {
+			...promoRequest,
+			version: sent.json().id,
+			action: "sponsorApprove",
+			reference: "Test-sponsor-27",
+		};
+		expect((await expert.send(promos, "POST", approve)).statusCode).toBe(403);
+		expect((await admin.send(promos, "POST", approve)).statusCode).toBe(200);
+		expect((await admin.send(promos, "POST", approve)).statusCode).toBe(409);
+		expect(
+			(await client.send("experts")).json().experts[0].sponsoredUntil,
+		).toBeGreaterThan(Date.now());
 		const directory = await client.send("experts");
 		expect(directory.body).toContain("Coaching");
 		expect(directory.body).not.toContain(details.evidence);
@@ -269,6 +301,16 @@ it("reviews applications, blocks bypasses and locks booking prices and policy", 
 			pending: 1980,
 			commission: 270,
 		});
+		expect(
+			(await admin.send(settings, "PUT", { revision: 2, policy })).statusCode,
+		).toBe(200);
+		const listing = (await client.send("experts")).json().experts[0];
+		expect(listing).toMatchObject({
+			id: expert.id,
+			sponsoredUntil: expect.any(Number),
+			reviews: [reviewData.review],
+		});
+		expect(listing).not.toHaveProperty("room");
 		await act(client, "dispute", { account: second });
 		await act(expert, "evidence", { account: second });
 		expect((await expert.send(path)).json().disputed).toBe(2250);

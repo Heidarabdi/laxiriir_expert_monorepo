@@ -12,12 +12,14 @@ import { experts } from "../../../../db/consultation-schema.ts";
 import { applications, policies } from "../../../../db/marketplace-schema.ts";
 import { currentPolicy } from "../../../../marketplace.ts";
 import finance from "./finance.ts";
+import sponsor from "./promotions.ts";
 import rooms from "./rooms.ts";
 
 const routes: FastifyPluginAsyncZod = async (server) => {
 	const db = server.database;
 	if (!db || !("requireSession" in server)) return;
 	server.register(finance);
+	server.register(sponsor);
 	server.register(rooms);
 	const admin = { roles: ["admin" as const], requireVerified: true };
 	const expert = { roles: ["expert" as const], requireVerified: true };

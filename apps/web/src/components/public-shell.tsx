@@ -14,7 +14,6 @@ import {
 	VideoIcon,
 } from "lucide-react";
 import { useTheme } from "next-themes";
-
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -40,6 +39,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { useCurrentUser, useSignOut } from "@/hooks/use-auth";
+import { LanguageSwitch, useText } from "@/lib/language";
 
 const publicLinks = [
 	{ label: "Find Experts", to: "/experts" },
@@ -85,25 +85,27 @@ function settingsPath(role: PrimaryRole) {
 function Brand() {
 	return (
 		<Link
-			className="flex shrink-0 items-center gap-2.5 font-bold text-lg"
+			aria-label="Laxiriir Expert"
+			className="flex shrink-0 items-center gap-2.5 text-lg font-bold"
 			to="/"
 		>
-			<span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
+			<span className="bg-primary text-primary-foreground flex size-8 items-center justify-center rounded-lg shadow-xs">
 				<VideoIcon />
 			</span>
-			<span>Laxiriir.expert</span>
+			<span className="hidden sm:inline">Laxiriir.expert</span>
 		</Link>
 	);
 }
 
 function ThemeMenu() {
+	const t = useText();
 	const { setTheme, theme } = useTheme();
 
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
 				<Button
-					aria-label="Change theme"
+					aria-label={t("Change theme")}
 					className="size-9 rounded-full"
 					size="icon-sm"
 					variant="secondary"
@@ -112,22 +114,22 @@ function ThemeMenu() {
 				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end" className="min-w-40">
-				<DropdownMenuLabel>Appearance</DropdownMenuLabel>
+				<DropdownMenuLabel>{t("Appearance")}</DropdownMenuLabel>
 				<DropdownMenuRadioGroup
 					onValueChange={setTheme}
 					value={theme ?? "system"}
 				>
 					<DropdownMenuRadioItem value="light">
 						<SunIcon />
-						Light
+						{t("Light")}
 					</DropdownMenuRadioItem>
 					<DropdownMenuRadioItem value="dark">
 						<MoonIcon />
-						Dark
+						{t("Dark")}
 					</DropdownMenuRadioItem>
 					<DropdownMenuRadioItem value="system">
 						<MonitorIcon />
-						System
+						{t("System")}
 					</DropdownMenuRadioItem>
 				</DropdownMenuRadioGroup>
 			</DropdownMenuContent>
@@ -136,6 +138,7 @@ function ThemeMenu() {
 }
 
 function UserMenu() {
+	const t = useText();
 	const navigate = useNavigate();
 	const { data: user, isPending } = useCurrentUser();
 	const signOutMutation = useSignOut();
@@ -146,17 +149,19 @@ function UserMenu() {
 	}
 
 	if (import.meta.env.MODE === "workers")
-		return <span className="text-muted-foreground text-xs">Browse only</span>;
+		return (
+			<span className="text-muted-foreground text-xs">{t("Browse only")}</span>
+		);
 	if (isPending) return <Skeleton className="size-9 rounded-full" />;
 	if (!user) {
 		return (
 			<>
 				<Button asChild size="sm" variant="outline">
-					<Link to="/login">Log In</Link>
+					<Link to="/login">{t("Log In")}</Link>
 				</Button>
 				<Button asChild className="hidden sm:inline-flex" size="sm">
 					<Link to="/register">
-						Get Started
+						{t("Get Started")}
 						<ArrowRightIcon data-icon="inline-end" />
 					</Link>
 				</Button>
@@ -182,27 +187,27 @@ function UserMenu() {
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end" className="min-w-64">
 				<DropdownMenuLabel className="font-normal">
-					<p className="font-medium text-sm">{user.displayName}</p>
-					<p className="truncate text-muted-foreground text-xs">{user.email}</p>
+					<p className="text-sm font-medium">{user.displayName}</p>
+					<p className="text-muted-foreground truncate text-xs">{user.email}</p>
 				</DropdownMenuLabel>
 				<DropdownMenuSeparator />
 				<DropdownMenuGroup>
 					<DropdownMenuItem asChild>
 						<Link to={dashboardPath(user.primaryRole)}>
 							<LayoutDashboardIcon />
-							Dashboard
+							{t("Dashboard")}
 						</Link>
 					</DropdownMenuItem>
 					<DropdownMenuItem asChild>
 						<Link to={profilePath(user.primaryRole)}>
 							<UserRoundIcon />
-							Profile
+							{t("Profile")}
 						</Link>
 					</DropdownMenuItem>
 					<DropdownMenuItem asChild>
 						<Link to={settingsPath(user.primaryRole)}>
 							<SettingsIcon />
-							Settings
+							{t("Settings")}
 						</Link>
 					</DropdownMenuItem>
 				</DropdownMenuGroup>
@@ -214,7 +219,7 @@ function UserMenu() {
 						variant="destructive"
 					>
 						{signOutMutation.isPending ? <Spinner /> : <LogOutIcon />}
-						Sign out
+						{t("Sign out")}
 					</DropdownMenuItem>
 				</DropdownMenuGroup>
 			</DropdownMenuContent>
@@ -223,12 +228,13 @@ function UserMenu() {
 }
 
 function MobileNavigation() {
+	const t = useText();
 	return (
 		<Sheet>
 			<SheetTrigger asChild>
 				<Button
-					aria-label="Open navigation"
-					className="lg:hidden"
+					aria-label={t("Open navigation")}
+					className="xl:hidden"
 					size="icon-sm"
 					variant="ghost"
 				>
@@ -237,8 +243,8 @@ function MobileNavigation() {
 			</SheetTrigger>
 			<SheetContent>
 				<SheetHeader>
-					<SheetTitle>Navigation</SheetTitle>
-					<SheetDescription>Explore Laxiriir Expert.</SheetDescription>
+					<SheetTitle>{t("Navigation")}</SheetTitle>
+					<SheetDescription>{t("Explore Laxiriir Expert.")}</SheetDescription>
 				</SheetHeader>
 				<nav className="flex flex-col gap-1 px-4">
 					{publicLinks.map((item) => (
@@ -248,7 +254,7 @@ function MobileNavigation() {
 									activeProps={{ className: "bg-secondary text-foreground" }}
 									to={item.to}
 								>
-									{item.label}
+									{t(item.label)}
 								</Link>
 							</Button>
 						</SheetClose>
@@ -266,35 +272,37 @@ export function PublicShell({
 	children: React.ReactNode;
 	landingVariant?: "pen" | "revised";
 }) {
+	const t = useText();
 	return (
 		<div
-			className="public-shell min-h-svh bg-background text-foreground"
+			className="public-shell bg-background text-foreground min-h-svh"
 			data-landing={landingVariant}
 		>
 			{landingVariant === "revised" && (
 				<a
 					href="#main-content"
-					className="sr-only focus:not-sr-only focus:block focus:bg-background focus:p-4 focus:text-primary"
+					className="focus:bg-background focus:text-primary sr-only focus:not-sr-only focus:block focus:p-4"
 				>
-					Skip to content
+					{t("Skip to content")}
 				</a>
 			)}
-			<header className="border-b bg-surface">
-				<div className="mx-auto flex h-18 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-0">
+			<header className="bg-surface border-b">
+				<div className="mx-auto flex h-18 max-w-7xl items-center gap-1 px-2 sm:gap-4 sm:px-6">
 					<Brand />
-					<nav className="mx-auto hidden items-center gap-8 font-medium text-muted-foreground text-sm lg:flex">
+					<nav className="text-muted-foreground mx-auto hidden items-center gap-4 text-sm font-medium xl:flex">
 						{publicLinks.map((item) => (
 							<Link
 								activeProps={{ className: "text-foreground" }}
-								className="transition-colors hover:text-foreground"
+								className="hover:text-foreground transition-colors"
 								key={item.to}
 								to={item.to}
 							>
-								{item.label}
+								{t(item.label)}
 							</Link>
 						))}
 					</nav>
-					<div className="ml-auto flex items-center gap-3 lg:ml-0">
+					<div className="ml-auto flex items-center gap-1 sm:gap-3 xl:ml-0">
+						<LanguageSwitch />
 						<ThemeMenu />
 						<UserMenu />
 						<MobileNavigation />
@@ -302,14 +310,16 @@ export function PublicShell({
 				</div>
 			</header>
 			{children}
-			<footer className="border-t bg-background">
+			<footer className="bg-background border-t">
 				<div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-0">
 					<div className="grid gap-10 md:grid-cols-[2fr_1fr_1fr_1fr]">
 						<div className="flex max-w-xl flex-col gap-3">
-							<p className="font-extrabold text-xl">Laxiriir.expert</p>
+							<p className="text-xl font-extrabold">Laxiriir.expert</p>
 							<p className="text-muted-foreground text-sm leading-6">
 								{landingVariant === "revised"
-									? "A place to find expert perspectives, make time for a conversation, and take your next step."
+									? t(
+											"A place to find expert perspectives, make time for a conversation, and take your next step.",
+										)
 									: "The video-first professional consultation platform engineered for secure, verified sessions worldwide."}
 							</p>
 						</div>
@@ -320,7 +330,7 @@ export function PublicShell({
 								["Pricing Plans", "/pricing"],
 								["FAQ", "/faq"],
 							]}
-							title="Platform"
+							title={t("Platform")}
 						/>
 						<FooterColumn
 							links={[
@@ -329,7 +339,7 @@ export function PublicShell({
 								["Expert Application", "/register"],
 								["Trust & Safety", "/about"],
 							]}
-							title="Company"
+							title={t("Company")}
 						/>
 						<FooterColumn
 							links={
@@ -345,15 +355,15 @@ export function PublicShell({
 											["Cookie Settings", "/privacy"],
 										]
 							}
-							title="Legal"
+							title={t("Legal")}
 						/>
 					</div>
-					<div className="mt-12 flex flex-col gap-3 border-t pt-5 text-muted-foreground text-xs sm:flex-row sm:items-center sm:justify-between">
-						<p>© 2026 Laxiriir Expert Inc. All rights reserved.</p>
+					<div className="text-muted-foreground mt-12 flex flex-col gap-3 border-t pt-5 text-xs sm:flex-row sm:items-center sm:justify-between">
+						<p>{t("© 2026 Laxiriir Expert Inc. All rights reserved.")}</p>
 						{landingVariant !== "revised" && (
 							<p className="flex items-center gap-2">
-								<span className="size-1.5 rounded-full bg-accent-foreground" />
-								Systems Operational
+								<span className="bg-accent-foreground size-1.5 rounded-full" />
+								{t("Systems Operational")}
 							</p>
 						)}
 					</div>
@@ -370,16 +380,17 @@ function FooterColumn({
 	links: ReadonlyArray<readonly [string, string]>;
 	title: string;
 }) {
+	const t = useText();
 	return (
 		<div className="flex flex-col gap-3 text-sm">
-			<p className="font-bold text-xs uppercase tracking-wider">{title}</p>
+			<p className="text-xs font-bold tracking-wider uppercase">{title}</p>
 			{links.map(([label, to]) => (
 				<Link
 					className="text-muted-foreground hover:text-foreground"
 					key={label}
 					to={to}
 				>
-					{label}
+					{t(label)}
 				</Link>
 			))}
 		</div>
