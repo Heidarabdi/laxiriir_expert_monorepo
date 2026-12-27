@@ -5,6 +5,7 @@ import {
 	type Summary,
 	titles,
 } from "@repo/contracts/finance";
+import { attendanceLabel } from "@repo/contracts/room";
 import { useState } from "react";
 import { formatPrice as money } from "@/lib/format";
 import {
@@ -193,6 +194,9 @@ export function Finance({
 								<p>
 									Net transfer {money(i.amount - i.fee)} · Fee {money(i.fee)}
 								</p>
+							)}
+							{admin && i.until > 0 && (
+								<p>Attendance · {attendanceLabel(i.attendance ?? {})}</p>
 							)}
 							{i.events.map((e) => (
 								<div key={e.id} className="bg-muted rounded-lg p-3">

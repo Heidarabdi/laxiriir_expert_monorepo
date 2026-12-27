@@ -1,5 +1,10 @@
 import type { ExpertBookingScope } from "@repo/contracts/consultations";
-import { createFileRoute } from "@tanstack/react-router";
+import {
+	createFileRoute,
+	Link,
+	Outlet,
+	useChildMatches,
+} from "@tanstack/react-router";
 import { CalendarCheckIcon, ClockIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -38,6 +43,8 @@ export const Route = createFileRoute("/expert/sessions")({
 });
 
 function ExpertSessionsRoute() {
+	const children = useChildMatches();
+	if (children.length) return <Outlet />;
 	return (
 		<ProtectedPage requireApprovedExpert roles={["expert"]}>
 			<PageShell>
@@ -136,7 +143,7 @@ function ExpertSessions() {
 									{booking.status === "cancelled"
 										? "Cancelled"
 										: scope === "past"
-											? "Completed"
+											? "Ended"
 											: "Confirmed"}
 								</Badge>
 							</CardAction>
@@ -161,6 +168,13 @@ function ExpertSessions() {
 									{formatTimeRange(booking.startsAt, booking.endsAt)}
 								</p>
 							</div>
+							<Link
+								className="text-primary mt-3 inline-block underline"
+								to="/expert/sessions/$sessionId"
+								params={{ sessionId: booking.id }}
+							>
+								Session details
+							</Link>
 						</CardContent>
 					</Card>
 				))}

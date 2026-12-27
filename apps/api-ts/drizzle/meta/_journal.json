@@ -99,6 +99,13 @@
       "when": 1798364767467,
       "tag": "0013_finance",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798388528740,
+      "tag": "0014_rooms",
+      "breakpoints": true
     }
   ]
 }

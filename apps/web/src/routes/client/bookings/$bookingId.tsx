@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Finance } from "@/components/marketplace/finance";
+import { ConsultationRoom } from "@/components/marketplace/room";
 
 import { PageShell } from "@/components/page-shell";
 import { ProtectedPage } from "@/components/protected-page";
@@ -130,6 +131,7 @@ function BookingDetailPage() {
 					</AlertDescription>
 				</Alert>
 			) : null}
+			<ConsultationRoom id={booking.id} key={booking.id} />
 			<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
 				<Card>
 					<CardHeader>

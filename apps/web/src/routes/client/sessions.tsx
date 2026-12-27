@@ -217,6 +217,14 @@ export function ClientSessions() {
 								<p className="text-muted-foreground text-sm">
 									{formatTimeRange(booking.startsAt, booking.endsAt)}
 								</p>
+								<Button asChild variant="outline" className="mt-3">
+									<Link
+										to="/client/bookings/$bookingId"
+										params={{ bookingId: booking.id }}
+									>
+										Session details
+									</Link>
+								</Button>
 							</CardContent>
 							{changeable ? (
 								<CardFooter className="gap-2">

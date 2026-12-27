@@ -1,0 +1,233 @@
+import type { Side, Signal } from "@repo/contracts/room";
+import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+
+async function description(
+	pc: RTCPeerConnection,
+	id: string,
+	type: Signal["type"],
+): Promise<Signal> {
+	await pc.setLocalDescription(
+		type === "offer" ? await pc.createOffer() : await pc.createAnswer(),
+	);
+	if (pc.iceGatheringState !== "complete")
+		await new Promise<void>((resolve) => {
+			const timeout = setTimeout(resolve, 6000);
+			pc.onicegatheringstatechange = () => {
+				if (pc.iceGatheringState === "complete") {
+					clearTimeout(timeout);
+					resolve();
+				}
+			};
+		});
+	if (!pc.localDescription || pc.signalingState === "closed")
+		throw Error("Call closed");
+	return { type, id, sdp: pc.localDescription.sdp };
+}
+
+export function Call({
+	side,
+	video,
+	signal,
+	send,
+}: {
+	side: Side;
+	video: boolean;
+	signal?: Signal;
+	send: (s?: Signal) => void;
+}) {
+	const [stream, setStream] = useState<MediaStream>();
+	const [message, setMessage] = useState("");
+	const [muted, mute] = useState(false);
+	const [hidden, hide] = useState(false);
+	const local = useRef<HTMLVideoElement>(null);
+	const remote = useRef<HTMLVideoElement>(null);
+	const mounted = useRef(false);
+	const busy = useRef(false);
+	const peer = useRef<RTCPeerConnection | null>(null);
+	const offer = useRef("");
+	const incoming = side === "expert" ? signal?.id : undefined;
+	useEffect(() => {
+		mounted.current = true;
+		return () => {
+			mounted.current = false;
+		};
+	}, []);
+	useEffect(
+		() => () => {
+			for (const track of stream?.getTracks() ?? []) track.stop();
+		},
+		[stream],
+	);
+	async function start() {
+		if (busy.current) return;
+		if (typeof RTCPeerConnection === "undefined") {
+			setMessage("This browser only supports chat.");
+			return;
+		}
+		busy.current = true;
+		try {
+			const media = await navigator.mediaDevices.getUserMedia({
+				audio: true,
+				video,
+			});
+			if (!mounted.current) {
+				for (const track of media.getTracks()) track.stop();
+				return;
+			}
+			setStream(media);
+			mute(false);
+			hide(false);
+		} catch {
+			setMessage(
+				"Unable to access your devices. Allow permission or use the chat.",
+			);
+		} finally {
+			busy.current = false;
+		}
+	}
+	const received = useRef(signal);
+	received.current = signal;
+	useEffect(() => {
+		if (!stream) return;
+		if (local.current) local.current.srcObject = stream;
+		setMessage("Waiting for the other participant to start the call…");
+		if (side === "expert" && !incoming) return;
+		const pc = new RTCPeerConnection({
+			iceServers: [{ urls: "stun:stun.cloudflare.com:3478" }],
+		});
+		peer.current = pc;
+		for (const track of stream.getTracks()) pc.addTrack(track, stream);
+		pc.ontrack = (e) => {
+			if (remote.current) remote.current.srcObject = e.streams[0];
+		};
+		pc.onconnectionstatechange = () => {
+			if (pc.connectionState === "connected") setMessage("Connected");
+			if (["failed", "disconnected"].includes(pc.connectionState))
+				setMessage(
+					"Connection lost. Both participants can restart the call or continue in chat.",
+				);
+		};
+		async function connect() {
+			const id = incoming ?? crypto.randomUUID();
+			offer.current = id;
+			if (incoming && received.current)
+				await pc.setRemoteDescription({
+					type: "offer",
+					sdp: received.current.sdp,
+				});
+			const next = await description(pc, id, incoming ? "answer" : "offer");
+			if (peer.current === pc) send(next);
+		}
+		void connect().catch(() => {
+			if (peer.current === pc)
+				setMessage("Connection failed. Please restart the call or use chat.");
+		});
+		return () => {
+			peer.current = null;
+			pc.close();
+			send(undefined);
+		};
+	}, [stream, incoming, send, side]);
+	useEffect(() => {
+		const pc = peer.current;
+		if (
+			pc &&
+			signal?.type === "answer" &&
+			signal.id === offer.current &&
+			pc.signalingState === "have-local-offer"
+		) {
+			void pc
+				.setRemoteDescription({ type: "answer", sdp: signal.sdp })
+				.catch(() => setMessage("Please reconnect the call."));
+		}
+	}, [signal]);
+	return (
+		<div className="grid gap-3">
+			{!stream ? (
+				<>
+					<p className="text-muted-foreground text-sm">
+						Direct calls may reveal your IP address to the other participant. No
+						recording. You can stay in chat.
+					</p>
+					<Button type="button" onClick={start}>
+						{video ? "Start video call" : "Start voice call"}
+					</Button>
+				</>
+			) : (
+				<>
+					<div
+						className={
+							video
+								? "relative overflow-hidden rounded-xl bg-black"
+								: "h-0 overflow-hidden"
+						}
+					>
+						<video
+							ref={remote}
+							autoPlay
+							playsInline
+							controls
+							className="aspect-video w-full object-contain"
+						>
+							<track kind="captions" />
+						</video>
+						{video && (
+							<video
+								ref={local}
+								playsInline
+								muted
+								autoPlay
+								className="absolute top-3 right-3 w-1/4 rounded-lg"
+							>
+								<track kind="captions" />
+							</video>
+						)}
+					</div>
+					<div className="flex flex-wrap gap-2">
+						<Button
+							variant="outline"
+							onClick={() => {
+								for (const t of stream.getAudioTracks()) t.enabled = muted;
+								mute(!muted);
+							}}
+						>
+							{muted ? "Unmute" : "Mute"}
+						</Button>
+						{video && (
+							<Button
+								variant="outline"
+								onClick={() => {
+									for (const t of stream.getVideoTracks()) t.enabled = hidden;
+									hide(!hidden);
+								}}
+							>
+								{hidden ? "Show camera" : "Hide camera"}
+							</Button>
+						)}
+						<Button
+							variant="outline"
+							onClick={() => void remote.current?.play()}
+						>
+							Play audio
+						</Button>
+						<Button
+							variant="destructive"
+							onClick={() => {
+								setStream(undefined);
+								setMessage("");
+							}}
+						>
+							End call
+						</Button>
+					</div>
+				</>
+			)}
+			{message && (
+				<p role="status" className="text-sm">
+					{message}
+				</p>
+			)}
+		</div>
+	);
+}

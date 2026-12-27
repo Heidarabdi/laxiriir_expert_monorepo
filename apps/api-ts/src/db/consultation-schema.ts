@@ -1,4 +1,5 @@
 import type { BookingTerms, Offering } from "@repo/contracts/marketplace";
+import type { RecordData } from "@repo/contracts/room";
 import { relations, sql } from "drizzle-orm";
 import {
 	bigint,
@@ -79,6 +80,7 @@ export const bookings = pgTable(
 	{
 		id: text("id").primaryKey(),
 		clientUserId: text("client_user_id").notNull(),
+		room: jsonb("room").$type<RecordData>(),
 		terms: jsonb("terms").$type<BookingTerms>(),
 		reschedules: integer("reschedules").default(0).notNull(),
 		expertId: text("expert_id")

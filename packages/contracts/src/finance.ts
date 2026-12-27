@@ -1,3 +1,4 @@
+import type { Attendance } from "@repo/contracts/room";
 import { z } from "zod";
 export const defaults = {
 	payments: true,
@@ -104,6 +105,7 @@ export type Terms = {
 	finance?: Rules;
 };
 export type Session = {
+	attendance?: Attendance;
 	account: string;
 	client: string;
 	expert: string;
@@ -115,6 +117,7 @@ export type Session = {
 	cancelled: boolean;
 };
 export type Item = {
+	attendance?: Attendance;
 	account: string;
 	version: number;
 	label: string;
