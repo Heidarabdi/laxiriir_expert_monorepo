@@ -66,24 +66,21 @@ export const Route = createFileRoute("/experts/$id")({
 const consultationHighlights = [
 	{
 		icon: ShieldCheckIcon,
-		title: t("Approved specialist profile"),
-		description: t(
+		title: "Approved specialist profile",
+		description:
 			"Every listed practitioner is reviewed before their profile and schedule appear in the public directory.",
-		),
 	},
 	{
 		icon: MessageSquareIcon,
-		title: t("Private booking conversation"),
-		description: t(
+		title: "Private booking conversation",
+		description:
 			"Once booked, share context and questions directly with your expert in a dedicated workspace thread.",
-		),
 	},
 	{
 		icon: ClockIcon,
-		title: t("Booking changes"),
-		description: t(
+		title: "Booking changes",
+		description:
 			"Check your booking for its change deadline and remaining reschedules.",
-		),
 	},
 ] as const;
 

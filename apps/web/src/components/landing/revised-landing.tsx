@@ -40,43 +40,37 @@ import { useText } from "@/lib/language";
 
 const steps = [
 	{
-		title: t("Find your kind of expert."),
-		copy: t(
-			"Explore their background, specialty, and listed rate. Save profiles to come back to when you’re ready.",
-		),
+		title: "Find your kind of expert.",
+		copy: "Explore their background, specialty, and listed rate. Save profiles to come back to when you’re ready.",
 	},
 	{
-		title: t("Make time for the conversation."),
-		copy: t(
-			"Open a profile to see available slots. Choose a time that works for you and confirm your booking.",
-		),
+		title: "Make time for the conversation.",
+		copy: "Open a profile to see available slots. Choose a time that works for you and confirm your booking.",
 	},
 	{
-		title: t("Keep the details together."),
-		copy: t(
-			"Find your bookings, message your expert, and manage changes from your client workspace.",
-		),
+		title: "Keep the details together.",
+		copy: "Find your bookings, message your expert, and manage changes from your client workspace.",
 	},
 ];
 
 const questions = [
 	{
-		question: t("Can I look around before creating an account?"),
+		question: "Can I look around before creating an account?",
 		answer:
 			"Yes. You can browse the expert directory, read profiles, and explore available times without an account. Sign in when you’re ready to book or save an expert.",
 	},
 	{
-		question: t("How do I choose the right expert?"),
+		question: "How do I choose the right expert?",
 		answer:
 			"Start with the question you want help with. Compare specialties, biographies, and listed rates, then check each expert’s available times. You can save profiles in your client workspace to revisit later.",
 	},
 	{
-		question: t("What if I need to change my booking?"),
+		question: "What if I need to change my booking?",
 		answer:
 			"Open your booking to see its change deadline, refund terms and remaining reschedules.",
 	},
 	{
-		question: t("Can I join as an expert?"),
+		question: "Can I join as an expert?",
 		answer:
 			"Yes. Choose the expert role when creating an account, then complete your profile. You can manage your profile, availability, and client bookings from the expert workspace. Public listing is subject to account approval.",
 	},
