@@ -51,6 +51,8 @@ function monitor(
 			.catch(() => {});
 	}, 4000);
 }
+const noRoute =
+	"No call connection available. Try another network and select Reconnect, or continue in chat.";
 export function Call({
 	id: booking,
 	rules,
@@ -210,7 +212,13 @@ export function Call({
 					sdp: received.current.sdp,
 				});
 			const next = await description(pc, id, incoming ? "answer" : "offer");
-			if (peer.current === pc) send(next);
+			if (peer.current !== pc) return;
+			send(next);
+			if (
+				!next.sdp.includes("a=candidate:") ||
+				(incoming && !received.current?.sdp.includes("a=candidate:"))
+			)
+				setMessage(noRoute);
 		}
 		void connect().catch(() => {
 			if (peer.current === pc) recover();
@@ -252,6 +260,7 @@ export function Call({
 			signal.id === offer.current &&
 			pc.signalingState === "have-local-offer"
 		) {
+			if (!signal.sdp.includes("a=candidate:")) setMessage(noRoute);
 			void pc
 				.setRemoteDescription({ type: "answer", sdp: signal.sdp })
 				.catch(() => setMessage("Please reconnect the call."));
