@@ -1,3 +1,4 @@
+import { defaults } from "@repo/contracts/finance";
 import {
 	type Policy,
 	type PolicyRevision,
@@ -5,6 +6,7 @@ import {
 } from "@repo/contracts/marketplace";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { FinanceSettings } from "./finance";
 import { Field, panel, Save, useResource, useSave } from "./shared";
 
 type Settings = { revision: number; policy: Policy; history: PolicyRevision[] };
@@ -26,7 +28,10 @@ export function PlatformSettings() {
 	);
 }
 function Editor({ revision, policy, history }: Settings) {
-	const [draft, set] = useState(policy);
+	const [draft, set] = useState({
+		...policy,
+		finance: policy.finance ?? defaults,
+	});
 	const save = useSave("settings", "PUT");
 	const result = policySchema.safeParse(draft);
 	const changed = JSON.stringify(draft) !== JSON.stringify(policy);
@@ -49,9 +54,8 @@ function Editor({ revision, policy, history }: Settings) {
 			<header>
 				<h2 className="text-xl font-semibold">Marketplace settings</h2>
 				<p className="text-muted-foreground text-sm">
-					Version {revision} · Changes apply to new bookings. The cutoff and
-					reschedule limit are enforced. Financial rules and grace periods are
-					saved for later. No money moves in this preview.
+					Version {revision} · Changes apply to new bookings. Manual review
+					only. No money moves in this preview.
 				</p>
 			</header>
 			<div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -66,6 +70,10 @@ function Editor({ revision, policy, history }: Settings) {
 					/>
 				))}
 			</div>
+			<FinanceSettings
+				value={draft.finance}
+				onChange={(finance) => set({ ...draft, finance })}
+			/>
 			<div>
 				<h3 className="font-semibold">Expert categories</h3>
 				<p className="text-muted-foreground text-sm">

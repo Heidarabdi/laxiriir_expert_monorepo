@@ -66,6 +66,7 @@ const bookingRoutes: FastifyPluginAsyncZod = async (fastify) => {
 					request.body.availabilitySlotId,
 					new Date(),
 					request.body.service,
+					request.body.policyRevision,
 				);
 				return reply.code(201).send({ booking });
 			} catch (error) {

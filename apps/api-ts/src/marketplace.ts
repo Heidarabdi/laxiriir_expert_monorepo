@@ -8,7 +8,9 @@ export async function currentPolicy(db: Pick<AppDatabase, "select">) {
 		.from(policies)
 		.orderBy(desc(policies.revision))
 		.limit(1);
-	return latest ?? { policy: defaultPolicy, revision: 0 };
+	return latest
+		? { ...latest, policy: { ...defaultPolicy, ...latest.policy } }
+		: { policy: defaultPolicy, revision: 0 };
 }
 const legacyGroups = new Map([
 	["Finance", "Finance and accounting"],

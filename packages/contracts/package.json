@@ -11,7 +11,8 @@
 		"typecheck": "tsc --noEmit"
 	},
 	"exports": {
-		"./marketplace": "./src/marketplace.ts",
+		"./finance":"./src/finance.ts",
+ "./marketplace": "./src/marketplace.ts",
 		"./auth": "./src/auth.ts",
 		"./consultations": "./src/consultations.ts",
 		"./engagements": "./src/engagements.ts",

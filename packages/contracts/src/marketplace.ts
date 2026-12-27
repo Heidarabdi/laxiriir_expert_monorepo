@@ -1,3 +1,4 @@
+import { defaults, rulesSchema } from "@repo/contracts/finance";
 import { z } from "zod";
 
 const categoryName = z.string().trim().min(2).max(80);
@@ -5,6 +6,7 @@ const percent = z.number().int().min(0).max(100);
 const hours = z.number().int().min(1).max(720);
 export const policySchema = z
 	.object({
+		finance: rulesSchema.default(defaults),
 		commission: percent,
 		cancellationHours: hours,
 		lateRefund: percent,
@@ -39,6 +41,7 @@ export const policySchema = z
 	);
 export type Policy = z.infer<typeof policySchema>;
 export const defaultPolicy: Policy = {
+	finance: defaults,
 	commission: 10,
 	cancellationHours: 24,
 	lateRefund: 50,

@@ -5,8 +5,8 @@ import {
 	Clock3Icon,
 	ReceiptTextIcon,
 } from "lucide-react";
-
 import { ActivityBarChart } from "@/components/dashboard-charts";
+import { Finance } from "@/components/marketplace/finance";
 import { PageShell } from "@/components/page-shell";
 import { ProtectedPage } from "@/components/protected-page";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -64,7 +64,7 @@ function ExpertEarnings() {
 	const money = (cents: number) =>
 		new Intl.NumberFormat(undefined, {
 			currency: "USD",
-			maximumFractionDigits: 0,
+			maximumFractionDigits: 2,
 			style: "currency",
 		}).format(cents / 100);
 	const monthly = Array.from({ length: 6 }, (_, index) => {
@@ -109,13 +109,7 @@ function ExpertEarnings() {
 				eyebrow="Business"
 				title="Earnings"
 			/>
-			<Alert>
-				<AlertTitle>Payment settlement is not connected yet</AlertTitle>
-				<AlertDescription>
-					These figures use booked prices or the profile rate for older
-					sessions. They are marketplace value, not a payout balance.
-				</AlertDescription>
-			</Alert>
+			<Finance audience="expert" />
 			{error ? (
 				<Alert variant="destructive">
 					<AlertTitle>Unable to load earnings</AlertTitle>

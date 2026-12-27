@@ -162,6 +162,7 @@ export type ExpertDashboardSummary = z.infer<
 >;
 
 export const createBookingInputSchema = z.object({
+	policyRevision: z.number().int().nonnegative().optional(),
 	service: serviceSchema.optional(),
 	availabilitySlotId: z.number().int().positive(),
 });

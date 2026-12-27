@@ -2,11 +2,11 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
 	ArrowLeftIcon,
 	CalendarDaysIcon,
-	CreditCardIcon,
 	RefreshCwIcon,
 	XIcon,
 } from "lucide-react";
 import { toast } from "sonner";
+import { Finance } from "@/components/marketplace/finance";
 
 import { PageShell } from "@/components/page-shell";
 import { ProtectedPage } from "@/components/protected-page";
@@ -210,7 +210,7 @@ function BookingDetailPage() {
 									</Link>
 								</Button>
 							) : null}
-							{booking.status === "confirmed" ? (
+							{booking.status === "confirmed" && !booking.terms ? (
 								<AlertDialog>
 									<AlertDialogTrigger asChild>
 										<Button variant="destructive">
@@ -246,21 +246,7 @@ function BookingDetailPage() {
 					</CardContent>
 				</Card>
 
-				<Card>
-					<CardHeader>
-						<CardTitle>Payment</CardTitle>
-						<CardDescription>Payment status for this session.</CardDescription>
-					</CardHeader>
-					<CardContent>
-						<Alert>
-							<CreditCardIcon />
-							<AlertTitle>Payments are not enabled yet</AlertTitle>
-							<AlertDescription>
-								No charge has been created for this booking.
-							</AlertDescription>
-						</Alert>
-					</CardContent>
-				</Card>
+				<Finance audience="client" account={booking.id} />
 			</div>
 		</div>
 	);
