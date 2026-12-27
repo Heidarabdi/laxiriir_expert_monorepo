@@ -6,11 +6,17 @@ import {
 } from "@repo/contracts/marketplace";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { CommunicationSettings } from "./communication-settings";
 import { FinanceSettings } from "./finance";
 import { PromotionSettings, Promotions } from "./promotions";
 import { Field, panel, Save, useResource, useSave } from "./shared";
 
-type Settings = { revision: number; policy: Policy; history: PolicyRevision[] };
+type Settings = {
+	turnReady: boolean;
+	revision: number;
+	policy: Policy;
+	history: PolicyRevision[];
+};
 const labels = {
 	commission: "Commission (%)",
 	cancellationHours: "Change cutoff (hours)",
@@ -31,7 +37,7 @@ export function PlatformSettings() {
 		<p>{error?.message ?? "Loading marketplace settings…"}</p>
 	);
 }
-function Editor({ revision, policy, history }: Settings) {
+function Editor({ revision, policy, history, turnReady }: Settings) {
 	const [draft, set] = useState({
 		...policy,
 		finance: policy.finance ?? defaults,
@@ -74,6 +80,11 @@ function Editor({ revision, policy, history }: Settings) {
 					/>
 				))}
 			</div>
+			<CommunicationSettings
+				rules={draft.communication}
+				ready={turnReady}
+				change={(communication) => set({ ...draft, communication })}
+			/>
 			<PromotionSettings
 				value={draft.promotion}
 				onChange={(promotion) => set({ ...draft, promotion })}

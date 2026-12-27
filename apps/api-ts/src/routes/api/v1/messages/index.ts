@@ -18,13 +18,18 @@ const messageRoutes: FastifyPluginAsyncZod = async (fastify) => {
 	if (!fastify.database || !("requireSession" in fastify)) return;
 	const workspace = new WorkspaceService(fastify.database);
 
-	async function participant(request: Parameters<typeof fastify.requireSession>[0], reply: Parameters<typeof fastify.requireSession>[1]) {
+	async function participant(
+		request: Parameters<typeof fastify.requireSession>[0],
+		reply: Parameters<typeof fastify.requireSession>[1],
+	) {
 		const user = await fastify.requireSession(request, reply, {
 			requireVerified: true,
 			roles: ["client", "expert"],
 		});
 		if (user?.role === "expert" && user.expertStatus !== "approved") {
-			await reply.code(403).send({ message: "approved expert access required" });
+			await reply
+				.code(403)
+				.send({ message: "approved expert access required" });
 			return null;
 		}
 		return user;
@@ -93,6 +98,11 @@ const messageRoutes: FastifyPluginAsyncZod = async (fastify) => {
 					request.params.bookingId,
 					request.body.body,
 				);
+				fastify.liveRooms.publish(
+					request.params.bookingId,
+					{ kind: "messages" },
+					user.role === "expert" ? "expert" : "client",
+				);
 				return reply.code(201).send({ message });
 			} catch (error) {
 				if (error instanceof ConversationNotFoundError) {
@@ -118,13 +128,18 @@ const messageRoutes: FastifyPluginAsyncZod = async (fastify) => {
 			const user = await participant(request, reply);
 			if (!user) return;
 			try {
-				return {
-					updatedCount: await workspace.markConversationRead(
-						user.id,
-						user.role,
+				const updatedCount = await workspace.markConversationRead(
+					user.id,
+					user.role,
+					request.params.bookingId,
+				);
+				if (updatedCount)
+					fastify.liveRooms.publish(
 						request.params.bookingId,
-					),
-				};
+						{ kind: "read" },
+						user.role === "expert" ? "expert" : "client",
+					);
+				return { updatedCount };
 			} catch (error) {
 				if (error instanceof ConversationNotFoundError) {
 					return reply.code(404).send({ message: error.message });

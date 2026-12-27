@@ -1,4 +1,8 @@
 import { defaults, rulesSchema } from "@repo/contracts/finance";
+import {
+	communicationDefaults,
+	communicationSchema,
+} from "@repo/contracts/room";
 import { z } from "zod";
 
 const categoryName = z.string().trim().min(2).max(80);
@@ -18,6 +22,7 @@ export const launchPromotion = {
 };
 export const policySchema = z
 	.object({
+		communication: communicationSchema.default(communicationDefaults),
 		promotion: promotionRules.default(launchPromotion),
 		finance: rulesSchema.default(defaults),
 		commission: percent,
@@ -54,6 +59,7 @@ export const policySchema = z
 	);
 export type Policy = z.infer<typeof policySchema>;
 export const defaultPolicy: Policy = {
+	communication: communicationDefaults,
 	promotion: launchPromotion,
 	finance: defaults,
 	commission: 10,

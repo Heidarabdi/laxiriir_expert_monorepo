@@ -40,7 +40,15 @@ const routes: FastifyPluginAsyncZod = async (server) => {
 			.innerJoin(user, eq(user.id, policies.actor))
 			.orderBy(desc(policies.revision))
 			.limit(20);
-		return { history, ...(await currentPolicy(db)) };
+		return {
+			history,
+			turnReady: !!(
+				server.config.TURN_ALLOWED &&
+				server.config.TURN_KEY_ID &&
+				server.config.TURN_KEY_API_TOKEN
+			),
+			...(await currentPolicy(db)),
+		};
 	});
 	server.put(
 		"/settings",
@@ -55,6 +63,15 @@ const routes: FastifyPluginAsyncZod = async (server) => {
 		async (req, reply) => {
 			const actor = await server.requireSession(req, reply, admin);
 			if (!actor) return;
+			if (
+				req.body.policy.communication.turn &&
+				!(
+					server.config.TURN_ALLOWED &&
+					server.config.TURN_KEY_ID &&
+					server.config.TURN_KEY_API_TOKEN
+				)
+			)
+				throw server.httpErrors.badRequest("TURN is disabled on this server.");
 			const before = await currentPolicy(db);
 			if (req.body.revision !== before.revision) throw conflict();
 			if (

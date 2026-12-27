@@ -2,37 +2,86 @@ import {
 	attendanceLabel,
 	type RoomAction,
 	type RoomView,
-	type Signal,
 } from "@repo/contracts/room";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useCurrentUser } from "@/hooks/use-auth";
-import { useConversation, useSendMessage } from "@/hooks/use-workspace";
+import {
+	useConversation,
+	useMarkConversationRead,
+	useSendMessage,
+} from "@/hooks/use-workspace";
 import { Call } from "./call";
+import { DeviceCheck } from "./device-check";
 import { panel, request, selectStyle } from "./shared";
+import { useLiveRoom } from "./use-live-room";
 
-function Chat({ id }: { id: string }) {
+function Chat({
+	id,
+	live,
+	rules,
+}: {
+	id: string;
+	live: ReturnType<typeof useLiveRoom>;
+	rules: RoomView["communication"];
+}) {
 	const { data: user } = useCurrentUser();
+	const { mutate: mark } = useMarkConversationRead();
+	const { emit, connected } = live;
 	const { data, refetch, error } = useConversation(id);
 	const send = useSendMessage();
 	const [body, set] = useState("");
 	const log = useRef<HTMLDivElement>(null);
 	useEffect(() => {
+		if (connected) return;
 		const timer = setInterval(
 			() => void refetch({ cancelRefetch: false }),
-			4000,
+			rules.pollSeconds * 1000,
 		);
 		return () => clearInterval(timer);
-	}, [refetch]);
+	}, [refetch, connected, rules.pollSeconds]);
+	const seen = useRef("");
+	useEffect(() => {
+		if (!user || !rules.receipts) return;
+		const latest = data?.messages
+			.slice()
+			.reverse()
+			.find((m) => m.senderUserId !== user.userId && !m.readAt);
+		if (!latest) return;
+		if (connected) emit({ kind: "delivered", id: latest.id });
+		const read = () => {
+			if (
+				document.visibilityState === "visible" &&
+				seen.current !== latest.id
+			) {
+				seen.current = latest.id;
+				mark(id, {
+					onError: () => {
+						seen.current = "";
+					},
+				});
+			}
+		};
+		read();
+		document.addEventListener("visibilitychange", read);
+		return () => document.removeEventListener("visibilitychange", read);
+	}, [id, data, user, rules.receipts, connected, emit, mark]);
 	const count = data?.messages.length;
 	useEffect(() => {
 		if (count && log.current) log.current.scrollTop = log.current.scrollHeight;
 	}, [count]);
 	return (
 		<div className="grid min-w-0 gap-3">
-			<h3 className="font-medium">Session chat</h3>
+			<h3 className="font-medium">
+				Session chat · {connected ? "Live" : "Polling"}
+			</h3>
+			{rules.typing && live.typing && (
+				<p aria-live="polite" className="text-sm">
+					Typing…
+				</p>
+			)}
 			<div
 				ref={log}
 				role="log"
@@ -53,7 +102,16 @@ function Chat({ id }: { id: string }) {
 						}
 					>
 						<p className="text-sm break-words whitespace-pre-wrap">{m.body}</p>
-						<small>{new Date(m.createdAt).toLocaleTimeString()}</small>
+						<small>
+							{new Date(m.createdAt).toLocaleTimeString()}{" "}
+							{rules.receipts &&
+								m.senderUserId === user?.userId &&
+								(m.readAt
+									? " · Read"
+									: live.delivered.has(m.id)
+										? " · Delivered"
+										: " · Sent")}
+						</small>
 					</div>
 				))}
 			</div>
@@ -64,7 +122,12 @@ function Chat({ id }: { id: string }) {
 					if (body.trim() && !send.isPending)
 						send.mutate(
 							{ bookingId: id, message: { body: body.trim() } },
-							{ onSuccess: () => set("") },
+							{
+								onSuccess: () => {
+									set("");
+									live.type(false);
+								},
+							},
 						);
 				}}
 			>
@@ -74,7 +137,11 @@ function Chat({ id }: { id: string }) {
 					maxLength={4000}
 					required
 					value={body}
-					onChange={(e) => set(e.target.value)}
+					onBlur={() => live.type(false)}
+					onChange={(e) => {
+						set(e.target.value);
+						live.type(!!e.target.value);
+					}}
 					placeholder="Write a message"
 				/>
 				<Button disabled={send.isPending || !body.trim()}>Send message</Button>
@@ -92,11 +159,11 @@ export function ConsultationRoom({ id }: { id: string }) {
 	const [joined, join] = useState(false);
 	const [error, fail] = useState("");
 	const [pending, wait] = useState(false);
-	const signal = useRef<Signal | undefined>(undefined);
+	const [missed, retry] = useState(0);
+	const limit = useRef(0);
 	const sequence = useRef(0);
-	const send = useCallback((s?: Signal) => {
-		signal.current = s;
-	}, []);
+	const live = useLiveRoom(id, joined, view?.communication);
+	const signal = live.outgoing;
 	const update = useCallback(
 		async (command: RoomAction) => {
 			const n = ++sequence.current;
@@ -110,6 +177,10 @@ export function ConsultationRoom({ id }: { id: string }) {
 				);
 				if (n !== sequence.current) return;
 				fail("");
+				retry(0);
+				limit.current = next.communication.autoReconnect
+					? Math.min(2, next.communication.retries)
+					: 0;
 				set(next);
 				if (next.phase !== "Live" || command.action === "leave") join(false);
 				else if (command.action === "join") join(true);
@@ -118,8 +189,8 @@ export function ConsultationRoom({ id }: { id: string }) {
 			} catch (e) {
 				if (n === sequence.current) {
 					fail(e instanceof Error ? e.message : "Could not reach the room.");
-					if (command.action === "pulse" || command.action === "leave")
-						join(false);
+					if (command.action === "leave") join(false);
+					if (silent) retry((n) => n + 1);
 				}
 			} finally {
 				if (!silent) wait(false);
@@ -134,6 +205,10 @@ export function ConsultationRoom({ id }: { id: string }) {
 		};
 	}, [update]);
 	useEffect(() => {
+		if (joined && missed > limit.current) {
+			join(false);
+			return;
+		}
 		if (
 			pending ||
 			view?.phase === "Cancelled" ||
@@ -149,13 +224,15 @@ export function ConsultationRoom({ id }: { id: string }) {
 						: { action: "status" },
 				),
 			joined
-				? 3500
+				? live.connected && !missed
+					? 8000
+					: 3500
 				: view?.phase === "Scheduled"
 					? Math.max(1000, Math.min(view.start - view.now, 30000))
 					: 15000,
 		);
 		return () => clearTimeout(timer);
-	}, [view, joined, pending, update]);
+	}, [view, joined, pending, update, live.connected, missed, signal]);
 	useEffect(() => {
 		if (!joined || !view) return;
 		const timer = setTimeout(
@@ -188,6 +265,17 @@ export function ConsultationRoom({ id }: { id: string }) {
 					</Button>
 				</div>
 			)}
+			{view &&
+				!joined &&
+				view.communication.media &&
+				view.communication.deviceCheck &&
+				view.format !== "Live chat" &&
+				["Scheduled", "Live"].includes(view.phase) && (
+					<DeviceCheck
+						video={view.format === "Video"}
+						height={view.communication.videoHeight}
+					/>
+				)}
 			{view?.phase === "Scheduled" && (
 				<p>
 					Opens at {new Date(view.start).toLocaleString()} in your time zone.
@@ -204,23 +292,32 @@ export function ConsultationRoom({ id }: { id: string }) {
 			{view?.phase === "Live" && (
 				<>
 					<p className="text-sm">
-						{view.peerOnline
-							? "Other participant present"
-							: "Waiting for the other participant"}{" "}
+						{view.communication.presence &&
+							((live.connected ? live.online : view.peerOnline)
+								? "Other participant present"
+								: "Waiting for the other participant")}{" "}
 						· {Math.ceil((view.end - view.now) / 60000)} min remaining
 					</p>
 					{joined ? (
 						<>
 							<div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-								{view.format !== "Live chat" && (
+								{view.communication.media && view.format !== "Live chat" && (
 									<Call
 										side={view.side}
 										video={view.format === "Video"}
-										signal={view.signal}
-										send={send}
+										id={id}
+										rules={view.communication}
+										restart={live.restart}
+										emit={live.emit}
+										signal={
+											live.connected && live.incoming !== undefined
+												? (live.incoming ?? undefined)
+												: view.signal
+										}
+										send={live.send}
 									/>
 								)}
-								<Chat id={id} />
+								<Chat id={id} rules={view.communication} live={live} />
 							</div>
 							<Button
 								variant="outline"

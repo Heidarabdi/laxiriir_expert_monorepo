@@ -12,6 +12,7 @@ import { z } from "zod";
 import { bookings } from "../../../../db/consultation-schema.ts";
 import { notifications } from "../../../../db/engagement-schema.ts";
 import { financeEntries } from "../../../../db/finance-schema.ts";
+import { currentPolicy } from "../../../../marketplace.ts";
 
 type Exchange = { offer: Signal; answer?: Signal; expires: number };
 const rooms: FastifyPluginAsyncZod = async (server) => {
@@ -63,6 +64,9 @@ const rooms: FastifyPluginAsyncZod = async (server) => {
 				const start = +b.startsAt;
 				const end = +b.endsAt;
 				const now = Date.now();
+				const {
+					policy: { communication },
+				} = await currentPolicy(tx);
 				const room: RecordData = b.room ?? { attendance: {} };
 				const attendance = room.attendance;
 				const mine = attendance[side];
@@ -129,9 +133,10 @@ const rooms: FastifyPluginAsyncZod = async (server) => {
 						(side === "client" && !command.signal)
 					)
 						exchanges.delete(id);
-					else if (command.signal) {
+					else if (communication.media && command.signal) {
 						const s = command.signal;
-						if (b.terms?.service.format === "Live chat") throw conflict();
+						if (!b.terms || b.terms.service.format === "Live chat")
+							throw conflict();
 						if (side === "client" && s.type === "offer") {
 							const active = exchanges.get(id);
 							if (active?.offer.id === s.id)
@@ -147,7 +152,7 @@ const rooms: FastifyPluginAsyncZod = async (server) => {
 						} else throw conflict();
 					}
 					const x = exchanges.get(id);
-					if (x && x.expires > now && peerOnline)
+					if (communication.media && x && x.expires > now && peerOnline)
 						signal = side === "expert" ? x.offer : x.answer;
 				} else if (command.action === "leave") {
 					if (mine) mine.left = true;
@@ -204,7 +209,8 @@ const rooms: FastifyPluginAsyncZod = async (server) => {
 					end,
 					now,
 					phase: room.completed && phase === "Ended" ? "Completed" : phase,
-					peerOnline,
+					communication,
+					peerOnline: communication.presence && peerOnline,
 					attendance,
 					signal,
 					canConfirm: canConfirm && !mine?.confirmed,
