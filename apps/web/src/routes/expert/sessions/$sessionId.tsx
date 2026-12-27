@@ -4,8 +4,8 @@ import {
 	CalendarDaysIcon,
 	ClockIcon,
 	UserRoundIcon,
-	VideoIcon,
 } from "lucide-react";
+import { ConsultationRoom } from "@/components/marketplace/room";
 
 import { PageShell } from "@/components/page-shell";
 import { ProtectedPage } from "@/components/protected-page";
@@ -80,7 +80,7 @@ function ExpertSessionDetail() {
 				</Alert>
 			) : null}
 			{booking ? (
-				<div className="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(19rem,0.8fr)]">
+				<div className="grid min-w-0 gap-6">
 					<Card>
 						<CardHeader>
 							<CardTitle>
@@ -89,7 +89,7 @@ function ExpertSessionDetail() {
 							<CardDescription>Booking ID {booking.id}</CardDescription>
 						</CardHeader>
 						<CardContent className="grid gap-4 sm:grid-cols-2">
-							<div className="flex gap-3 rounded-xl bg-muted p-4">
+							<div className="bg-muted flex gap-3 rounded-xl p-4">
 								<UserRoundIcon className="text-primary" />
 								<div>
 									<p className="text-muted-foreground text-xs">Client</p>
@@ -98,7 +98,7 @@ function ExpertSessionDetail() {
 									</p>
 								</div>
 							</div>
-							<div className="flex gap-3 rounded-xl bg-muted p-4">
+							<div className="bg-muted flex gap-3 rounded-xl p-4">
 								<CalendarDaysIcon className="text-primary" />
 								<div>
 									<p className="text-muted-foreground text-xs">Date</p>
@@ -107,7 +107,7 @@ function ExpertSessionDetail() {
 									</p>
 								</div>
 							</div>
-							<div className="flex gap-3 rounded-xl bg-muted p-4">
+							<div className="bg-muted flex gap-3 rounded-xl p-4">
 								<ClockIcon className="text-primary" />
 								<div>
 									<p className="text-muted-foreground text-xs">Time</p>
@@ -116,7 +116,7 @@ function ExpertSessionDetail() {
 									</p>
 								</div>
 							</div>
-							<div className="rounded-xl bg-muted p-4">
+							<div className="bg-muted rounded-xl p-4">
 								<p className="text-muted-foreground text-xs">Status</p>
 								<Badge
 									className="mt-2"
@@ -129,22 +129,7 @@ function ExpertSessionDetail() {
 							</div>
 						</CardContent>
 					</Card>
-					<Card>
-						<CardHeader>
-							<CardTitle className="flex items-center gap-2">
-								<VideoIcon /> Secure room
-							</CardTitle>
-							<CardDescription>
-								Video access will be enabled only after an authorized room
-								provider is connected.
-							</CardDescription>
-						</CardHeader>
-						<CardContent>
-							<Button className="w-full" disabled>
-								Room unavailable
-							</Button>
-						</CardContent>
-					</Card>
+					<ConsultationRoom id={booking.id} key={booking.id} />
 				</div>
 			) : null}
 		</div>
