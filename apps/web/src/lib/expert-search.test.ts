@@ -28,6 +28,18 @@ const experts: ExpertSummary[] = [
 ];
 
 describe("landing expert search", () => {
+	it("matches Somali categories, location and language without translating personal names", () => {
+		const profile = {
+			...experts[0],
+			category: "Finance and accounting",
+			location: "Hargeysa",
+			languages: "Somali",
+		};
+		expect(searchExperts([profile], "xisaabaad SOMALI hargeysa")).toEqual([
+			profile,
+		]);
+		expect(searchExperts([profile], "finance")).toEqual([profile]);
+	});
 	it("preserves directory order for blank searches", () => {
 		expect(searchExperts(experts, "   ")).toEqual(experts);
 	});

@@ -629,3 +629,10 @@
 		transition: none;
 	}
 }
+
+@media (max-width: 640px){
+:lang(so) .revised-hero-title{font-size:clamp(2rem,9vw,3.5rem);line-height:1.12}
+.public-shell :is(h1,h2,h3,p){overflow-wrap:anywhere}
+.public-shell .revised-expert-row{min-width:0}
+.public-shell .revised-expert-row a{white-space:normal}
+}

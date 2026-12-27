@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { Promotions } from "@/components/marketplace/promotions";
 import { ServiceEditor } from "@/components/marketplace/services";
 
 import { PageShell } from "@/components/page-shell";
@@ -304,6 +305,7 @@ function ExpertProfile() {
 					</form>
 				</DialogContent>
 			</Dialog>
+			<Promotions />
 			{profile && (
 				<ServiceEditor
 					key={JSON.stringify(profile.services)}

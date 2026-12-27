@@ -5,6 +5,7 @@ export const bookingStatusSchema = z.enum(["cancelled", "confirmed"]);
 export type BookingStatus = z.infer<typeof bookingStatusSchema>;
 
 export const expertSchema = z.object({
+	sponsoredUntil: z.number().optional(),
 	services: servicesSchema.optional(),
 	credentialsChecked: z.boolean().optional(),
 	languages: z.string().nullish(),

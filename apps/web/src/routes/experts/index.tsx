@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
+import { Sponsored } from "@/components/marketplace/promotions";
 import { PublicShell } from "@/components/public-shell";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -48,6 +48,7 @@ import {
 } from "@/hooks/use-engagements";
 import { searchExperts } from "@/lib/expert-search";
 import { formatPrice, messageFrom } from "@/lib/format";
+import { useText } from "@/lib/language";
 
 export const Route = createFileRoute("/experts/")({
 	validateSearch: (
@@ -76,6 +77,7 @@ export const Route = createFileRoute("/experts/")({
 });
 
 function ExpertsPage() {
+	const t = useText();
 	const initialSearch = Route.useSearch();
 	const [searchQuery, setSearchQuery] = useState(initialSearch.q ?? "");
 	const [selectedCategory, setSelectedCategory] = useState(
@@ -132,20 +134,21 @@ function ExpertsPage() {
 					<div className="revised-container">
 						<div className="max-w-2xl">
 							<p className="text-primary text-sm font-medium tracking-[0.18em] uppercase">
-								Expert Directory
+								{t("Expert Directory")}
 							</p>
 							<h1 id="directory-heading" className="revised-section-title mt-3">
-								Find the right specialist for your next conversation.
+								{t("Find the right specialist for your next conversation.")}
 							</h1>
 							<p className="text-muted-foreground mt-4 text-lg leading-relaxed">
-								Explore approved experts, compare backgrounds and session rates,
-								and open any profile to inspect live consultation availability.
+								{t(
+									"Explore approved experts, compare backgrounds and session rates, and open any profile to inspect live consultation availability.",
+								)}
 							</p>
 						</div>
 
 						<div className="mt-8 flex flex-col gap-4">
 							<Label htmlFor="experts-directory-search" className="sr-only">
-								Search experts by name, specialty, or topic
+								{t("Search experts by name, specialty, or topic")}
 							</Label>
 							<InputGroup className="bg-background h-12 max-w-xl">
 								<InputGroupAddon>
@@ -154,7 +157,7 @@ function ExpertsPage() {
 								<InputGroupInput
 									id="experts-directory-search"
 									type="search"
-									placeholder="Search by name, specialty, or question…"
+									placeholder={t("Search by name, specialty, or question…")}
 									value={searchQuery}
 									onChange={(event) => setSearchQuery(event.target.value)}
 									aria-controls="experts-directory-results"
@@ -162,7 +165,7 @@ function ExpertsPage() {
 								{searchQuery ? (
 									<InputGroupAddon align="inline-end">
 										<InputGroupButton
-											aria-label="Clear search query"
+											aria-label={t("Clear search query")}
 											onClick={() => setSearchQuery("")}
 											size="icon-xs"
 											type="button"
@@ -176,7 +179,7 @@ function ExpertsPage() {
 
 							{categories.length > 0 ? (
 								<fieldset
-									aria-label="Filter by specialty"
+									aria-label={t("Filter by specialty")}
 									className="flex flex-wrap gap-2"
 								>
 									<Button
@@ -186,7 +189,7 @@ function ExpertsPage() {
 										aria-pressed={!selectedCategory}
 										onClick={() => setSelectedCategory("")}
 									>
-										All specialties
+										{t("All specialties")}
 									</Button>
 									{categories.map((category) => (
 										<Button
@@ -203,7 +206,7 @@ function ExpertsPage() {
 												)
 											}
 										>
-											{category}
+											{t(category)}
 										</Button>
 									))}
 								</fieldset>
@@ -222,7 +225,7 @@ function ExpertsPage() {
 							role="status"
 							className="grid gap-5 md:grid-cols-2 lg:grid-cols-3"
 						>
-							<span className="sr-only">Loading approved experts</span>
+							<span className="sr-only">{t("Loading approved experts")}</span>
 							{[1, 2, 3, 4, 5, 6].map((item) => (
 								<Skeleton className="h-72 rounded-xl" key={item} />
 							))}
@@ -233,7 +236,9 @@ function ExpertsPage() {
 								<EmptyMedia variant="icon">
 									<RefreshCwIcon />
 								</EmptyMedia>
-								<EmptyTitle>Unable to load the expert directory</EmptyTitle>
+								<EmptyTitle>
+									{t("Unable to load the expert directory")}
+								</EmptyTitle>
 								<EmptyDescription>
 									{messageFrom(
 										query.error,
@@ -247,7 +252,7 @@ function ExpertsPage() {
 									onClick={() => void query.refetch()}
 									variant="outline"
 								>
-									{query.isFetching ? "Trying again…" : "Try again"}
+									{query.isFetching ? t("Trying again…") : t("Try again")}
 								</Button>
 							</EmptyContent>
 						</Empty>
@@ -259,19 +264,23 @@ function ExpertsPage() {
 								</EmptyMedia>
 								<EmptyTitle>
 									{experts.length > 0
-										? "No experts match your current filters"
-										: "No approved experts are available yet"}
+										? t("No experts match your current filters")
+										: t("No approved experts are available yet")}
 								</EmptyTitle>
 								<EmptyDescription>
 									{experts.length > 0
-										? "Try searching for a broader topic or clear your active specialty filter."
-										: "Approved expert profiles will appear here as soon as they publish availability."}
+										? t(
+												"Try searching for a broader topic or clear your active specialty filter.",
+											)
+										: t(
+												"Approved expert profiles will appear here as soon as they publish availability.",
+											)}
 								</EmptyDescription>
 							</EmptyHeader>
 							{hasActiveFilter ? (
 								<EmptyContent>
 									<Button onClick={clearFilters} variant="outline">
-										Clear filters
+										{t("Clear filters")}
 									</Button>
 								</EmptyContent>
 							) : null}
@@ -280,14 +289,14 @@ function ExpertsPage() {
 						<>
 							<div className="mb-6 flex flex-wrap items-center justify-between gap-3">
 								<p role="status" className="text-muted-foreground text-sm">
-									Showing{" "}
+									{t("Showing")}{" "}
 									<span className="text-foreground font-medium">
 										{matches.length}
 									</span>{" "}
 									{matches.length === 1
-										? "approved expert"
-										: "approved experts"}
-									{selectedCategory ? ` in ${selectedCategory}` : ""}
+										? t("approved expert")
+										: t("approved experts")}
+									{selectedCategory ? ` · ${t(selectedCategory)}` : ""}
 								</p>
 								{hasActiveFilter ? (
 									<Button
@@ -295,7 +304,7 @@ function ExpertsPage() {
 										onClick={clearFilters}
 										variant="link"
 									>
-										Reset filters
+										{t("Reset filters")}
 									</Button>
 								) : null}
 							</div>
@@ -324,7 +333,8 @@ function ExpertsPage() {
 														</Avatar>
 														<div className="min-w-0">
 															<Badge className="mb-1.5" variant="secondary">
-																{expert.category}
+																{t(expert.category)}{" "}
+																<Sponsored until={expert.sponsoredUntil} />
 															</Badge>
 															<CardTitle className="truncate text-xl tracking-tight">
 																<Link
@@ -371,19 +381,19 @@ function ExpertsPage() {
 													{expert.bio}
 												</p>
 											</CardContent>
-											<CardFooter className="mt-2 items-center justify-between border-t pt-4">
+											<CardFooter className="mt-2 flex-wrap items-center justify-between gap-3 border-t pt-4">
 												<div>
 													<p className="text-muted-foreground text-xs">
-														Session rate
+														{t("Session rate")}
 													</p>
 													<p className="text-foreground text-base font-semibold">
-														{expert.services?.length ? "From " : ""}
+														{expert.services?.length ? t("From ") : ""}
 														{formatPrice(expert.hourlyRateCents)}
 													</p>
 												</div>
 												<Button asChild variant="outline">
 													<Link params={{ id: expert.id }} to="/experts/$id">
-														View profile
+														{t("View profile")}
 														<ArrowRightIcon data-icon="inline-end" />
 													</Link>
 												</Button>

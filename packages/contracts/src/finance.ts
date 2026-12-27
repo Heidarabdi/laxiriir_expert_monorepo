@@ -48,6 +48,10 @@ export const rulesSchema = z
 	);
 export type Rules = z.infer<typeof rulesSchema>;
 export const titles = {
+	sponsorRequest: "Request promotion",
+	sponsorApprove: "Approve promotion",
+	sponsorReject: "Reject promotion",
+	sponsorStop: "End promotion",
 	submit: "Submit payment",
 	approve: "Approve payment",
 	reject: "Reject payment",

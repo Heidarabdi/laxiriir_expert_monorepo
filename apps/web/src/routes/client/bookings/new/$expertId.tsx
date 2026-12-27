@@ -2,8 +2,8 @@ import type { Policy } from "@repo/contracts/marketplace";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeftIcon, CalendarDaysIcon, CheckIcon } from "lucide-react";
 import { useState } from "react";
+import { Sponsored } from "@/components/marketplace/promotions";
 import { useResource } from "@/components/marketplace/shared";
-
 import { PageShell } from "@/components/page-shell";
 import { ProtectedPage } from "@/components/protected-page";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -41,6 +41,7 @@ import {
 	formatTimeRange,
 	messageFrom,
 } from "@/lib/format";
+import { useText } from "@/lib/language";
 
 export const Route = createFileRoute("/client/bookings/new/$expertId")({
 	validateSearch: (search: Record<string, unknown>): { slotId?: number } => {
@@ -68,6 +69,7 @@ function NewBookingRoute() {
 }
 
 function NewBookingPage() {
+	const t = useText();
 	const { expertId } = Route.useParams();
 	const { slotId } = Route.useSearch();
 	const navigate = useNavigate();
@@ -136,14 +138,14 @@ function NewBookingPage() {
 					<EmptyMedia variant="icon">
 						<CalendarDaysIcon />
 					</EmptyMedia>
-					<EmptyTitle>Expert not found</EmptyTitle>
+					<EmptyTitle>{t("Expert not found")}</EmptyTitle>
 					<EmptyDescription>
-						This expert is no longer available for booking.
+						{t("This expert is no longer available for booking.")}
 					</EmptyDescription>
 				</EmptyHeader>
 				<EmptyContent>
 					<Button asChild variant="outline">
-						<Link to="/client/experts">Browse experts</Link>
+						<Link to="/client/experts">{t("Browse experts")}</Link>
 					</Button>
 				</EmptyContent>
 			</Empty>
@@ -155,17 +157,19 @@ function NewBookingPage() {
 			<Button asChild className="w-fit" variant="ghost">
 				<Link to="/client/experts">
 					<ArrowLeftIcon data-icon="inline-start" />
-					Back to experts
+					{t("Back to experts")}
 				</Link>
 			</Button>
 			<WorkspaceHeading
-				description="Choose an available time and confirm the session details."
-				eyebrow="New booking"
-				title={`Book ${expert.displayName}`}
+				description={t(
+					"Choose an available time and confirm the session details.",
+				)}
+				eyebrow={t("New booking")}
+				title={`${t("Book")} ${expert.displayName}`}
 			/>
 			{error ? (
 				<Alert variant="destructive">
-					<AlertTitle>Unable to create this booking</AlertTitle>
+					<AlertTitle>{t("Unable to create this booking")}</AlertTitle>
 					<AlertDescription>
 						{messageFrom(error, "Please try again.")}
 					</AlertDescription>
@@ -189,18 +193,18 @@ function NewBookingPage() {
 					</CardHeader>
 					<CardContent className="flex flex-col gap-4">
 						<Badge className="w-fit" variant="secondary">
-							{expert.category}
+							{t(expert.category)} <Sponsored until={expert.sponsoredUntil} />
 						</Badge>
 						<p className="text-muted-foreground text-pretty">{expert.bio}</p>
 						<div>
 							<p className="text-lg font-semibold">
 								{expert.services?.length && !service
-									? "Choose a time"
+									? t("Choose a time")
 									: formatPrice(service?.priceCents ?? expert.hourlyRateCents)}
 							</p>
 							{expert.services?.length ? (
 								<fieldset className="grid gap-2">
-									<legend>Choose a service</legend>
+									<legend>{t("Choose a service")}</legend>
 									{expert.services.map((item) => (
 										<label
 											key={item.name}
@@ -213,16 +217,16 @@ function NewBookingPage() {
 												checked={service === item}
 												onChange={() => choose(item.name)}
 											/>{" "}
-											{item.name} · {item.format} · {item.minutes} min ·{" "}
-											{formatPrice(item.priceCents)}
+											{item.name} · {t(item.format)} · {item.minutes}{" "}
+											{t("min ·")} {formatPrice(item.priceCents)}
 										</label>
 									))}
 									<p className="text-sm">
-										Select a time with the same duration as your service.
+										{t("Select a time with the same duration as your service.")}
 									</p>
 								</fieldset>
 							) : (
-								<p>per session</p>
+								<p>{t("per session")}</p>
 							)}
 						</div>
 					</CardContent>
@@ -230,9 +234,9 @@ function NewBookingPage() {
 
 				<Card>
 					<CardHeader>
-						<CardTitle>Available times</CardTitle>
+						<CardTitle>{t("Available times")}</CardTitle>
 						<CardDescription>
-							Times are shown in your local timezone.
+							{t("Times are shown in your local timezone.")}
 						</CardDescription>
 					</CardHeader>
 					<CardContent className="flex flex-col gap-5">
@@ -241,8 +245,8 @@ function NewBookingPage() {
 						availabilityQuery.isSuccess &&
 						!availabilityQuery.isFetching ? (
 							<p className="text-muted-foreground text-sm" role="status">
-								That time is no longer available.
-								{slots.length > 0 ? " Choose another time." : null}
+								{t("That time is no longer available.")}
+								{slots.length > 0 ? t(" Choose another time.") : null}
 							</p>
 						) : null}
 						{availabilityQuery.isPending ? (
@@ -257,9 +261,9 @@ function NewBookingPage() {
 									<EmptyMedia variant="icon">
 										<CalendarDaysIcon />
 									</EmptyMedia>
-									<EmptyTitle>No open times</EmptyTitle>
+									<EmptyTitle>{t("No open times")}</EmptyTitle>
 									<EmptyDescription>
-										This expert has not published upcoming availability.
+										{t("This expert has not published upcoming availability.")}
 									</EmptyDescription>
 								</EmptyHeader>
 							</Empty>
@@ -298,12 +302,15 @@ function NewBookingPage() {
 						) : null}
 						{terms && (
 							<p className="text-muted-foreground text-sm">
-								Simulated payments · Cancel at least {terms.cancellationHours}{" "}
-								hours ahead for a {terms.finance.earlyRefund}% refund, or later
-								before start for {terms.lateRefund}%. Expert cancellation refund{" "}
-								{terms.finance.expertRefund}%. Up to {terms.reschedules}{" "}
-								reschedules. Disputes close {terms.disputeHours} hours after the
-								session.
+								{t("Simulated payments · Cancel at least")}{" "}
+								{terms.cancellationHours} {t("hours ahead for a")}{" "}
+								{terms.finance.earlyRefund}
+								{t("% refund, or later before start for")} {terms.lateRefund}
+								{t("%. Expert cancellation refund")}{" "}
+								{terms.finance.expertRefund}
+								{t("%. Up to")} {terms.reschedules}{" "}
+								{t("reschedules. Disputes close")} {terms.disputeHours}{" "}
+								{t("hours after the session.")}
 							</p>
 						)}
 						<Button
@@ -315,7 +322,7 @@ function NewBookingPage() {
 							) : (
 								<CheckIcon data-icon="inline-start" />
 							)}
-							Confirm booking
+							{t("Confirm booking")}
 						</Button>
 					</CardContent>
 				</Card>

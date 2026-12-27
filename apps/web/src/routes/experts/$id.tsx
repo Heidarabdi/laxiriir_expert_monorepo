@@ -10,7 +10,7 @@ import {
 	ShieldCheckIcon,
 } from "lucide-react";
 import { toast } from "sonner";
-
+import { Sponsored } from "@/components/marketplace/promotions";
 import { PublicShell } from "@/components/public-shell";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -47,6 +47,7 @@ import {
 	formatTimeRange,
 	messageFrom,
 } from "@/lib/format";
+import { useText } from "@/lib/language";
 
 export const Route = createFileRoute("/experts/$id")({
 	component: ExpertProfilePage,
@@ -65,25 +66,29 @@ export const Route = createFileRoute("/experts/$id")({
 const consultationHighlights = [
 	{
 		icon: ShieldCheckIcon,
-		title: "Approved specialist profile",
-		description:
+		title: t("Approved specialist profile"),
+		description: t(
 			"Every listed practitioner is reviewed before their profile and schedule appear in the public directory.",
+		),
 	},
 	{
 		icon: MessageSquareIcon,
-		title: "Private booking conversation",
-		description:
+		title: t("Private booking conversation"),
+		description: t(
 			"Once booked, share context and questions directly with your expert in a dedicated workspace thread.",
+		),
 	},
 	{
 		icon: ClockIcon,
-		title: "24-hour flexibility",
-		description:
+		title: t("Booking changes"),
+		description: t(
 			"Check your booking for its change deadline and remaining reschedules.",
+		),
 	},
 ] as const;
 
 function ExpertProfilePage() {
+	const t = useText();
 	const { id } = Route.useParams();
 	const expertsQuery = useExperts();
 	const availabilityQuery = useExpertAvailability(id);
@@ -122,7 +127,7 @@ function ExpertProfilePage() {
 					<Button asChild className="-ml-3 w-fit" variant="ghost">
 						<Link to="/experts">
 							<ArrowLeftIcon data-icon="inline-start" />
-							Back to directory
+							{t("Back to directory")}
 						</Link>
 					</Button>
 				</div>
@@ -138,15 +143,16 @@ function ExpertProfilePage() {
 							<EmptyMedia variant="icon">
 								<CalendarDaysIcon />
 							</EmptyMedia>
-							<EmptyTitle>Expert profile not found</EmptyTitle>
+							<EmptyTitle>{t("Expert profile not found")}</EmptyTitle>
 							<EmptyDescription>
-								This specialist profile may have been moved or is not currently
-								accepting public bookings.
+								{t(
+									"This specialist profile may have been moved or is not currently accepting public bookings.",
+								)}
 							</EmptyDescription>
 						</EmptyHeader>
 						<EmptyContent>
 							<Button asChild variant="outline">
-								<Link to="/experts">Browse expert directory</Link>
+								<Link to="/experts">{t("Browse expert directory")}</Link>
 							</Button>
 						</EmptyContent>
 					</Empty>
@@ -171,7 +177,7 @@ function ExpertProfilePage() {
 												) : (
 													<BookmarkIcon data-icon="inline-start" />
 												)}
-												{isSaved ? "Saved" : "Save expert"}
+												{isSaved ? t("Saved") : t("Save expert")}
 											</Button>
 										</CardAction>
 									) : null}
@@ -189,7 +195,10 @@ function ExpertProfilePage() {
 										</Avatar>
 										<div className="min-w-0">
 											<div className="flex flex-wrap items-center gap-2">
-												<Badge variant="secondary">{expert.category}</Badge>
+												<Badge variant="secondary">
+													{t(expert.category)}{" "}
+													<Sponsored until={expert.sponsoredUntil} />
+												</Badge>
 											</div>
 											<h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
 												{expert.displayName}
@@ -205,7 +214,8 @@ function ExpertProfilePage() {
 									<Separator />
 									<div>
 										<h2 className="text-base font-semibold tracking-tight">
-											About {expert.displayName}
+											{t("About")}
+											{expert.displayName}
 										</h2>
 										<p className="text-muted-foreground mt-3 leading-relaxed text-pretty whitespace-pre-line">
 											{expert.bio}
@@ -216,7 +226,7 @@ function ExpertProfilePage() {
 												.join(" · ")}
 										</p>
 										{expert.credentialsChecked && (
-											<Badge>Identity and credentials reviewed</Badge>
+											<Badge>{t("Identity and credentials reviewed")}</Badge>
 										)}
 										{expert.services?.map((item) => (
 											<div
@@ -225,7 +235,7 @@ function ExpertProfilePage() {
 											>
 												<strong>{item.name}</strong>
 												<p>
-													{item.format} · {item.minutes} min ·{" "}
+													{t(item.format)} · {item.minutes} {t("min ·")}{" "}
 													{formatPrice(item.priceCents)}
 												</p>
 											</div>
@@ -237,10 +247,12 @@ function ExpertProfilePage() {
 							<Card className="border bg-[var(--revised-section)] shadow-none">
 								<CardHeader>
 									<CardTitle className="text-lg">
-										What comes with every consultation
+										{t("What comes with every consultation")}
 									</CardTitle>
 									<CardDescription>
-										Clear expectations from booking through your conversation.
+										{t(
+											"Clear expectations from booking through your conversation.",
+										)}
 									</CardDescription>
 								</CardHeader>
 								<CardContent className="grid gap-5 sm:grid-cols-3">
@@ -251,9 +263,11 @@ function ExpertProfilePage() {
 												<span className="bg-background text-primary flex size-9 items-center justify-center rounded-lg border">
 													<Icon className="size-4" />
 												</span>
-												<h3 className="text-sm font-semibold">{item.title}</h3>
+												<h3 className="text-sm font-semibold">
+													{t(item.title)}
+												</h3>
 												<p className="text-muted-foreground text-xs leading-relaxed">
-													{item.description}
+													{t(item.description)}
 												</p>
 											</div>
 										);
@@ -267,24 +281,25 @@ function ExpertProfilePage() {
 								<div className="flex items-baseline justify-between gap-4">
 									<div>
 										<p className="text-muted-foreground text-xs tracking-wider uppercase">
-											Listed rate
+											{t("Listed rate")}
 										</p>
 										<CardTitle className="mt-1 text-2xl tabular-nums">
-											{expert.services?.length ? "From " : ""}
+											{expert.services?.length ? t("From ") : ""}
 											{formatPrice(expert.hourlyRateCents)}
 											<span className="text-muted-foreground ml-1 text-sm font-normal">
-												/ session
+												{t("/ session")}
 											</span>
 										</CardTitle>
 									</div>
 									<Badge variant="outline">
 										{slots.length}{" "}
-										{slots.length === 1 ? "open slot" : "open slots"}
+										{slots.length === 1 ? t("open slot") : t("open slots")}
 									</Badge>
 								</div>
 								<CardDescription className="mt-2">
-									Times are shown in your local timezone. Select a time below to
-									continue.
+									{t(
+										"Times are shown in your local timezone. Select a time below to continue.",
+									)}
 								</CardDescription>
 							</CardHeader>
 
@@ -302,11 +317,12 @@ function ExpertProfilePage() {
 												<CalendarDaysIcon />
 											</EmptyMedia>
 											<EmptyTitle className="text-base">
-												No open times right now
+												{t("No open times right now")}
 											</EmptyTitle>
 											<EmptyDescription className="text-xs">
-												Save this profile or check back soon for newly published
-												availability.
+												{t(
+													"Save this profile or check back soon for newly published availability.",
+												)}
 											</EmptyDescription>
 										</EmptyHeader>
 									</Empty>
@@ -370,14 +386,14 @@ function ExpertProfilePage() {
 												search={{ slotId: slots[0]?.id }}
 												to="/client/bookings/new/$expertId"
 											>
-												Continue to booking
+												{t("Continue to booking")}
 												<ArrowRightIcon data-icon="inline-end" />
 											</Link>
 										</Button>
 									) : !user ? (
 										<Button asChild className="w-full">
 											<Link to="/login">
-												Sign in to book a session
+												{t("Sign in to book a session")}
 												<ArrowRightIcon data-icon="inline-end" />
 											</Link>
 										</Button>

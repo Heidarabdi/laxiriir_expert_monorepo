@@ -10,10 +10,10 @@ import {
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { ThemeProvider } from "next-themes";
-
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { useLanguage, useText } from "@/lib/language";
 import type { RouterContext } from "@/router";
 import appCss from "../styles.css?url";
 
@@ -43,6 +43,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 });
 
 function RootApplication() {
+	const t = useText();
 	const { queryClient } = Route.useRouteContext();
 	const pathname = useLocation({ select: (location) => location.pathname });
 	const preview = import.meta.env.MODE === "workers";
@@ -61,24 +62,26 @@ function RootApplication() {
 			<QueryClientProvider client={queryClient}>
 				<TooltipProvider>
 					{import.meta.env.MODE === "sandbox" && (
-						<p className="bg-amber-100 px-4 py-2 text-center text-amber-950 text-sm">
-							Test site · Use a made-up @example.test address and a test
-							password. Bookings are simulated. No emails are sent.
+						<p className="bg-amber-100 px-4 py-2 text-center text-sm text-amber-950">
+							{t(
+								"Test site · Use a made-up @example.test address and a test password. Bookings are simulated. No emails are sent.",
+							)}
 						</p>
 					)}
 					{preview && (
-						<p className="bg-primary px-4 py-2 text-center text-primary-foreground text-sm">
-							Public preview · Explore experts and availability. Accounts and
-							bookings are disabled.
+						<p className="bg-primary text-primary-foreground px-4 py-2 text-center text-sm">
+							{t(
+								"Public preview · Explore experts and availability. Accounts and bookings are disabled.",
+							)}
 						</p>
 					)}
 					{preview && restricted ? (
 						<main className="p-12 text-center">
-							<h1 className="mb-6 font-semibold text-2xl">
-								Accounts are unavailable during the preview
+							<h1 className="mb-6 text-2xl font-semibold">
+								{t("Accounts are unavailable during the preview")}
 							</h1>
 							<Button asChild>
-								<Link to="/experts">Browse experts</Link>
+								<Link to="/experts">{t("Browse experts")}</Link>
 							</Button>
 						</main>
 					) : (
@@ -92,18 +95,19 @@ function RootApplication() {
 }
 
 function NotFound() {
+	const t = useText();
 	return (
 		<main className="flex min-h-svh items-center justify-center p-6">
 			<div className="flex max-w-md flex-col items-center gap-4 text-center">
-				<p className="font-medium text-muted-foreground text-sm">404</p>
-				<h1 className="font-semibold text-3xl tracking-tight">
-					Page not found
+				<p className="text-muted-foreground text-sm font-medium">404</p>
+				<h1 className="text-3xl font-semibold tracking-tight">
+					{t("Page not found")}
 				</h1>
 				<p className="text-muted-foreground">
-					The page you requested does not exist or has moved.
+					{t("The page you requested does not exist or has moved.")}
 				</p>
 				<Button asChild>
-					<Link to="/">Return home</Link>
+					<Link to="/">{t("Return home")}</Link>
 				</Button>
 			</div>
 		</main>
@@ -112,7 +116,7 @@ function NotFound() {
 
 function RootDocument({ children }: { children: React.ReactNode }) {
 	return (
-		<html lang="en" suppressHydrationWarning>
+		<html lang={useLanguage()} suppressHydrationWarning>
 			<head>
 				<HeadContent />
 			</head>

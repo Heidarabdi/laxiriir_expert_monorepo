@@ -33,6 +33,7 @@ import {
 	currentPolicy,
 	directoryCategory,
 } from "../marketplace.ts";
+import { placement, promotions } from "../promotions.ts";
 
 export class SlotUnavailableError extends Error {
 	constructor() {
@@ -268,10 +269,26 @@ export class ConsultationService {
 			.where(and(eq(experts.active, true), this.expertIdentityIsEligible()))
 			.orderBy(asc(experts.displayName));
 		const { policy } = await currentPolicy(this.database);
+		const now = Date.now();
+		const active = policy.promotion.enabled
+			? (await promotions(this.database))
+					.filter((r) => placement(r, now))
+					.sort((a, b) => a.id - b.id)
+					.slice(0, policy.promotion.slots)
+			: [];
+		const sponsored = new Map(
+			active.map((r) => [r.account.slice(8), r.entry.end]),
+		);
 		return rows
+			.sort(
+				(a, b) =>
+					Number(sponsored.has(b.expert.id)) -
+					Number(sponsored.has(a.expert.id)),
+			)
 			.filter(({ expert }) => categoryVisible(policy, expert.category))
 			.map(({ expert }) => ({
 				...serializeExpert(expert),
+				sponsoredUntil: sponsored.get(expert.id),
 				category: directoryCategory(policy, expert.category),
 				hourlyRateCents: expert.services.length
 					? Math.min(...expert.services.map((s) => s.priceCents))

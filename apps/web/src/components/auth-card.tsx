@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import { VideoIcon } from "lucide-react";
-
 import {
 	Card,
 	CardContent,
@@ -8,6 +7,7 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card";
+import { LanguageSwitch, useText } from "@/lib/language";
 import { cn } from "@/lib/utils";
 
 interface AuthCardProps {
@@ -25,19 +25,21 @@ export function AuthCard({
 	footer,
 	title,
 }: AuthCardProps) {
+	const t = useText();
 	return (
 		<main className="auth-canvas flex min-h-svh items-center justify-center p-4 py-10">
 			<div className={cn("w-full max-w-[440px]", className)}>
-				<Card className="gap-6 bg-surface py-9 shadow-xl [--card-spacing:--spacing(9)]">
+				<Card className="bg-surface gap-6 py-9 shadow-xl [--card-spacing:--spacing(9)]">
 					<CardHeader className="items-center justify-items-center gap-2 text-center">
 						<Link
-							aria-label="Laxiriir Expert home"
-							className="mb-1 flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground"
+							aria-label={t("Laxiriir Expert home")}
+							className="bg-primary text-primary-foreground mb-1 flex size-10 items-center justify-center rounded-xl"
 							to="/"
 						>
 							<VideoIcon className="size-[22px]" />
 						</Link>
-						<CardTitle className="text-balance font-bold text-[22px]">
+						<LanguageSwitch />
+						<CardTitle className="text-[22px] font-bold text-balance">
 							{title}
 						</CardTitle>
 						<CardDescription className="text-pretty">

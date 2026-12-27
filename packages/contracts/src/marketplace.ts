@@ -4,8 +4,21 @@ import { z } from "zod";
 const categoryName = z.string().trim().min(2).max(80);
 const percent = z.number().int().min(0).max(100);
 const hours = z.number().int().min(1).max(720);
+export const promotionRules = z.object({
+	enabled: z.boolean(),
+	priceCents: z.number().int().min(0).max(1000000),
+	days: z.number().int().min(1).max(90),
+	slots: z.number().int().min(1).max(20),
+});
+export const launchPromotion = {
+	enabled: false,
+	priceCents: 0,
+	days: 7,
+	slots: 2,
+};
 export const policySchema = z
 	.object({
+		promotion: promotionRules.default(launchPromotion),
 		finance: rulesSchema.default(defaults),
 		commission: percent,
 		cancellationHours: hours,
@@ -41,6 +54,7 @@ export const policySchema = z
 	);
 export type Policy = z.infer<typeof policySchema>;
 export const defaultPolicy: Policy = {
+	promotion: launchPromotion,
 	finance: defaults,
 	commission: 10,
 	cancellationHours: 24,

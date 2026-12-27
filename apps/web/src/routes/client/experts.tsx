@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { BookmarkCheckIcon, BookmarkIcon, SearchIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-
+import { Sponsored } from "@/components/marketplace/promotions";
 import { PageShell } from "@/components/page-shell";
 import { ProtectedPage } from "@/components/protected-page";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -53,6 +53,7 @@ import {
 	useSaveExpert,
 } from "@/hooks/use-engagements";
 import { formatPrice, messageFrom } from "@/lib/format";
+import { useText } from "@/lib/language";
 
 export const Route = createFileRoute("/client/experts")({
 	component: ClientExpertsRoute,
@@ -70,6 +71,7 @@ function ClientExpertsRoute() {
 }
 
 function ClientExperts() {
+	const t = useText();
 	const expertsQuery = useExperts();
 	const savedExpertsQuery = useSavedExperts();
 	const saveExpertMutation = useSaveExpert();
@@ -89,9 +91,15 @@ function ClientExperts() {
 				category === "All" || expert.category === category;
 			const matchesQuery =
 				!normalizedQuery ||
-				[expert.displayName, expert.title, expert.category, expert.bio].some(
-					(value) => value.toLowerCase().includes(normalizedQuery),
-				);
+				[
+					expert.displayName,
+					expert.title,
+					expert.category,
+					expert.bio,
+					t(expert.category),
+					expert.languages ?? "",
+					expert.location ?? "",
+				].some((value) => value.toLowerCase().includes(normalizedQuery));
 			return matchesCategory && matchesQuery;
 		});
 		return [...matches].sort((left, right) => {
@@ -101,7 +109,7 @@ function ClientExperts() {
 				return right.hourlyRateCents - left.hourlyRateCents;
 			return left.displayName.localeCompare(right.displayName);
 		});
-	}, [category, experts, query, sort]);
+	}, [category, experts, query, sort, t]);
 	const error = expertsQuery.error;
 	const savedIds = useMemo(
 		() =>
@@ -152,7 +160,7 @@ function ClientExperts() {
 						</InputGroupAddon>
 						<InputGroupInput
 							onChange={(event) => setQuery(event.target.value)}
-							placeholder="Search by specialty, name, or keyword…"
+							placeholder={t("Search by name, specialty, or question…")}
 							value={query}
 						/>
 					</InputGroup>
@@ -166,17 +174,17 @@ function ClientExperts() {
 						>
 							{categories.map((item) => (
 								<ToggleGroupItem key={item} value={item}>
-									{item}
+									{t(item)}
 								</ToggleGroupItem>
 							))}
 						</ToggleGroup>
 					</div>
 				</CardContent>
 			</Card>
-			<div className="flex items-center justify-between gap-4">
+			<div className="flex flex-wrap items-center justify-between gap-4">
 				<p className="text-muted-foreground text-sm">
-					{filtered.length} verified{" "}
-					{filtered.length === 1 ? "expert" : "experts"}
+					{filtered.length}{" "}
+					{t(filtered.length === 1 ? "approved expert" : "approved experts")}
 				</p>
 				<Select
 					onValueChange={(value) => setSort(value as typeof sort)}
@@ -187,9 +195,13 @@ function ClientExperts() {
 					</SelectTrigger>
 					<SelectContent>
 						<SelectGroup>
-							<SelectItem value="name">Name</SelectItem>
-							<SelectItem value="price-low">Price: low to high</SelectItem>
-							<SelectItem value="price-high">Price: high to low</SelectItem>
+							<SelectItem value="name">{t("Name")}</SelectItem>
+							<SelectItem value="price-low">
+								{t("Price: low to high")}
+							</SelectItem>
+							<SelectItem value="price-high">
+								{t("Price: high to low")}
+							</SelectItem>
 						</SelectGroup>
 					</SelectContent>
 				</Select>
@@ -252,7 +264,7 @@ function ClientExperts() {
 						</CardHeader>
 						<CardContent className="flex flex-col gap-3">
 							<Badge className="w-fit" variant="secondary">
-								{expert.category}
+								{t(expert.category)} <Sponsored until={expert.sponsoredUntil} />
 							</Badge>
 							<p className="text-muted-foreground line-clamp-3 text-sm">
 								{expert.bio}
