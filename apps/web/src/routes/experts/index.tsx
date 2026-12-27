@@ -131,16 +131,13 @@ function ExpertsPage() {
 				>
 					<div className="revised-container">
 						<div className="max-w-2xl">
-							<p className="font-medium text-primary text-sm uppercase tracking-[0.18em]">
+							<p className="text-primary text-sm font-medium tracking-[0.18em] uppercase">
 								Expert Directory
 							</p>
-							<h1
-								id="directory-heading"
-								className="revised-section-title mt-3"
-							>
+							<h1 id="directory-heading" className="revised-section-title mt-3">
 								Find the right specialist for your next conversation.
 							</h1>
-							<p className="mt-4 text-lg text-muted-foreground leading-relaxed">
+							<p className="text-muted-foreground mt-4 text-lg leading-relaxed">
 								Explore approved experts, compare backgrounds and session rates,
 								and open any profile to inspect live consultation availability.
 							</p>
@@ -150,7 +147,7 @@ function ExpertsPage() {
 							<Label htmlFor="experts-directory-search" className="sr-only">
 								Search experts by name, specialty, or topic
 							</Label>
-							<InputGroup className="h-12 max-w-xl bg-background">
+							<InputGroup className="bg-background h-12 max-w-xl">
 								<InputGroupAddon>
 									<SearchIcon aria-hidden="true" />
 								</InputGroupAddon>
@@ -231,7 +228,7 @@ function ExpertsPage() {
 							))}
 						</div>
 					) : query.isError ? (
-						<Empty className="border bg-card py-14">
+						<Empty className="bg-card border py-14">
 							<EmptyHeader>
 								<EmptyMedia variant="icon">
 									<RefreshCwIcon />
@@ -255,7 +252,7 @@ function ExpertsPage() {
 							</EmptyContent>
 						</Empty>
 					) : matches.length === 0 ? (
-						<Empty className="border bg-card py-14">
+						<Empty className="bg-card border py-14">
 							<EmptyHeader>
 								<EmptyMedia variant="icon">
 									<SearchIcon />
@@ -284,7 +281,7 @@ function ExpertsPage() {
 							<div className="mb-6 flex flex-wrap items-center justify-between gap-3">
 								<p role="status" className="text-muted-foreground text-sm">
 									Showing{" "}
-									<span className="font-medium text-foreground">
+									<span className="text-foreground font-medium">
 										{matches.length}
 									</span>{" "}
 									{matches.length === 1
@@ -308,7 +305,7 @@ function ExpertsPage() {
 									const isSaved = savedIds.has(expert.id);
 									return (
 										<Card
-											className="flex flex-col justify-between shadow-none transition-colors hover:border-primary/40"
+											className="hover:border-primary/40 flex flex-col justify-between shadow-none transition-colors"
 											key={expert.id}
 										>
 											<CardHeader className="gap-4">
@@ -321,7 +318,7 @@ function ExpertsPage() {
 																loading="lazy"
 																src={expert.avatarUrl}
 															/>
-															<AvatarFallback className="rounded-xl bg-accent font-medium text-accent-foreground">
+															<AvatarFallback className="bg-accent text-accent-foreground rounded-xl font-medium">
 																{expert.displayName.slice(0, 2).toUpperCase()}
 															</AvatarFallback>
 														</Avatar>
@@ -331,7 +328,7 @@ function ExpertsPage() {
 															</Badge>
 															<CardTitle className="truncate text-xl tracking-tight">
 																<Link
-																	className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-4"
+																	className="focus-visible:outline-ring rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-4"
 																	params={{ id: expert.id }}
 																	to="/experts/$id"
 																>
@@ -365,12 +362,12 @@ function ExpertsPage() {
 														</CardAction>
 													) : null}
 												</div>
-												<p className="font-medium text-primary text-sm">
+												<p className="text-primary text-sm font-medium">
 													{expert.title}
 												</p>
 											</CardHeader>
 											<CardContent className="flex-1">
-												<p className="line-clamp-3 text-pretty text-muted-foreground text-sm leading-relaxed">
+												<p className="text-muted-foreground line-clamp-3 text-sm leading-relaxed text-pretty">
 													{expert.bio}
 												</p>
 											</CardContent>
@@ -379,7 +376,8 @@ function ExpertsPage() {
 													<p className="text-muted-foreground text-xs">
 														Session rate
 													</p>
-													<p className="font-semibold text-base text-foreground">
+													<p className="text-foreground text-base font-semibold">
+														{expert.services?.length ? "From " : ""}
 														{formatPrice(expert.hourlyRateCents)}
 													</p>
 												</div>

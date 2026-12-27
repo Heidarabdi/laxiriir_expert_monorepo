@@ -54,6 +54,8 @@ function ExpertEarnings() {
 	const rate = profileQuery.data?.expert.hourlyRateCents ?? 0;
 	const upcoming = upcomingQuery.data?.bookings ?? [];
 	const history = pastQuery.data?.bookings ?? [];
+	const gross = (rows: typeof history) =>
+		rows.reduce((sum, b) => sum + (b.terms?.service.priceCents ?? rate), 0);
 	const completed = history.filter((booking) => booking.status === "confirmed");
 	const cancelled = history.filter((booking) => booking.status === "cancelled");
 	const error = profileQuery.error ?? upcomingQuery.error ?? pastQuery.error;
@@ -75,22 +77,22 @@ function ExpertEarnings() {
 				sessionDate.getMonth() === date.getMonth() &&
 				sessionDate.getFullYear() === date.getFullYear()
 			);
-		}).length;
+		});
 		return {
 			label: date.toLocaleDateString(undefined, { month: "short" }),
-			primary: (sessions * rate) / 100,
+			primary: gross(sessions) / 100,
 		};
 	});
 	const stats = [
 		{
 			icon: CircleDollarSignIcon,
 			label: "Completed value",
-			value: money(completed.length * rate),
+			value: money(gross(completed)),
 		},
 		{
 			icon: Clock3Icon,
 			label: "Upcoming value",
-			value: money(upcoming.length * rate),
+			value: money(gross(upcoming)),
 		},
 		{
 			icon: ReceiptTextIcon,
@@ -110,8 +112,8 @@ function ExpertEarnings() {
 			<Alert>
 				<AlertTitle>Payment settlement is not connected yet</AlertTitle>
 				<AlertDescription>
-					These figures use your profile rate and consultation history. They are
-					marketplace value, not a payout balance.
+					These figures use booked prices or the profile rate for older
+					sessions. They are marketplace value, not a payout balance.
 				</AlertDescription>
 			</Alert>
 			{error ? (
@@ -128,7 +130,7 @@ function ExpertEarnings() {
 							<CardTitle className="text-3xl tabular-nums">
 								{loading ? <Skeleton className="h-9 w-16" /> : value}
 							</CardTitle>
-							<CardAction className="rounded-lg bg-accent p-3 text-accent-foreground">
+							<CardAction className="bg-accent text-accent-foreground rounded-lg p-3">
 								<Icon />
 							</CardAction>
 						</CardHeader>
@@ -155,13 +157,13 @@ function ExpertEarnings() {
 						</CardDescription>
 					</CardHeader>
 					<CardContent className="grid grid-cols-2 gap-4">
-						<div className="rounded-xl bg-muted p-4">
+						<div className="bg-muted rounded-xl p-4">
 							<p className="text-muted-foreground text-xs">Completed</p>
-							<p className="mt-1 font-semibold text-2xl">{completed.length}</p>
+							<p className="mt-1 text-2xl font-semibold">{completed.length}</p>
 						</div>
-						<div className="rounded-xl bg-muted p-4">
+						<div className="bg-muted rounded-xl p-4">
 							<p className="text-muted-foreground text-xs">Cancelled</p>
-							<p className="mt-1 font-semibold text-2xl">{cancelled.length}</p>
+							<p className="mt-1 text-2xl font-semibold">{cancelled.length}</p>
 						</div>
 					</CardContent>
 				</Card>
@@ -209,7 +211,7 @@ function ExpertEarnings() {
 											</TableCell>
 											<TableCell className="text-right">
 												{booking.status === "confirmed"
-													? money(rate)
+													? money(booking.terms?.service.priceCents ?? rate)
 													: money(0)}
 											</TableCell>
 										</TableRow>

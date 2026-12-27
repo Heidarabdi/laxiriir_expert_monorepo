@@ -110,10 +110,11 @@ function SavedExperts() {
 								<Badge className="w-fit" variant="secondary">
 									{expert.category}
 								</Badge>
-								<p className="line-clamp-3 text-muted-foreground text-sm">
+								<p className="text-muted-foreground line-clamp-3 text-sm">
 									{expert.bio}
 								</p>
-								<p className="mt-auto font-semibold text-primary">
+								<p className="text-primary mt-auto font-semibold">
+									{expert.services?.length ? "From " : ""}
 									{formatPrice(expert.hourlyRateCents)} per session
 								</p>
 							</CardContent>
@@ -149,7 +150,7 @@ function SavedExperts() {
 			) : null}
 
 			{!savedExpertsQuery.isPending && savedExperts.length === 0 ? (
-				<Empty className="border bg-card">
+				<Empty className="bg-card border">
 					<EmptyHeader>
 						<EmptyMedia variant="icon">
 							<BookmarkIcon />

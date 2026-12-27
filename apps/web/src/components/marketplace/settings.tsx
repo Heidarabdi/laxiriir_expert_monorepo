@@ -1,0 +1,147 @@
+import {
+	type Policy,
+	type PolicyRevision,
+	policySchema,
+} from "@repo/contracts/marketplace";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Field, panel, Save, useResource, useSave } from "./shared";
+
+type Settings = { revision: number; policy: Policy; history: PolicyRevision[] };
+const labels = {
+	commission: "Commission (%)",
+	cancellationHours: "Change cutoff (hours)",
+	lateRefund: "Late refund (%)",
+	reschedules: "Maximum reschedules",
+	graceMinutes: "Grace period (minutes)",
+	disputeHours: "Dispute window (hours)",
+	holdHours: "Earnings hold (hours)",
+};
+export function PlatformSettings() {
+	const { data, error } = useResource<Settings>("settings");
+	return data ? (
+		<Editor key={data.revision} {...data} />
+	) : (
+		<p>{error?.message ?? "Loading marketplace settings…"}</p>
+	);
+}
+function Editor({ revision, policy, history }: Settings) {
+	const [draft, set] = useState(policy);
+	const save = useSave("settings", "PUT");
+	const result = policySchema.safeParse(draft);
+	const changed = JSON.stringify(draft) !== JSON.stringify(policy);
+	function update(index: number, patch: Partial<Policy["categories"][number]>) {
+		set({
+			...draft,
+			categories: draft.categories.map((item, i) =>
+				i === index ? { ...item, ...patch } : item,
+			),
+		});
+	}
+	return (
+		<form
+			className={panel}
+			onSubmit={(e) => {
+				e.preventDefault();
+				if (result.success) save.mutate({ policy: result.data, revision });
+			}}
+		>
+			<header>
+				<h2 className="text-xl font-semibold">Marketplace settings</h2>
+				<p className="text-muted-foreground text-sm">
+					Version {revision} · Changes apply to new bookings. The cutoff and
+					reschedule limit are enforced. Financial rules and grace periods are
+					saved for later. No money moves in this preview.
+				</p>
+			</header>
+			<div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+				{(Object.keys(labels) as (keyof typeof labels)[]).map((key) => (
+					<Field
+						key={key}
+						label={labels[key]}
+						type="number"
+						min={0}
+						value={Number.isNaN(draft[key]) ? "" : draft[key]}
+						onChange={(e) => set({ ...draft, [key]: e.target.valueAsNumber })}
+					/>
+				))}
+			</div>
+			<div>
+				<h3 className="font-semibold">Expert categories</h3>
+				<p className="text-muted-foreground text-sm">
+					Pausing a category hides its experts and stops new applications and
+					bookings.
+				</p>
+			</div>
+			{draft.categories.map((category, i) => (
+				<div
+					className="grid items-center gap-3 border-t pt-4 md:grid-cols-[1fr_2fr_auto]"
+					key={policy.categories[i]?.name ?? "new-" + i}
+				>
+					{i < policy.categories.length ? (
+						<strong className="text-sm">{category.name}</strong>
+					) : (
+						<Field
+							label="Category name"
+							value={category.name}
+							onChange={(e) => update(i, { name: e.target.value })}
+						/>
+					)}
+					<Field
+						label="Verification requirement"
+						value={category.requirement}
+						onChange={(e) => update(i, { requirement: e.target.value })}
+					/>
+					<label className="flex items-center gap-2 text-sm">
+						<input
+							type="checkbox"
+							checked={category.active}
+							onChange={(e) => update(i, { active: e.target.checked })}
+						/>
+						Active
+					</label>
+				</div>
+			))}
+			<div className="flex flex-wrap gap-2">
+				<Button
+					type="button"
+					variant="outline"
+					onClick={() =>
+						set({
+							...draft,
+							categories: [
+								...draft.categories,
+								{ name: "", requirement: "", active: true },
+							],
+						})
+					}
+				>
+					Add category
+				</Button>
+				<Button type="button" variant="ghost" onClick={() => set(policy)}>
+					Discard edits
+				</Button>
+			</div>
+			{!result.success && <p role="alert">{result.error.issues[0]?.message}</p>}
+			<Save
+				action={save}
+				label="Save marketplace settings"
+				disabled={!result.success || !changed}
+			/>
+			<details>
+				<summary className="cursor-pointer text-sm font-medium">
+					Recent changes
+				</summary>
+				{history.length === 0 && <p>Using launch defaults.</p>}
+				{history.map((item) => (
+					<p key={item.revision} className="mt-2 text-sm">
+						Version {item.revision} · {item.actor} ·{" "}
+						{new Date(item.createdAt).toLocaleString()} ·{" "}
+						{item.policy.categories.filter((c) => c.active).length} active
+						categories · {item.policy.commission}% commission
+					</p>
+				))}
+			</details>
+		</form>
+	);
+}

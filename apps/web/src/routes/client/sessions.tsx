@@ -100,7 +100,12 @@ export function ClientSessions() {
 		availabilityQuery.error;
 	const replacementSlots =
 		availabilityQuery.data?.slots.filter(
-			(slot) => new Date(slot.startsAt).getTime() - now >= 24 * 60 * 60 * 1000,
+			(slot) =>
+				new Date(slot.startsAt).getTime() - now >=
+					(rescheduling?.terms?.policy.cancellationHours ?? 24) * 3600000 &&
+				(!rescheduling?.terms ||
+					Date.parse(slot.endsAt) - Date.parse(slot.startsAt) ===
+						rescheduling.terms.service.minutes * 60000),
 		) ?? [];
 
 	async function chooseReplacement(availabilitySlotId: number) {
@@ -174,7 +179,11 @@ export function ClientSessions() {
 			) : null}
 			<div className="grid gap-4">
 				{filtered.map((booking) => {
-					const changeable = canChangeBooking(booking.startsAt, booking.status);
+					const changeable = canChangeBooking(
+						booking.startsAt,
+						booking.status,
+						booking.terms?.policy.cancellationHours,
+					);
 					return (
 						<Card key={booking.id}>
 							<CardHeader className="flex-row items-start justify-between">
@@ -212,6 +221,11 @@ export function ClientSessions() {
 							{changeable ? (
 								<CardFooter className="gap-2">
 									<Button
+										disabled={
+											!!booking.terms &&
+											(booking.reschedules ?? 0) >=
+												booking.terms.policy.reschedules
+										}
 										onClick={() =>
 											setRescheduling(
 												rescheduling?.id === booking.id ? null : booking,
@@ -258,7 +272,7 @@ export function ClientSessions() {
 							) : null}
 							{rescheduling?.id === booking.id ? (
 								<CardContent className="border-t pt-4">
-									<p className="mb-3 font-medium text-sm">
+									<p className="mb-3 text-sm font-medium">
 										Choose a replacement time
 									</p>
 									<div className="grid gap-2 sm:grid-cols-2">

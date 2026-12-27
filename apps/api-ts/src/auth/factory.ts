@@ -62,7 +62,11 @@ export function createAuth(database: DB, config: ApiConfig) {
 			user: {
 				create: {
 					after: async (user) => {
-						if (config.NODE_ENV !== "development" || user.role !== "expert") {
+						if (
+							config.MANUAL_EXPERT_REVIEW ||
+							config.NODE_ENV !== "development" ||
+							user.role !== "expert"
+						) {
 							return;
 						}
 

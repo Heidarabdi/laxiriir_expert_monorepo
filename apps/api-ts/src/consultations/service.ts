@@ -4,6 +4,7 @@ import type {
 	ExpertBookingScope,
 	ExpertProfileInput,
 } from "@repo/contracts/consultations";
+import type { Offering } from "@repo/contracts/marketplace";
 import {
 	and,
 	asc,
@@ -18,7 +19,6 @@ import {
 	ne,
 	or,
 } from "drizzle-orm";
-
 import { user } from "../db/auth-schema.ts";
 import {
 	availabilitySlots,
@@ -26,7 +26,12 @@ import {
 	experts,
 } from "../db/consultation-schema.ts";
 import { notifications } from "../db/engagement-schema.ts";
-import type { AppDatabase } from "../db/postgres.js";
+import type { AppDatabase } from "../db/postgres.ts";
+import {
+	categoryVisible,
+	currentPolicy,
+	directoryCategory,
+} from "../marketplace.ts";
 
 export class SlotUnavailableError extends Error {
 	constructor() {
@@ -64,9 +69,7 @@ export class BookingNotFoundError extends Error {
 }
 
 export class BookingChangeConflictError extends Error {
-	constructor(
-		message = "booking can only be changed at least 24 hours before it starts",
-	) {
+	constructor(message = "The booking change deadline has passed.") {
 		super(message);
 		this.name = "BookingChangeConflictError";
 	}
@@ -102,10 +105,16 @@ function serializeBooking(
 ) {
 	return {
 		availabilitySlotId: booking.availabilitySlotId,
+		terms: booking.terms,
+		reschedules: booking.reschedules,
 		clientUserId: booking.clientUserId,
 		createdAt: booking.createdAt.toISOString(),
 		endsAt: booking.endsAt.toISOString(),
-		expert: serializeExpert(expert),
+		expert: {
+			...serializeExpert(expert),
+			hourlyRateCents:
+				booking.terms?.service.priceCents ?? expert.hourlyRateCents,
+		},
 		id: booking.id,
 		startsAt: booking.startsAt.toISOString(),
 		status: booking.status as "cancelled" | "confirmed",
@@ -118,6 +127,8 @@ function serializeExpertBooking(
 ) {
 	return {
 		availabilitySlotId: booking.availabilitySlotId,
+		terms: booking.terms,
+		reschedules: booking.reschedules,
 		client: {
 			displayName: client?.name ?? null,
 			id: booking.clientUserId,
@@ -255,7 +266,16 @@ export class ConsultationService {
 			.leftJoin(user, eq(experts.id, user.id))
 			.where(and(eq(experts.active, true), this.expertIdentityIsEligible()))
 			.orderBy(asc(experts.displayName));
-		return rows.map(({ expert }) => serializeExpert(expert));
+		const { policy } = await currentPolicy(this.database);
+		return rows
+			.filter(({ expert }) => categoryVisible(policy, expert.category))
+			.map(({ expert }) => ({
+				...serializeExpert(expert),
+				category: directoryCategory(policy, expert.category),
+				hourlyRateCents: expert.services.length
+					? Math.min(...expert.services.map((s) => s.priceCents))
+					: expert.hourlyRateCents,
+			}));
 	}
 
 	async getExpertProfile(expertId: string) {
@@ -290,7 +310,7 @@ export class ConsultationService {
 
 	async listAvailability(expertId: string, after = new Date()) {
 		const rows = await this.database
-			.select({ slot: availabilitySlots })
+			.select({ slot: availabilitySlots, expert: experts })
 			.from(availabilitySlots)
 			.innerJoin(experts, eq(availabilitySlots.expertId, experts.id))
 			.leftJoin(user, eq(experts.id, user.id))
@@ -304,7 +324,19 @@ export class ConsultationService {
 				),
 			)
 			.orderBy(asc(availabilitySlots.startsAt));
-		return rows.map(({ slot }) => serializeSlot(slot));
+		const { policy } = await currentPolicy(this.database);
+		return rows
+			.filter(
+				({ expert, slot }) =>
+					categoryVisible(policy, expert.category) &&
+					(!expert.services.length ||
+						expert.services.some(
+							(item) =>
+								item.minutes * 60000 ===
+								slot.endsAt.getTime() - slot.startsAt.getTime(),
+						)),
+			)
+			.map(({ slot }) => serializeSlot(slot));
 	}
 
 	async listExpertAvailability(expertId: string, after = new Date()) {
@@ -488,6 +520,7 @@ export class ConsultationService {
 		clientUserId: string,
 		availabilitySlotId: number,
 		now = new Date(),
+		selected?: Offering,
 	) {
 		return this.database.transaction(async (transaction) => {
 			const [candidate] = await transaction
@@ -527,10 +560,34 @@ export class ConsultationService {
 				throw new SlotUnavailableError();
 			}
 
+			const { policy, revision } = await currentPolicy(transaction);
+			if (!categoryVisible(policy, expert.category))
+				throw new SlotUnavailableError();
+			const minutes = (slot.endsAt.getTime() - slot.startsAt.getTime()) / 60000;
+			const service = expert.services.length
+				? expert.services.find(
+						(item) =>
+							item.name === selected?.name &&
+							item.format === selected.format &&
+							item.minutes === minutes &&
+							selected.minutes === minutes &&
+							item.priceCents === selected.priceCents,
+					)
+				: selected
+					? undefined
+					: {
+							name: "Consultation",
+							format: "Video" as const,
+							minutes,
+							priceCents: expert.hourlyRateCents,
+						};
+			if (!service) throw new SlotUnavailableError();
+			const { categories: _categories, ...rules } = policy;
 			const [booking] = await transaction
 				.insert(bookings)
 				.values({
 					availabilitySlotId: slot.id,
+					terms: { revision, service, policy: rules },
 					clientUserId,
 					createdAt: now,
 					endsAt: slot.endsAt,
@@ -601,7 +658,11 @@ export class ConsultationService {
 			},
 			createdAt: booking.createdAt.toISOString(),
 			endsAt: booking.endsAt.toISOString(),
-			expert: serializeExpert(expert),
+			expert: {
+				...serializeExpert(expert),
+				hourlyRateCents:
+					booking.terms?.service.priceCents ?? expert.hourlyRateCents,
+			},
 			id: booking.id,
 			startsAt: booking.startsAt.toISOString(),
 			status: booking.status as "cancelled" | "confirmed",
@@ -802,7 +863,10 @@ export class ConsultationService {
 			if (!booking) throw new BookingNotFoundError();
 			this.assertBookingChangeAllowed(booking, now);
 
-			const policyDeadline = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+			const policyDeadline = new Date(
+				now.getTime() +
+					(booking.terms?.policy.cancellationHours ?? 24) * 3600000,
+			);
 			const [replacement] = await transaction
 				.update(availabilitySlots)
 				.set({ booked: true })
@@ -815,7 +879,17 @@ export class ConsultationService {
 					),
 				)
 				.returning();
-			if (!replacement) {
+			if (
+				booking.terms &&
+				booking.reschedules >= booking.terms.policy.reschedules
+			)
+				throw new BookingChangeConflictError("No reschedules remaining.");
+			if (
+				!replacement ||
+				(booking.terms &&
+					replacement.endsAt.getTime() - replacement.startsAt.getTime() !==
+						booking.terms.service.minutes * 60000)
+			) {
 				throw new BookingChangeConflictError(
 					"replacement availability slot is no longer available",
 				);
@@ -825,6 +899,7 @@ export class ConsultationService {
 				.update(bookings)
 				.set({
 					availabilitySlotId: replacement.id,
+					reschedules: booking.reschedules + 1,
 					endsAt: replacement.endsAt,
 					startsAt: replacement.startsAt,
 				})
@@ -885,9 +960,13 @@ export class ConsultationService {
 		if (booking.status !== "confirmed") {
 			throw new BookingChangeConflictError("booking is not confirmed");
 		}
-		const policyDeadline = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+		const policyDeadline = new Date(
+			now.getTime() + (booking.terms?.policy.cancellationHours ?? 24) * 3600000,
+		);
 		if (booking.startsAt < policyDeadline) {
-			throw new BookingChangeConflictError();
+			throw new BookingChangeConflictError(
+				"This booking is past its change deadline.",
+			);
 		}
 	}
 }

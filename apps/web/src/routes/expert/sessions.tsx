@@ -89,7 +89,7 @@ function ExpertSessions() {
 					</>
 				) : null}
 				{!bookingsQuery.isPending && bookings.length === 0 ? (
-					<Empty className="min-h-72 border bg-card shadow-sm">
+					<Empty className="bg-card min-h-72 border shadow-sm">
 						<EmptyHeader>
 							<EmptyMedia variant="icon">
 								<CalendarCheckIcon />
@@ -117,7 +117,15 @@ function ExpertSessions() {
 								<span>{booking.client.displayName ?? "Client"}</span>
 							</CardTitle>
 							<CardDescription>
-								Consultation with a confirmed client
+								{booking.terms ? (
+									<>
+										{booking.terms.service.name} ·{" "}
+										{booking.terms.service.minutes} min ·{" "}
+										{booking.terms.service.format}
+									</>
+								) : (
+									"Consultation with a confirmed client"
+								)}
 							</CardDescription>
 							<CardAction>
 								<Badge
@@ -134,9 +142,9 @@ function ExpertSessions() {
 							</CardAction>
 						</CardHeader>
 						<CardContent>
-							<div className="grid gap-3 rounded-xl border bg-muted/40 p-4 sm:grid-cols-[1fr_auto] sm:items-center">
+							<div className="bg-muted/40 grid gap-3 rounded-xl border p-4 sm:grid-cols-[1fr_auto] sm:items-center">
 								<div className="flex items-center gap-3">
-									<div className="rounded-lg bg-accent p-2.5 text-accent-foreground">
+									<div className="bg-accent text-accent-foreground rounded-lg p-2.5">
 										<CalendarCheckIcon />
 									</div>
 									<div className="flex flex-col gap-0.5">
@@ -148,7 +156,7 @@ function ExpertSessions() {
 										</p>
 									</div>
 								</div>
-								<p className="flex items-center gap-2 font-medium text-sm">
+								<p className="flex items-center gap-2 text-sm font-medium">
 									<ClockIcon className="text-primary" />
 									{formatTimeRange(booking.startsAt, booking.endsAt)}
 								</p>

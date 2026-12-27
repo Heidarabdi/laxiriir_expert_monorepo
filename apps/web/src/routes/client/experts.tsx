@@ -254,13 +254,14 @@ function ClientExperts() {
 							<Badge className="w-fit" variant="secondary">
 								{expert.category}
 							</Badge>
-							<p className="line-clamp-3 text-muted-foreground text-sm">
+							<p className="text-muted-foreground line-clamp-3 text-sm">
 								{expert.bio}
 							</p>
 						</CardContent>
 						<CardFooter className="justify-between gap-3 border-t-0 bg-transparent pt-0">
 							<div>
-								<p className="font-semibold text-primary">
+								<p className="text-primary font-semibold">
+									{expert.services?.length ? "From " : ""}
 									{formatPrice(expert.hourlyRateCents)}
 								</p>
 								<p className="text-muted-foreground text-xs">per session</p>

@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeftIcon, CalendarDaysIcon, CheckIcon } from "lucide-react";
+import { useState } from "react";
 
 import { PageShell } from "@/components/page-shell";
 import { ProtectedPage } from "@/components/protected-page";
@@ -81,7 +82,17 @@ function NewBookingPage() {
 		expertId,
 		slotId,
 	);
+	const [choice, choose] = useState("");
+	const matches =
+		expert?.services?.filter(
+			(item) =>
+				selected &&
+				Date.parse(selected.endsAt) - Date.parse(selected.startsAt) ===
+					item.minutes * 60000,
+		) ?? [];
+	const service = matches.find((item) => item.name === choice) ?? matches[0];
 	const canConfirm =
+		(!expert?.services?.length || service) &&
 		selected &&
 		availabilityQuery.isSuccess &&
 		!availabilityQuery.isFetching &&
@@ -97,6 +108,7 @@ function NewBookingPage() {
 		}
 		const response = await bookingMutation.mutateAsync({
 			availabilitySlotId: selected.id,
+			service,
 		});
 		await navigate({
 			params: { bookingId: response.booking.id },
@@ -110,7 +122,7 @@ function NewBookingPage() {
 
 	if (!expert) {
 		return (
-			<Empty className="min-h-96 border bg-card">
+			<Empty className="bg-card min-h-96 border">
 				<EmptyHeader>
 					<EmptyMedia variant="icon">
 						<CalendarDaysIcon />
@@ -170,12 +182,39 @@ function NewBookingPage() {
 						<Badge className="w-fit" variant="secondary">
 							{expert.category}
 						</Badge>
-						<p className="text-pretty text-muted-foreground">{expert.bio}</p>
+						<p className="text-muted-foreground text-pretty">{expert.bio}</p>
 						<div>
-							<p className="font-semibold text-lg">
-								{formatPrice(expert.hourlyRateCents)}
+							<p className="text-lg font-semibold">
+								{expert.services?.length && !service
+									? "Choose a time"
+									: formatPrice(service?.priceCents ?? expert.hourlyRateCents)}
 							</p>
-							<p className="text-muted-foreground text-sm">per session</p>
+							{expert.services?.length ? (
+								<fieldset className="grid gap-2">
+									<legend>Choose a service</legend>
+									{expert.services.map((item) => (
+										<label
+											key={item.name}
+											className="rounded-lg border p-3 text-sm has-[:disabled]:opacity-50"
+										>
+											<input
+												type="radio"
+												name="service"
+												disabled={!matches.includes(item)}
+												checked={service === item}
+												onChange={() => choose(item.name)}
+											/>{" "}
+											{item.name} · {item.format} · {item.minutes} min ·{" "}
+											{formatPrice(item.priceCents)}
+										</label>
+									))}
+									<p className="text-sm">
+										Select a time with the same duration as your service.
+									</p>
+								</fieldset>
+							) : (
+								<p>per session</p>
+							)}
 						</div>
 					</CardContent>
 				</Card>
@@ -240,7 +279,7 @@ function NewBookingPage() {
 										<CalendarDaysIcon />
 										<span className="flex flex-col items-start">
 											<span>{formatDate(slot.startsAt, "full")}</span>
-											<span className="font-normal text-xs opacity-80">
+											<span className="text-xs font-normal opacity-80">
 												{formatTimeRange(slot.startsAt, slot.endsAt)}
 											</span>
 										</span>

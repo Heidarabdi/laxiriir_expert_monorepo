@@ -1,10 +1,12 @@
 # Laxiriir Expert
 
-Video-first virtual consultation platform for booking and holding secure sessions with professionals such as doctors, tutors, sheikhs, advisors, and other experts without leaving the platform.
+Laxiriir Expert connects Somalis in Somalia and the diaspora with professionals for consultations.
 
 ## Product Vision
 
-Laxiriir Expert is designed as an end-to-end consultation platform where clients can discover experts, review their availability, book time slots, pay for sessions, and join embedded video consultations from the same product. The platform also supports scheduling workflows, reminders, consultation history, and future AI-assisted experiences.
+Clients can discover experts, check availability and manage bookings in the test environment. The public preview is read-only. Planned services include video, voice, chat, written advice, document reviews, group sessions and mentorship.
+
+See [Product decisions](docs/PRODUCT_DECISIONS.md) for expert verification, the 10% launch commission, optional promotions and open questions. Check [production readiness](docs/PRODUCTION_READINESS_CHECKLIST.md) for what is implemented.
 
 ## User Roles
 
@@ -12,7 +14,7 @@ Laxiriir Expert is designed as an end-to-end consultation platform where clients
 - `Expert`: professionals offering consultations
 - `Client`: users booking and attending consultations
 
-## Core Features
+## Current and planned features
 
 ### Booking and Scheduling
 
@@ -21,16 +23,18 @@ Laxiriir Expert is designed as an end-to-end consultation platform where clients
 - Select time slots and book appointments
 - Reschedule or cancel appointments
 
-### Video Consultations
+### Video consultations (planned)
 
 - Generate secure meeting links automatically
 - Join embedded video sessions inside the platform
 - Avoid dependency on third-party meeting apps
 
-### Payments and Reminders
+### Payments and reminders (planned)
 
-- Secure booking payments, including deposits or full payment
-- Subscription or package plans
+- Admin approval or rejection of client payments and expert withdrawal requests
+- Client choice of original-method refunds or wallet credit, processed manually by admins under the [cancellation and dispute policy](docs/PRODUCT_DECISIONS.md#cancellations-refunds-and-disputes)
+- Separately enabled payment integrations and automatic payouts in a later phase
+- Optional sponsored placements at launch, with subscriptions disabled until a later phase
 - Automated reminders through email, SMS, or in-app notifications
 
 ### Tracking and History
@@ -206,6 +210,6 @@ Production readiness still depends on these decisions:
 
 ## Next Build Targets
 
-1. Integrate the payment provider and webhook reconciliation.
+1. Build manual payment review and expert withdrawals before provider integration.
 2. Add the managed video provider and authorized session-room access.
 3. Add reminder and notification delivery.
