@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { ServiceEditor } from "@/components/marketplace/services";
 
 import { PageShell } from "@/components/page-shell";
 import { ProtectedPage } from "@/components/protected-page";
@@ -122,7 +123,7 @@ function ExpertProfile() {
 					<Card>
 						<CardContent className="flex flex-col gap-8 p-6 sm:p-8">
 							<div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-								<Avatar className="size-24 border-4 border-background shadow-md">
+								<Avatar className="border-background size-24 border-4 shadow-md">
 									<AvatarImage
 										alt={profile.displayName}
 										src={profile.avatarUrl}
@@ -133,22 +134,22 @@ function ExpertProfile() {
 								</Avatar>
 								<div className="min-w-0 flex-1">
 									<div className="flex flex-wrap items-center gap-2">
-										<h2 className="font-heading font-semibold text-2xl">
+										<h2 className="font-heading text-2xl font-semibold">
 											{profile.displayName}
 										</h2>
 										<Badge className="gap-1" variant="secondary">
 											<BadgeCheckIcon /> Verified
 										</Badge>
 									</div>
-									<p className="mt-1 text-muted-foreground">{profile.title}</p>
+									<p className="text-muted-foreground mt-1">{profile.title}</p>
 									<Badge className="mt-3" variant="outline">
 										{profile.category}
 									</Badge>
 								</div>
 							</div>
 							<div>
-								<h3 className="font-heading font-semibold text-lg">About</h3>
-								<p className="mt-3 max-w-3xl text-muted-foreground leading-7">
+								<h3 className="font-heading text-lg font-semibold">About</h3>
+								<p className="text-muted-foreground mt-3 max-w-3xl leading-7">
 									{profile.bio}
 								</p>
 							</div>
@@ -193,6 +194,7 @@ function ExpertProfile() {
 								<FieldLabel htmlFor="display-name">Display name</FieldLabel>
 								<Input
 									id="display-name"
+									readOnly={profile?.credentialsChecked}
 									minLength={2}
 									onChange={(event) =>
 										setForm((value) => ({
@@ -225,6 +227,7 @@ function ExpertProfile() {
 								<FieldLabel htmlFor="category">Specialty</FieldLabel>
 								<Input
 									id="category"
+									readOnly
 									minLength={2}
 									onChange={(event) =>
 										setForm((value) => ({
@@ -301,6 +304,12 @@ function ExpertProfile() {
 					</form>
 				</DialogContent>
 			</Dialog>
+			{profile && (
+				<ServiceEditor
+					key={JSON.stringify(profile.services)}
+					initial={profile.services ?? []}
+				/>
+			)}
 		</div>
 	);
 }

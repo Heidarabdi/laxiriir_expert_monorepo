@@ -1,6 +1,6 @@
 # Production Readiness Checklist
 
-Last updated: 2026-09-02
+See [Product decisions](PRODUCT_DECISIONS.md) for agreed requirements and unresolved launch choices.
 
 This is the execution checklist for taking Laxiriir Expert from the completed
 Go-to-TypeScript migration to a production-ready product. Update a checkbox
@@ -34,6 +34,11 @@ only after the implementation and its relevant tests pass.
 
 ### Expert
 
+- [ ] Configure the six agreed categories and confirm acceptable identity and credential evidence. Define private storage, access and deletion before accepting documents.
+- [ ] Test application, information requests, resubmission, approval, rejection and suspension. Verify public visibility and new booking restrictions at the API level.
+- [ ] Show only earned badges. Keep sponsored placements independent of trust and performance indicators.
+- [ ] Define service formats, pricing and duration or delivery deadlines before checkout.
+
 - [x] Dashboard, availability management, sessions, earnings, and profile editing are implemented.
 - [x] Finish persisted account/settings behavior.
 - [x] Connect booking notifications to the expert workspace.
@@ -41,6 +46,8 @@ only after the implementation and its relevant tests pass.
 - [x] Add the expert side of private booking-scoped messaging.
 
 ### Admin
+
+- [ ] Add admin controls for categories, evidence requirements, commission and optional promotions. Record changes and keep subscriptions disabled at launch.
 
 - [x] Dashboard, expert moderation, bookings, users, finance-value views, and analytics are implemented.
 - [ ] Configure and verify the first bootstrap admin account.
@@ -64,12 +71,24 @@ only after the implementation and its relevant tests pass.
 
 ## 2. Production infrastructure
 
-These items need external provider decisions or credentials and should be built
-after the current database-backed workflows are complete.
+Build manual financial workflows with simulated transactions first. External integrations require separate provider decisions and credentials.
 
 ### Payments
 
-- [ ] Choose and configure the payment provider.
+- [ ] Test admin-only payment approval and rejection, including pending status, rejection reasons and resubmission. A client cannot confirm their own payment.
+- [ ] Test expert withdrawal requests against available earnings. Reserve funds once, release on rejection, and require transfer confirmation before marking an approved request paid.
+- [ ] Verify admin-only configuration, change history and separate switches for automated payment confirmation and scheduled payouts. Both start off.
+- [ ] Test future payout scheduling with holds, disputes, pending withdrawals, retries and a return to manual processing without double payment.
+
+- [ ] Test every [payment split](PRODUCT_DECISIONS.md#how-to-split-a-confirmed-payment), including exactly 24 hours, late cancellations, both no-show outcomes and zero commission on cancellations and no-shows.
+- [ ] Verify two reschedules per booking, late expert approval, notifications, the 10-minute grace period and repeated expert no-show review.
+- [ ] Test full and partial refunds to the original method or wallet. Require admin processing, a transaction reference, client notification and duplicate protection across retries and destinations.
+- [ ] Verify either party can dispute within 48 hours of scheduled end. Freeze only the affected earnings through resolution. Test evidence access, technical failures, refunds, release, replacement sessions and moderation decisions.
+- [ ] Verify admin-only changes to all policy settings, reject invalid combinations and preserve historical booking terms.
+- [ ] Verify optional paid promotions have a sponsored label, a defined end date and approval checks.
+
+- [ ] Prepare provider support for checkout, confirmation, refunds and payouts. Test admin-only management in the API and UI. Show customers only eligible enabled methods.
+- [ ] Choose and test providers before enabling any live payment method.
 - [ ] Create payment intents on the server.
 - [ ] Verify webhook signatures and make reconciliation idempotent.
 - [ ] Connect booking payment states to client, expert, and admin views.
@@ -120,7 +139,7 @@ after the current database-backed workflows are complete.
 1. [x] Finish saved experts and persistent in-app notifications.
 2. [x] Finish profile/settings, messaging, support, and remaining real CRUD interactions for all roles.
 3. [ ] Finish public pages and the complete shadcn responsive/accessibility pass.
-4. [ ] Integrate payments, including webhooks and reconciliation.
+4. [ ] Verify manual payment and withdrawal reviews first. Integrate providers, webhooks and reconciliation later.
 5. [ ] Integrate authorized video rooms.
 6. [ ] Add reminder workers, email retries, and notification preferences.
 7. [ ] Add monitoring, deployment/rollback documentation, and run the release gate.

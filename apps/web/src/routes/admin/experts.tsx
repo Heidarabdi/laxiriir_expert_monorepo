@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { ReviewQueue } from "@/components/marketplace/applications";
 
 import { PageShell } from "@/components/page-shell";
 import { ProtectedPage } from "@/components/protected-page";
@@ -80,6 +81,7 @@ function AdminExpertsRoute() {
 	return (
 		<ProtectedPage roles={["admin"]}>
 			<PageShell>
+				<ReviewQueue />
 				<ExpertModeration />
 			</PageShell>
 		</ProtectedPage>
@@ -95,7 +97,7 @@ function ModerationButton({
 }) {
 	const mutation = useModerateExpert();
 	const labels = {
-		approve: "Approve",
+		approve: "Restore",
 		reject: "Reject",
 		suspend: "Suspend",
 	} as const;
@@ -258,12 +260,10 @@ function ExpertModeration() {
 										</TableCell>
 										<TableCell>
 											<div className="flex justify-end gap-2">
-												{expert.expertStatus !== "approved" ? (
+												{expert.expertStatus === "suspended" ? (
 													<ModerationButton action="approve" expert={expert} />
 												) : null}
-												{expert.expertStatus === "pending_review" ? (
-													<ModerationButton action="reject" expert={expert} />
-												) : null}
+
 												{expert.expertStatus === "approved" ? (
 													<ModerationButton action="suspend" expert={expert} />
 												) : null}

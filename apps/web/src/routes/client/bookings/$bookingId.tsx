@@ -90,7 +90,7 @@ function BookingDetailPage() {
 
 	if (!booking) {
 		return (
-			<Empty className="min-h-96 border bg-card">
+			<Empty className="bg-card min-h-96 border">
 				<EmptyHeader>
 					<EmptyMedia variant="icon">
 						<CalendarDaysIcon />
@@ -174,6 +174,18 @@ function BookingDetailPage() {
 							</div>
 							<div>
 								<p className="text-muted-foreground text-sm">Session fee</p>
+								{booking.terms && (
+									<p className="text-sm">
+										{booking.terms.service.name} ·{" "}
+										{booking.terms.service.format} ·{" "}
+										{booking.terms.service.minutes} min · Changes close{" "}
+										{booking.terms.policy.cancellationHours} hours before start
+										·{" "}
+										{booking.terms.policy.reschedules -
+											(booking.reschedules ?? 0)}{" "}
+										reschedules left
+									</p>
+								)}
 								<p className="font-medium">
 									{formatPrice(booking.expert.hourlyRateCents)}
 								</p>

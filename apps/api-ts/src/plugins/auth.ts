@@ -60,6 +60,7 @@ const authPlugin: FastifyPluginAsync<AppOptions> = async (fastify, options) => {
 							...sessionUser,
 							emailVerified: true,
 							expertStatus:
+								!options.config.MANUAL_EXPERT_REVIEW &&
 								sessionUser.role === "expert" &&
 								sessionUser.expertStatus === "pending_review"
 									? "approved"

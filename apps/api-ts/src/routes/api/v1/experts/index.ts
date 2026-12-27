@@ -13,7 +13,9 @@ const expertRoutes: FastifyPluginAsyncZod = async (fastify) => {
 	}
 
 	const consultations = new ConsultationService(fastify.database, {
-		allowPendingExperts: fastify.config.NODE_ENV === "development",
+		allowPendingExperts:
+			fastify.config.NODE_ENV === "development" &&
+			!fastify.config.MANUAL_EXPERT_REVIEW,
 	});
 
 	fastify.get(

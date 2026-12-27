@@ -64,7 +64,11 @@ function ExpertDashboard() {
 	const ownProfile = expertsQuery.data?.experts.find(
 		(expert) => expert.id === user?.userId,
 	);
-	const projectedRevenue = upcoming.length * (ownProfile?.hourlyRateCents ?? 0);
+	const projectedRevenue = upcoming.reduce(
+		(sum, b) =>
+			sum + (b.terms?.service.priceCents ?? ownProfile?.hourlyRateCents ?? 0),
+		0,
+	);
 	const activity = Array.from({ length: 6 }, (_, index) => {
 		const date = new Date();
 		date.setDate(1);
@@ -144,7 +148,7 @@ function ExpertDashboard() {
 									value
 								)}
 							</CardTitle>
-							<CardAction className="rounded-lg bg-accent p-3 text-accent-foreground">
+							<CardAction className="bg-accent text-accent-foreground rounded-lg p-3">
 								<Icon />
 							</CardAction>
 						</CardHeader>
@@ -161,7 +165,7 @@ function ExpertDashboard() {
 						<CardDescription>
 							Completed and cancelled consultations over six months.
 						</CardDescription>
-						<CardAction className="rounded-lg bg-accent p-3 text-accent-foreground">
+						<CardAction className="bg-accent text-accent-foreground rounded-lg p-3">
 							<TrendingUpIcon />
 						</CardAction>
 					</CardHeader>
@@ -192,7 +196,7 @@ function ExpertDashboard() {
 							</div>
 							<progress
 								aria-label="Booked capacity"
-								className="h-2 w-full overflow-hidden rounded-full bg-muted accent-primary"
+								className="bg-muted accent-primary h-2 w-full overflow-hidden rounded-full"
 								max={Math.max(
 									1,
 									upcoming.length + (summary?.openAvailability ?? 0),
@@ -201,15 +205,15 @@ function ExpertDashboard() {
 							/>
 						</div>
 						<div className="grid grid-cols-2 gap-3">
-							<div className="rounded-xl bg-muted p-4">
+							<div className="bg-muted rounded-xl p-4">
 								<p className="text-muted-foreground text-xs">Booked</p>
-								<p className="mt-1 font-semibold text-2xl tabular-nums">
+								<p className="mt-1 text-2xl font-semibold tabular-nums">
 									{upcoming.length}
 								</p>
 							</div>
-							<div className="rounded-xl bg-muted p-4">
+							<div className="bg-muted rounded-xl p-4">
 								<p className="text-muted-foreground text-xs">Open</p>
-								<p className="mt-1 font-semibold text-2xl tabular-nums">
+								<p className="mt-1 text-2xl font-semibold tabular-nums">
 									{summary?.openAvailability ?? 0}
 								</p>
 							</div>
@@ -251,12 +255,12 @@ function ExpertDashboard() {
 						</Empty>
 					) : null}
 					{summary?.nextBooking ? (
-						<article className="grid gap-4 rounded-xl border bg-muted/40 p-4 sm:grid-cols-[auto_1fr_auto] sm:items-center">
-							<div className="flex size-16 flex-col items-center justify-center rounded-xl bg-primary text-primary-foreground">
-								<span className="font-semibold text-lg leading-none">
+						<article className="bg-muted/40 grid gap-4 rounded-xl border p-4 sm:grid-cols-[auto_1fr_auto] sm:items-center">
+							<div className="bg-primary text-primary-foreground flex size-16 flex-col items-center justify-center rounded-xl">
+								<span className="text-lg leading-none font-semibold">
 									{new Date(summary.nextBooking.startsAt).getDate()}
 								</span>
-								<span className="mt-1 text-[0.65rem] uppercase tracking-wide">
+								<span className="mt-1 text-[0.65rem] tracking-wide uppercase">
 									{new Date(summary.nextBooking.startsAt).toLocaleDateString(
 										undefined,
 										{ month: "short" },
@@ -264,14 +268,14 @@ function ExpertDashboard() {
 								</span>
 							</div>
 							<div className="flex min-w-0 flex-col gap-1">
-								<p className="truncate font-heading font-semibold text-base">
+								<p className="font-heading truncate text-base font-semibold">
 									{summary.nextBooking.client.displayName ?? "Client"}
 								</p>
 								<p className="text-muted-foreground text-sm">
 									{formatDate(summary.nextBooking.startsAt, "full")}
 								</p>
 							</div>
-							<div className="flex items-center gap-2 font-medium text-sm sm:justify-self-end">
+							<div className="flex items-center gap-2 text-sm font-medium sm:justify-self-end">
 								<ClockIcon className="text-primary" />
 								{formatTimeRange(
 									summary.nextBooking.startsAt,

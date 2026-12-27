@@ -32,6 +32,10 @@ export const apiConfigSchema = z
 			.enum(["development", "production", "test"])
 			.default("development"),
 		PORT: z.coerce.number().int().min(1).max(65_535).default(8081),
+		MANUAL_EXPERT_REVIEW: z
+			.enum(["true", "false"])
+			.default("false")
+			.transform((value) => value === "true"),
 		PUBLIC_PREVIEW: z
 			.enum(["true", "false"])
 			.default("false")

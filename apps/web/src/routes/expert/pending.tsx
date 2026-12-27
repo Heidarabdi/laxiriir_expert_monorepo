@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { BadgeCheckIcon, Clock3Icon, MailIcon } from "lucide-react";
+import { ApplicationForm } from "@/components/marketplace/applications";
 
 import { PageShell } from "@/components/page-shell";
 import { ProtectedPage } from "@/components/protected-page";
@@ -37,7 +38,7 @@ function ExpertPending() {
 			? "Your application was not approved. Contact support if you need clarification."
 			: status === "suspended"
 				? "Your expert access is suspended. Contact support to resolve the account review."
-				: "Your expert application is waiting for an administrator to review it.";
+				: "Only approved experts can publish services and open slots.";
 	const isBlocked = status === "rejected" || status === "suspended";
 	return (
 		<div className="mx-auto flex max-w-2xl flex-col gap-6">
@@ -46,9 +47,10 @@ function ExpertPending() {
 				eyebrow="Expert application"
 				title="Review status"
 			/>
+			{status !== "suspended" && <ApplicationForm />}
 			<Card>
 				<CardHeader className="items-center text-center">
-					<div className="rounded-xl bg-accent p-4 text-accent-foreground">
+					<div className="bg-accent text-accent-foreground rounded-xl p-4">
 						{status === "approved" ? (
 							<BadgeCheckIcon className="size-8" />
 						) : (
@@ -64,8 +66,8 @@ function ExpertPending() {
 					<Badge variant={isBlocked ? "destructive" : "secondary"}>
 						{user?.email}
 					</Badge>
-					<div className="flex max-w-md items-start gap-3 rounded-xl border bg-muted/40 p-4 text-left text-muted-foreground text-sm">
-						<MailIcon className="mt-0.5 shrink-0 text-primary" />
+					<div className="bg-muted/40 text-muted-foreground flex max-w-md items-start gap-3 rounded-xl border p-4 text-left text-sm">
+						<MailIcon className="text-primary mt-0.5 shrink-0" />
 						<p>
 							You can sign out and return later. We save the review status to
 							your account and show the updated result when you come back.

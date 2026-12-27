@@ -79,7 +79,7 @@ const consultationHighlights = [
 		icon: ClockIcon,
 		title: "24-hour flexibility",
 		description:
-			"Confirmed bookings can be rescheduled to another open slot or cancelled up to 24 hours before start.",
+			"Check your booking for its change deadline and remaining reschedules.",
 	},
 ] as const;
 
@@ -133,7 +133,7 @@ function ExpertProfilePage() {
 						<Skeleton className="h-80 rounded-xl" />
 					</div>
 				) : !expert ? (
-					<Empty className="border bg-card py-16">
+					<Empty className="bg-card border py-16">
 						<EmptyHeader>
 							<EmptyMedia variant="icon">
 								<CalendarDaysIcon />
@@ -183,7 +183,7 @@ function ExpertProfilePage() {
 												className="object-cover"
 												src={expert.avatarUrl}
 											/>
-											<AvatarFallback className="rounded-2xl bg-accent font-medium text-2xl text-accent-foreground">
+											<AvatarFallback className="bg-accent text-accent-foreground rounded-2xl text-2xl font-medium">
 												{expert.displayName.slice(0, 2).toUpperCase()}
 											</AvatarFallback>
 										</Avatar>
@@ -191,10 +191,10 @@ function ExpertProfilePage() {
 											<div className="flex flex-wrap items-center gap-2">
 												<Badge variant="secondary">{expert.category}</Badge>
 											</div>
-											<h1 className="mt-2 font-semibold text-3xl tracking-tight sm:text-4xl">
+											<h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
 												{expert.displayName}
 											</h1>
-											<p className="mt-1 font-medium text-base text-primary">
+											<p className="text-primary mt-1 text-base font-medium">
 												{expert.title}
 											</p>
 										</div>
@@ -204,12 +204,32 @@ function ExpertProfilePage() {
 								<CardContent className="flex flex-col gap-6">
 									<Separator />
 									<div>
-										<h2 className="font-semibold text-base tracking-tight">
+										<h2 className="text-base font-semibold tracking-tight">
 											About {expert.displayName}
 										</h2>
-										<p className="mt-3 whitespace-pre-line text-pretty text-muted-foreground leading-relaxed">
+										<p className="text-muted-foreground mt-3 leading-relaxed text-pretty whitespace-pre-line">
 											{expert.bio}
 										</p>
+										<p className="my-3">
+											{[expert.languages, expert.location]
+												.filter(Boolean)
+												.join(" · ")}
+										</p>
+										{expert.credentialsChecked && (
+											<Badge>Identity and credentials reviewed</Badge>
+										)}
+										{expert.services?.map((item) => (
+											<div
+												className="mt-3 rounded-xl border p-4"
+												key={item.name}
+											>
+												<strong>{item.name}</strong>
+												<p>
+													{item.format} · {item.minutes} min ·{" "}
+													{formatPrice(item.priceCents)}
+												</p>
+											</div>
+										))}
 									</div>
 								</CardContent>
 							</Card>
@@ -228,10 +248,10 @@ function ExpertProfilePage() {
 										const Icon = item.icon;
 										return (
 											<div className="flex flex-col gap-2" key={item.title}>
-												<span className="flex size-9 items-center justify-center rounded-lg border bg-background text-primary">
+												<span className="bg-background text-primary flex size-9 items-center justify-center rounded-lg border">
 													<Icon className="size-4" />
 												</span>
-												<h3 className="font-semibold text-sm">{item.title}</h3>
+												<h3 className="text-sm font-semibold">{item.title}</h3>
 												<p className="text-muted-foreground text-xs leading-relaxed">
 													{item.description}
 												</p>
@@ -246,12 +266,13 @@ function ExpertProfilePage() {
 							<CardHeader className="border-b pb-5">
 								<div className="flex items-baseline justify-between gap-4">
 									<div>
-										<p className="text-muted-foreground text-xs uppercase tracking-wider">
+										<p className="text-muted-foreground text-xs tracking-wider uppercase">
 											Listed rate
 										</p>
 										<CardTitle className="mt-1 text-2xl tabular-nums">
+											{expert.services?.length ? "From " : ""}
 											{formatPrice(expert.hourlyRateCents)}
-											<span className="ml-1 font-normal text-muted-foreground text-sm">
+											<span className="text-muted-foreground ml-1 text-sm font-normal">
 												/ session
 											</span>
 										</CardTitle>
@@ -304,17 +325,17 @@ function ExpertProfilePage() {
 													to="/client/bookings/new/$expertId"
 												>
 													<span className="flex items-center gap-3">
-														<CalendarDaysIcon className="shrink-0 text-primary" />
+														<CalendarDaysIcon className="text-primary shrink-0" />
 														<span className="flex flex-col">
-															<span className="font-medium text-sm">
+															<span className="text-sm font-medium">
 																{formatDate(slot.startsAt, "full")}
 															</span>
-															<span className="font-normal text-muted-foreground text-xs">
+															<span className="text-muted-foreground text-xs font-normal">
 																{formatTimeRange(slot.startsAt, slot.endsAt)}
 															</span>
 														</span>
 													</span>
-													<ArrowRightIcon className="shrink-0 text-muted-foreground" />
+													<ArrowRightIcon className="text-muted-foreground shrink-0" />
 												</Link>
 											) : (
 												<Link
@@ -322,17 +343,17 @@ function ExpertProfilePage() {
 													disabled={import.meta.env.MODE === "workers"}
 												>
 													<span className="flex items-center gap-3">
-														<CalendarDaysIcon className="shrink-0 text-primary" />
+														<CalendarDaysIcon className="text-primary shrink-0" />
 														<span className="flex flex-col">
-															<span className="font-medium text-sm">
+															<span className="text-sm font-medium">
 																{formatDate(slot.startsAt, "full")}
 															</span>
-															<span className="font-normal text-muted-foreground text-xs">
+															<span className="text-muted-foreground text-xs font-normal">
 																{formatTimeRange(slot.startsAt, slot.endsAt)}
 															</span>
 														</span>
 													</span>
-													<ArrowRightIcon className="shrink-0 text-muted-foreground" />
+													<ArrowRightIcon className="text-muted-foreground shrink-0" />
 												</Link>
 											)}
 										</Button>

@@ -20,7 +20,9 @@ const bookingRoutes: FastifyPluginAsyncZod = async (fastify) => {
 	}
 
 	const consultations = new ConsultationService(fastify.database, {
-		allowPendingExperts: fastify.config.NODE_ENV === "development",
+		allowPendingExperts:
+			fastify.config.NODE_ENV === "development" &&
+			!fastify.config.MANUAL_EXPERT_REVIEW,
 	});
 
 	fastify.get(
@@ -62,6 +64,8 @@ const bookingRoutes: FastifyPluginAsyncZod = async (fastify) => {
 				const booking = await consultations.createBooking(
 					user.id,
 					request.body.availabilitySlotId,
+					new Date(),
+					request.body.service,
 				);
 				return reply.code(201).send({ booking });
 			} catch (error) {

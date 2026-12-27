@@ -78,6 +78,30 @@ const adminExpertRoutes: FastifyPluginAsyncZod = async (fastify) => {
 			if (!admin) return;
 
 			const expert = await database.transaction(async (transaction) => {
+				if (
+					fastify.config.MANUAL_EXPERT_REVIEW ||
+					fastify.config.NODE_ENV === "production"
+				) {
+					const [target] = await transaction
+						.select()
+						.from(userTable)
+						.where(eq(userTable.id, request.params.id))
+						.for("update");
+					if (
+						target &&
+						!(
+							request.params.action === "suspend" &&
+							target.expertStatus === "approved"
+						) &&
+						!(
+							request.params.action === "approve" &&
+							target.expertStatus === "suspended"
+						)
+					)
+						throw fastify.httpErrors.conflict(
+							"Review the submitted application first.",
+						);
+				}
 				const [identity] = await transaction
 					.update(userTable)
 					.set({ expertStatus: statusByAction[request.params.action] })

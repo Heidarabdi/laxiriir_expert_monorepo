@@ -2,11 +2,15 @@ import { randomUUID } from "node:crypto";
 import type { ExpertStatus } from "@repo/contracts/auth";
 import type { NotificationType } from "@repo/contracts/engagements";
 import { and, asc, desc, eq, isNull, or } from "drizzle-orm";
-
 import { user } from "../db/auth-schema.ts";
 import { experts } from "../db/consultation-schema.ts";
 import { notifications, savedExperts } from "../db/engagement-schema.ts";
-import type { AppDatabase } from "../db/postgres.js";
+import type { AppDatabase } from "../db/postgres.ts";
+import {
+	categoryVisible,
+	currentPolicy,
+	directoryCategory,
+} from "../marketplace.ts";
 
 const productionVisibleExpertStatuses = [
 	"approved",
@@ -33,6 +37,9 @@ export class NotificationNotFoundError extends Error {
 function serializeExpert(expert: typeof experts.$inferSelect) {
 	return {
 		...expert,
+		hourlyRateCents: expert.services.length
+			? Math.min(...expert.services.map((s) => s.priceCents))
+			: expert.hourlyRateCents,
 		createdAt: expert.createdAt.toISOString(),
 		updatedAt: expert.updatedAt.toISOString(),
 	};
@@ -89,10 +96,16 @@ export class EngagementService {
 			)
 			.orderBy(desc(savedExperts.createdAt), asc(experts.displayName));
 
-		return rows.map(({ expert, savedAt }) => ({
-			expert: serializeExpert(expert),
-			savedAt: savedAt.toISOString(),
-		}));
+		const { policy } = await currentPolicy(this.database);
+		return rows
+			.filter(({ expert }) => categoryVisible(policy, expert.category))
+			.map(({ expert, savedAt }) => ({
+				expert: {
+					...serializeExpert(expert),
+					category: directoryCategory(policy, expert.category),
+				},
+				savedAt: savedAt.toISOString(),
+			}));
 	}
 
 	async saveExpert(clientUserId: string, expertId: string, now = new Date()) {
@@ -109,7 +122,14 @@ export class EngagementService {
 					),
 				)
 				.limit(1);
-			if (!expert) throw new ExpertUnavailableError();
+			if (
+				!expert ||
+				!categoryVisible(
+					(await currentPolicy(transaction)).policy,
+					expert.expert.category,
+				)
+			)
+				throw new ExpertUnavailableError();
 
 			await transaction
 				.insert(savedExperts)

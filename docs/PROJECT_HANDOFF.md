@@ -1,8 +1,10 @@
 # Project Handoff
 
-Last reviewed: 2026-08-31
+Start with [Product decisions](PRODUCT_DECISIONS.md) for the six categories and payment rules. Admins review payments and withdrawals and manually process refunds to the client's chosen destination. Keep automatic payouts and live payment integrations off until a later phase.
 
 ## Current status
+
+The marketplace preview includes admin policy settings, category controls, synthetic expert review and priced consultation services. New bookings store the service and policy version. Payment processing, payouts, refunds and dispute handling remain planned. Apply migration 0012 before deploying this API to a new database.
 
 The backend overhaul is complete. The repository now has one API implementation
 in `apps/api-ts`; the Go API and SuperTokens infrastructure were removed.
@@ -162,6 +164,11 @@ The detailed post-migration execution order and production release gate live in
 - [ ] Add optional AI-assisted matching and session summaries.
 
 ## Immediate next milestone
+
+- [ ] Define the expert application and private evidence review flow. Existing moderation covers approval, rejection and suspension. Add requests for information and resubmission.
+- [ ] Verify approval gates and badge accuracy across directory, profile and booking APIs using synthetic data.
+- [ ] Define expert services and admin pricing controls. Build manual payment and withdrawal review with simulated funds before integrating a provider. Keep subscriptions disabled.
+- [ ] Extend the current 24-hour booking cutoff with the [agreed cancellation, refund and dispute rules](PRODUCT_DECISIONS.md#cancellations-refunds-and-disputes). Test both refund destinations and the dispute hold before enabling withdrawals.
 
 The API and framework migrations are complete. UI implementation is now the
 active milestone; large product infrastructure stays paused until the existing
