@@ -4,15 +4,7 @@ import type {
 	SupportCasePriority,
 	SupportCaseStatus,
 } from "@repo/contracts/workspace";
-import {
-	and,
-	asc,
-	desc,
-	eq,
-	inArray,
-	isNull,
-	ne,
-} from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, ne } from "drizzle-orm";
 
 import { user } from "../db/auth-schema.ts";
 import { bookings, experts } from "../db/consultation-schema.ts";
@@ -185,14 +177,32 @@ export class WorkspaceService {
 		role: PrimaryRole,
 		bookingId: string,
 		body: string,
+		clientMessageId?: string,
 	) {
 		const row = await this.requireConversation(userId, role, bookingId);
 		const now = new Date();
 		const [message] = await this.database.transaction(async (transaction) => {
+			const id = clientMessageId ?? randomUUID();
 			const inserted = await transaction
 				.insert(messages)
-				.values({ body, bookingId, createdAt: now, id: randomUUID(), senderUserId: userId })
+				.values({ body, bookingId, createdAt: now, id, senderUserId: userId })
+				.onConflictDoNothing({ target: messages.id })
 				.returning();
+			if (!inserted.length) {
+				const [previous] = await transaction
+					.select()
+					.from(messages)
+					.where(
+						and(
+							eq(messages.id, id),
+							eq(messages.bookingId, bookingId),
+							eq(messages.senderUserId, userId),
+						),
+					);
+				if (!previous || previous.body !== body)
+					throw new ConversationNotFoundError();
+				return [previous];
+			}
 			const recipientId =
 				role === "client" ? row.expert.id : row.booking.clientUserId;
 			await transaction.insert(notifications).values({

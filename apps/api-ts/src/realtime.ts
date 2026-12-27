@@ -147,15 +147,17 @@ export const realtime: FastifyPluginAsync<AppOptions> = async (
 			let controls = grant.controls;
 			let media = grant.media;
 			let alive = true;
-			let pending = false;
+			let pending: Promise<void> | undefined;
 			let count = 0;
 			const deadline = setTimeout(
 				() => socket.close(1000, "Ended"),
 				Math.max(0, grant.end - Date.now()),
 			);
-			async function refresh() {
-				if (pending) return;
-				pending = true;
+			function refresh() {
+				pending ??= verify();
+				return pending;
+			}
+			async function verify() {
 				try {
 					const next = await authorize(request, id);
 					if (!next || next.side !== side || !next.controls.sockets) {
@@ -167,7 +169,7 @@ export const realtime: FastifyPluginAsync<AppOptions> = async (
 				} catch {
 					socket.close(1011);
 				} finally {
-					pending = false;
+					pending = undefined;
 				}
 			}
 			const heartbeat = setInterval(() => {
@@ -192,12 +194,18 @@ export const realtime: FastifyPluginAsync<AppOptions> = async (
 				if (kind === "read" || kind === "delivered") return controls.receipts;
 				return true;
 			}
-			socket.on("message", (raw, binary) => {
+			socket.on("message", async (raw, binary) => {
 				if (binary || ++count > 48 || Date.now() >= grant.end)
 					return socket.close(1008);
 				try {
 					const event = liveFrame.parse(JSON.parse(raw.toString()));
-					if (!allowed(event.kind)) return;
+					await refresh();
+					if (
+						socket.readyState !== 1 ||
+						!allowed(event.kind) ||
+						Date.now() >= grant.end
+					)
+						return;
 					if (
 						event.kind === "signal" &&
 						event.signal &&

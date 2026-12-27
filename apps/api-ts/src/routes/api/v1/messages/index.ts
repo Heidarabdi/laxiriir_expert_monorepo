@@ -97,6 +97,7 @@ const messageRoutes: FastifyPluginAsyncZod = async (fastify) => {
 					user.role,
 					request.params.bookingId,
 					request.body.body,
+					request.body.clientMessageId,
 				);
 				fastify.liveRooms.publish(
 					request.params.bookingId,

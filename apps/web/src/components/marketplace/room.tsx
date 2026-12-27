@@ -32,6 +32,9 @@ function Chat({
 	const { emit, connected } = live;
 	const { data, refetch, error } = useConversation(id);
 	const send = useSendMessage();
+	const draft = useRef<{ body: string; clientMessageId: string } | undefined>(
+		undefined,
+	);
 	const [body, set] = useState("");
 	const log = useRef<HTMLDivElement>(null);
 	useEffect(() => {
@@ -119,16 +122,22 @@ function Chat({
 				className="grid gap-2"
 				onSubmit={(e) => {
 					e.preventDefault();
-					if (body.trim() && !send.isPending)
-						send.mutate(
-							{ bookingId: id, message: { body: body.trim() } },
-							{
-								onSuccess: () => {
-									set("");
-									live.type(false);
-								},
+					if (!body.trim() || send.isPending) return;
+					if (draft.current?.body !== body.trim())
+						draft.current = {
+							body: body.trim(),
+							clientMessageId: crypto.randomUUID(),
+						};
+					send.mutate(
+						{ bookingId: id, message: draft.current },
+						{
+							onSuccess: () => {
+								draft.current = undefined;
+								set("");
+								live.type(false);
 							},
-						);
+						},
+					);
 				}}
 			>
 				<Textarea

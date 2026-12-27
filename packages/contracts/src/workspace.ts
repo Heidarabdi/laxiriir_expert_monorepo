@@ -39,6 +39,7 @@ export const conversationResponseSchema = z.object({
 export type ConversationResponse = z.infer<typeof conversationResponseSchema>;
 
 export const sendMessageInputSchema = z.object({
+	clientMessageId: z.string().uuid().optional(),
 	body: z.string().trim().min(1).max(4000),
 });
 export type SendMessageInput = z.infer<typeof sendMessageInputSchema>;

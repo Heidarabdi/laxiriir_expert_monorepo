@@ -313,11 +313,15 @@ it("reviews applications, blocks bypasses and locks booking prices and policy", 
 					if (JSON.parse(raw.toString()).kind === "messages") resolve(true);
 				}),
 			);
-			const msg = await client.send("messages/" + second, "POST", {
+			const draft = {
 				body: "Room update",
-			});
+				clientMessageId: crypto.randomUUID(),
+			};
+			const msg = await client.send("messages/" + second, "POST", draft);
 			expect(msg.statusCode, msg.body).toBe(201);
 			expect(await delivered).toBe(true);
+			const retry = await client.send("messages/" + second, "POST", draft);
+			expect(retry.json()).toEqual(msg.json());
 		} finally {
 			one.terminate();
 			two.terminate();
