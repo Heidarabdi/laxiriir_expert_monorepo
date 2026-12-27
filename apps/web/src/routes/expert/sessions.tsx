@@ -1,5 +1,10 @@
 import type { ExpertBookingScope } from "@repo/contracts/consultations";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import {
+	createFileRoute,
+	Link,
+	Outlet,
+	useChildMatches,
+} from "@tanstack/react-router";
 import { CalendarCheckIcon, ClockIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -38,6 +43,8 @@ export const Route = createFileRoute("/expert/sessions")({
 });
 
 function ExpertSessionsRoute() {
+	const children = useChildMatches();
+	if (children.length) return <Outlet />;
 	return (
 		<ProtectedPage requireApprovedExpert roles={["expert"]}>
 			<PageShell>
