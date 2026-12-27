@@ -4,7 +4,7 @@ Start with [Product decisions](PRODUCT_DECISIONS.md) for the six categories and 
 
 ## Current status
 
-The marketplace preview includes admin policy settings, category controls, synthetic expert review and priced consultation services. New bookings store the service and policy version. Payment processing, payouts, refunds and dispute handling remain planned. Apply migration 0012 before deploying this API to a new database.
+The marketplace preview includes admin policy settings, category controls, synthetic expert review and priced consultation services. New bookings store the service and policy version. The dev preview includes simulated payments, payouts, refunds and disputes through migration 0013. The consultation branch adds migration 0014. See the [room decisions and test gaps](PRODUCT_DECISIONS.md#consultation-room-decisions) before enabling live calls.
 
 The backend overhaul is complete. The repository now has one API implementation
 in `apps/api-ts`; the Go API and SuperTokens infrastructure were removed.

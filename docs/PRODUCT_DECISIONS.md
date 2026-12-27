@@ -20,7 +20,7 @@ Design priorities include Somali and English, mobile usability, low-bandwidth ac
 
 ### Payments and withdrawals — agreed rollout
 
-Admins review client payments, process refunds and approve expert withdrawal requests manually. These are planned requirements. Previews use simulated transactions only.
+Admins review client payments, process refunds and approve expert withdrawal requests manually. The dev preview supports these workflows with simulated transactions only.
 
 | Stage | Who acts | Result |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ Admins review client payments, process refunds and approve expert withdrawal req
 
 ## Cancellations, refunds and disputes
 
-These are the agreed defaults for scheduled consultations. The current API still blocks client cancellation and rescheduling with less than 24 hours' notice. The late-change rules, refunds, wallet and disputes below still need implementation.
+These are the agreed defaults for scheduled consultations. The dev finance preview supports manual refund decisions, wallet credit and disputes for bookings with saved terms. Late rescheduling still needs expert approval support.
 
 ### How to split a confirmed payment
 
@@ -114,11 +114,31 @@ Support multiple formats over time. Each expert should be able to choose which s
 | Group sessions | Schedule, seat limit and price per participant |
 | Mentorship | Number of sessions, package price and validity period |
 
-Choose the first formats before building checkout. Existing booking messages do not yet provide paid live chat or asynchronous question services.
+Launch with one-to-one video, voice and live text chat inside the website. Keep written work, groups and packages for later.
 
-## Suggested next work
+## Consultation room decisions
 
-1. Configure the six launch categories. Confirm acceptable identity evidence, the first consultation formats and withdrawal limits.
-2. Test one complete expert application, review, resubmission, approval and suspension in dev. Check visibility and booking permissions at each step.
-3. Improve discovery and profiles with languages, services, prices, availability and verified claims. Check booking, rescheduling, cancellation and messaging on desktop and mobile.
-4. Build manual payment review, commission accounting, refund choices, wallet credits, disputes and expert withdrawals. Test approvals, rejections and retries with simulated funds. Add optional promotions, consultation delivery, reminders and reviews in stages. Defer automated payouts, gateway integration and subscriptions.
+Clients and experts join from their booking without an external meeting account, link or installation. Fastify on Render checks identity, booking ownership, expert approval, payment where required and the session window. Cloudflare Workers serves the web app. Neon stores booking conversations, attendance, completion, settlement and reviews. Do not record media.
+
+### Preview implementation and evidence
+
+[PR #27](https://github.com/Heidarabdi/laxiriir_expert_monorepo/pull/27) implements direct browser WebRTC with Cloudflare STUN, microphone and camera controls, and a chat that refreshes every four seconds. The preview uses one Render instance for temporary signaling. WebSockets and TURN remain planned.
+
+Two synthetic participants exchanged chat, recorded attendance and confirmed the same booking. Client review became available after the second confirmation. Automated tests cover access, settlement, duplicate prevention and no-show rules. Browser media tracks were present, but we have not verified audible speech or moving remote video on separate devices. Room presence alone cannot prove service quality or resolve a contested absence.
+
+### Next engineering work
+
+1. Add an authenticated WebSocket connection through the Worker to [Fastify on Render](https://render.com/docs/websocket). Check permissions on every subscription, reconnect and action. Deliver messages after saving them in Neon, deduplicate retries, fetch missed messages on reconnect and retain polling as a fallback. Use the channel for signaling, presence, typing indicators and delivery and read receipts. Expire access at cancellation or session end.
+2. Keep direct WebRTC for routine calls. Plan Cloudflare TURN fallback for restricted networks. The permanent TURN key stays on Render. Issue [short-lived credentials](https://developers.cloudflare.com/realtime/turn/generate-credentials/) only to authorized participants for the remaining session. Do not log keys, connection descriptions or private messages. Consider relay-only mode for sensitive calls because direct connections may reveal participant IP addresses. If privacy mode cannot relay, offer chat without silently switching to direct media.
+3. Add a device check before joining, reconnection after interruption, a connection quality indicator and audio-only fallback for low bandwidth. Keep screen sharing and recording outside launch scope. Revisit an SFU for group sessions and LiveKit for advanced conferencing if needed.
+4. Verify a phone and a computer on different networks in the isolated dev preview. Test two-way speech and video, mute, camera controls, denied permissions, network changes, direct and forced relay paths, chat recovery and end-of-session access. Verify earnings and no-shows once per booking. Share results before production approval.
+
+### Free-only constraint
+
+The [Cloudflare TURN FAQ](https://developers.cloudflare.com/realtime/turn/faq/) lists 1,000 GB of free usage and $0.05 per GB above the allowance. Recheck pricing and combined SFU and TURN usage before activation. Estimate capacity from measured relay traffic. A fixed number of calls cannot be guaranteed. Keep TURN disabled until a no-overage mechanism is verified or the owner explicitly approves spending. Usage alerts alone do not cap costs. Use only the non-SPI account.
+
+## Current roadmap
+
+- PR #26 merged into dev with manual finance workflows. Live payment processing, automatic payouts, a custom domain and Resend remain deferred.
+- PR #27 covers consultations, attendance, reviews and settlement. Complete real-device testing before release.
+- [PR #28](https://github.com/Heidarabdi/laxiriir_expert_monorepo/pull/28) covers bilingual discovery and booking, mobile layout improvements and optional labeled promotions. Finish remaining dashboard translations and test both branches together before promotion.
