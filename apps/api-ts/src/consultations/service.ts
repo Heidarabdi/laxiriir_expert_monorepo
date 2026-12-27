@@ -13,6 +13,7 @@ import {
 	eq,
 	gt,
 	gte,
+	isNotNull,
 	isNull,
 	lt,
 	lte,
@@ -279,6 +280,20 @@ export class ConsultationService {
 		const sponsored = new Map(
 			active.map((r) => [r.account.slice(8), r.entry.end]),
 		);
+		const reviews = await this.database
+			.select({ id: bookings.expertId, room: bookings.room })
+			.from(bookings)
+			.where(and(eq(bookings.status, "confirmed"), isNotNull(bookings.room)));
+		const byExpert = new Map<
+			string,
+			{ stars: number; comment: string; at: number }[]
+		>();
+		for (const { id, room } of reviews) {
+			if (!room?.review) continue;
+			const entries = byExpert.get(id) ?? [];
+			entries.push(room.review);
+			byExpert.set(id, entries);
+		}
 		return rows
 			.sort(
 				(a, b) =>
@@ -289,6 +304,7 @@ export class ConsultationService {
 			.map(({ expert }) => ({
 				...serializeExpert(expert),
 				sponsoredUntil: sponsored.get(expert.id),
+				reviews: (byExpert.get(expert.id) ?? []).sort((a, b) => b.at - a.at),
 				category: directoryCategory(policy, expert.category),
 				hourlyRateCents: expert.services.length
 					? Math.min(...expert.services.map((s) => s.priceCents))

@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { useCurrentUser } from "@/hooks/use-auth";
 import { API_BASE_URL } from "@/lib/api";
 
-async function request<T>(
+export async function request<T>(
 	path: string,
 	method = "GET",
 	data?: unknown,

@@ -36,6 +36,7 @@ async function view(
 		if (!b.terms) continue;
 		sessions.push({
 			account: b.id,
+			attendance: b.room?.attendance,
 			client: b.clientUserId,
 			expert: b.expertId,
 			name: name + " · " + b.terms.service.name,

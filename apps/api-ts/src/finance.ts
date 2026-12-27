@@ -79,9 +79,22 @@ export function sessionItem(
 			if (client) actions.push("cancel");
 			if (expert) actions.push("expertCancel");
 		}
-		if (admin && paid && now >= b.end) actions.push("complete");
-		if (admin && paid && now >= b.start + p.graceMinutes * 60000)
-			actions.push("clientMiss", "expertMiss");
+		if (
+			admin &&
+			paid &&
+			now >= b.end &&
+			b.attendance?.expert &&
+			b.attendance.client
+		)
+			actions.push("complete");
+		if (admin && paid && now >= b.start + p.graceMinutes * 60000) {
+			const expert = b.attendance?.expert;
+			const client = b.attendance?.client;
+			if (expert && !client && expert.seconds >= p.graceMinutes * 60)
+				actions.push("clientMiss");
+			if (client && !expert && client.seconds >= p.graceMinutes * 60)
+				actions.push("expertMiss");
+		}
 	}
 	if (outcome)
 		status =
@@ -137,6 +150,7 @@ export function sessionItem(
 	}
 	return {
 		account: b.account,
+		attendance: b.attendance,
 		version: last?.id ?? 0,
 		status,
 		actions,

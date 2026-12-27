@@ -225,6 +225,29 @@ function ExpertProfilePage() {
 										{expert.credentialsChecked && (
 											<Badge>{t("Identity and credentials reviewed")}</Badge>
 										)}
+										{expert.reviews?.length ? (
+											<section className="grid gap-3 py-4">
+												<h3 className="font-semibold">
+													Verified consultations ·{" "}
+													{(
+														expert.reviews.reduce(
+															(sum, r) => sum + r.stars,
+															0,
+														) / expert.reviews.length
+													).toFixed(1)}{" "}
+													/ 5 ({expert.reviews.length})
+												</h3>
+												{expert.reviews.slice(0, 5).map((r) => (
+													<blockquote
+														key={r.at}
+														className="rounded-xl border p-4 break-words"
+													>
+														<strong>{r.stars} / 5</strong>
+														<p>{r.comment}</p>
+													</blockquote>
+												))}
+											</section>
+										) : null}
 										{expert.services?.map((item) => (
 											<div
 												className="mt-3 rounded-xl border p-4"

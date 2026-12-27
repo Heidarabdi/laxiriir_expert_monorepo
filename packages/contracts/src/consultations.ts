@@ -6,6 +6,9 @@ export type BookingStatus = z.infer<typeof bookingStatusSchema>;
 
 export const expertSchema = z.object({
 	sponsoredUntil: z.number().optional(),
+	reviews: z
+		.array(z.object({ stars: z.number(), comment: z.string(), at: z.number() }))
+		.optional(),
 	services: servicesSchema.optional(),
 	credentialsChecked: z.boolean().optional(),
 	languages: z.string().nullish(),

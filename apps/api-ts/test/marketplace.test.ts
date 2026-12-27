@@ -257,13 +257,60 @@ it("reviews applications, blocks bypasses and locks booking prices and policy", 
 			status: "confirmed",
 			terms: booked.json().booking.terms,
 		});
+		const room = "marketplace/rooms/" + second;
+		const call = (who: typeof client, action: string, extra = {}) =>
+			who.send(room, "POST", { action, ...extra });
+		expect((await call(client, "status")).json().phase).toBe(
+			"Payment required",
+		);
+		expect((await call(client, "join")).statusCode).toBe(409);
 		await act(client, "walletPay", { account: second });
-		await act(admin, "complete", { account: second });
+		expect((await call(await register("stranger"), "status")).statusCode).toBe(
+			404,
+		);
+		await app.database
+			.update(storedBookings)
+			.set({
+				startsAt: new Date(Date.now() - 60000),
+				endsAt: new Date(Date.now() + 600000),
+			})
+			.where(eq(storedBookings.id, second));
+		expect((await call(client, "join")).json().phase).toBe("Live");
+		expect((await call(expert, "join")).json().peerOnline).toBe(true);
+		const signal = {
+			id: "c50b3259-9edd-49b7-8594-65bc5e5eea00",
+			type: "offer",
+			sdp: "test negotiation",
+		};
+		expect((await call(client, "pulse", { signal })).statusCode).toBe(200);
+		expect((await call(expert, "pulse")).json().signal).toEqual(signal);
+		expect((await call(expert, "confirm")).statusCode).toBe(409);
+		await app.database
+			.update(storedBookings)
+			.set({ startsAt: new Date(end - 1800000), endsAt: new Date(end) })
+			.where(eq(storedBookings.id, second));
+		expect((await call(client, "confirm")).json().confirmed).toBe(true);
+		expect((await call(expert, "confirm")).json().phase).toBe("Completed");
+		await act(admin, "complete", { account: second }, 409);
+		const reviewData = { review: { stars: 5, comment: "Great explanation" } };
+		expect((await call(expert, "review", reviewData)).statusCode).toBe(409);
+		expect((await call(client, "review", reviewData)).statusCode).toBe(200);
+		expect((await call(client, "review", reviewData)).statusCode).toBe(409);
 		expect((await expert.send(path)).json()).toMatchObject({
 			available: 0,
 			pending: 1980,
 			commission: 270,
 		});
+		expect(
+			(await admin.send(settings, "PUT", { revision: 2, policy })).statusCode,
+		).toBe(200);
+		const listing = (await client.send("experts")).json().experts[0];
+		expect(listing).toMatchObject({
+			id: expert.id,
+			sponsoredUntil: expect.any(Number),
+			reviews: [reviewData.review],
+		});
+		expect(listing).not.toHaveProperty("room");
 		await act(client, "dispute", { account: second });
 		await act(expert, "evidence", { account: second });
 		expect((await expert.send(path)).json().disputed).toBe(2250);
