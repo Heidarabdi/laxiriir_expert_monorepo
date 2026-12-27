@@ -1,4 +1,37 @@
 import { z } from "zod";
+export const communicationDefaults = {
+	sockets: true,
+	typing: true,
+	receipts: true,
+	presence: true,
+	autoReconnect: true,
+	deviceCheck: true,
+	quality: true,
+	audioFallback: true,
+	media: true,
+	turn: false,
+	pollSeconds: 5,
+	retries: 5,
+	lossPercent: 8,
+	videoHeight: 480 as const,
+};
+export const communicationSchema = z.object({
+	sockets: z.boolean(),
+	typing: z.boolean(),
+	receipts: z.boolean(),
+	presence: z.boolean(),
+	autoReconnect: z.boolean(),
+	deviceCheck: z.boolean(),
+	quality: z.boolean(),
+	audioFallback: z.boolean(),
+	media: z.boolean(),
+	turn: z.boolean(),
+	pollSeconds: z.number().int().min(3).max(60),
+	retries: z.number().int().min(1).max(12),
+	lossPercent: z.number().int().min(1).max(50),
+	videoHeight: z.union([z.literal(360), z.literal(480), z.literal(720)]),
+});
+export type Communication = z.infer<typeof communicationSchema>;
 export const feedback = z.object({
 	stars: z.number().int().min(1).max(5),
 	comment: z.string().trim().min(3).max(500),
@@ -32,7 +65,19 @@ export const roomAction = z.discriminatedUnion("action", [
 	z.object({ action: z.literal("review"), review: feedback }),
 ]);
 export type RoomAction = z.infer<typeof roomAction>;
+export const liveFrame = z.discriminatedUnion("kind", [
+	z.object({ kind: z.literal("typing"), active: z.boolean() }),
+	z.object({ kind: z.literal("signal"), signal: signal.nullable() }),
+	z.object({ kind: z.literal("delivered"), id: z.string().min(1).max(120) }),
+	z.object({ kind: z.literal("restart") }),
+]);
+export type Frame = z.infer<typeof liveFrame>;
+export type LiveEvent =
+	| Frame
+	| { kind: "presence"; online: boolean }
+	| { kind: "messages" | "read" | "ready" };
 export type RoomView = {
+	communication: Communication;
 	side: Side;
 	format: string;
 	start: number;

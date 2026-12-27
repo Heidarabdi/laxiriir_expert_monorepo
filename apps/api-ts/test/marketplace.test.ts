@@ -1,6 +1,8 @@
+import { once } from "node:events";
 import { defaultPolicy } from "@repo/contracts/marketplace";
 import { eq } from "drizzle-orm";
 import { expect, it } from "vitest";
+import WebSocket from "ws";
 import {
 	availabilitySlots,
 	bookings as storedBookings,
@@ -30,6 +32,7 @@ it("reviews applications, blocks bypasses and locks booking prices and policy", 
 				.map((c) => c.name + "=" + c.value)
 				.join("; ");
 			return {
+				cookie,
 				id: response.json().user.id as string,
 				send: (
 					path: string,
@@ -277,6 +280,52 @@ it("reviews applications, blocks bypasses and locks booking prices and policy", 
 			.where(eq(storedBookings.id, second));
 		expect((await call(client, "join")).json().phase).toBe("Live");
 		expect((await call(expert, "join")).json().peerOnline).toBe(true);
+		const live = "/api/v1/" + room + "/live";
+		const address = await app.server.listen({ host: "127.0.0.1", port: 0 });
+		const connect = async (
+			cookie: string,
+			origin = "http://localhost:3000",
+		) => {
+			const socket = new WebSocket(address.replace("http:", "ws:") + live, {
+				headers: { cookie, origin },
+			});
+			await once(socket, "open");
+			return socket;
+		};
+		await expect(
+			connect(client.cookie, "https://untrusted.example.test"),
+		).rejects.toThrow("403");
+		await expect(connect("")).rejects.toThrow("403");
+		expect((await client.send(room + "/ice", "POST", {})).statusCode).toBe(403);
+		const one = await connect(client.cookie);
+		const two = await connect(expert.cookie);
+		try {
+			const typing = new Promise((resolve) =>
+				two.on("message", (raw) => {
+					const msg = JSON.parse(raw.toString());
+					if (msg.kind === "typing") resolve(msg.active);
+				}),
+			);
+			one.send(JSON.stringify({ kind: "typing", active: true }));
+			expect(await typing).toBe(true);
+			const delivered = new Promise((resolve) =>
+				two.on("message", (raw) => {
+					if (JSON.parse(raw.toString()).kind === "messages") resolve(true);
+				}),
+			);
+			const draft = {
+				body: "Room update",
+				clientMessageId: crypto.randomUUID(),
+			};
+			const msg = await client.send("messages/" + second, "POST", draft);
+			expect(msg.statusCode, msg.body).toBe(201);
+			expect(await delivered).toBe(true);
+			const retry = await client.send("messages/" + second, "POST", draft);
+			expect(retry.json()).toEqual(msg.json());
+		} finally {
+			one.terminate();
+			two.terminate();
+		}
 		const signal = {
 			id: "c50b3259-9edd-49b7-8594-65bc5e5eea00",
 			type: "offer",
