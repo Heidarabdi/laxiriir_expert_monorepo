@@ -2,9 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import {
 	CalendarClockIcon,
 	CircleDollarSignIcon,
-	CreditCardIcon,
 	ReceiptTextIcon,
 } from "lucide-react";
+import { Finance } from "@/components/marketplace/finance";
 
 import { PageShell } from "@/components/page-shell";
 import { ProtectedPage } from "@/components/protected-page";
@@ -61,7 +61,7 @@ function ClientBilling() {
 	const money = (cents: number) =>
 		new Intl.NumberFormat(undefined, {
 			currency: "USD",
-			maximumFractionDigits: 0,
+			maximumFractionDigits: 2,
 			style: "currency",
 		}).format(cents / 100);
 	const bookingValue = (items: typeof bookings) =>
@@ -94,14 +94,7 @@ function ClientBilling() {
 				eyebrow="Account"
 				title="Billing"
 			/>
-			<Alert>
-				<CreditCardIcon />
-				<AlertTitle>Payment methods are not connected</AlertTitle>
-				<AlertDescription>
-					This ledger uses each expert's real session rate. No card has been
-					charged and no invoice has been issued yet.
-				</AlertDescription>
-			</Alert>
+			<Finance audience="client" />
 			{bookingsQuery.isError ? (
 				<Alert variant="destructive">
 					<AlertTitle>Unable to load billing history</AlertTitle>
@@ -120,7 +113,7 @@ function ClientBilling() {
 									value
 								)}
 							</CardTitle>
-							<CardAction className="rounded-lg bg-accent p-3 text-accent-foreground">
+							<CardAction className="bg-accent text-accent-foreground rounded-lg p-3">
 								<Icon />
 							</CardAction>
 						</CardHeader>

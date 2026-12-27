@@ -5,8 +5,8 @@ import {
 	CircleDollarSignIcon,
 	RotateCcwIcon,
 } from "lucide-react";
-
 import { ActivityBarChart } from "@/components/dashboard-charts";
+import { Finance } from "@/components/marketplace/finance";
 import { PageShell } from "@/components/page-shell";
 import { ProtectedPage } from "@/components/protected-page";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -40,7 +40,7 @@ export const Route = createFileRoute("/admin/finance")({
 const money = (cents: number) =>
 	new Intl.NumberFormat(undefined, {
 		currency: "USD",
-		maximumFractionDigits: 0,
+		maximumFractionDigits: 2,
 		style: "currency",
 	}).format(cents / 100);
 
@@ -48,6 +48,7 @@ function AdminFinanceRoute() {
 	return (
 		<ProtectedPage roles={["admin"]}>
 			<PageShell>
+				<Finance audience="admin" />
 				<AdminFinance />
 			</PageShell>
 		</ProtectedPage>
@@ -114,7 +115,7 @@ function AdminFinance() {
 				title="Finance"
 			/>
 			<Alert>
-				<AlertTitle>Payment processing is not connected</AlertTitle>
+				<AlertTitle>Listed session values</AlertTitle>
 				<AlertDescription>
 					Booking values below are real profile rates, but they do not represent
 					captured payments, fees, refunds, or expert payouts.
@@ -138,7 +139,7 @@ function AdminFinance() {
 									value
 								)}
 							</CardTitle>
-							<CardAction className="rounded-lg bg-accent p-3 text-accent-foreground">
+							<CardAction className="bg-accent text-accent-foreground rounded-lg p-3">
 								<Icon />
 							</CardAction>
 						</CardHeader>

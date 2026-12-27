@@ -11,10 +11,12 @@ import { user } from "../../../../db/auth-schema.ts";
 import { experts } from "../../../../db/consultation-schema.ts";
 import { applications, policies } from "../../../../db/marketplace-schema.ts";
 import { currentPolicy } from "../../../../marketplace.ts";
+import finance from "./finance.ts";
 
 const routes: FastifyPluginAsyncZod = async (server) => {
 	const db = server.database;
 	if (!db || !("requireSession" in server)) return;
+	server.register(finance);
 	const admin = { roles: ["admin" as const], requireVerified: true };
 	const expert = { roles: ["expert" as const], requireVerified: true };
 	const conflict = () =>
@@ -34,7 +36,7 @@ const routes: FastifyPluginAsyncZod = async (server) => {
 			.innerJoin(user, eq(user.id, policies.actor))
 			.orderBy(desc(policies.revision))
 			.limit(20);
-		return { history, ...(history[0] ?? (await currentPolicy(db))) };
+		return { history, ...(await currentPolicy(db)) };
 	});
 	server.put(
 		"/settings",

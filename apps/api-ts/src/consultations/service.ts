@@ -26,6 +26,7 @@ import {
 	experts,
 } from "../db/consultation-schema.ts";
 import { notifications } from "../db/engagement-schema.ts";
+import { financeEntries } from "../db/finance-schema.ts";
 import type { AppDatabase } from "../db/postgres.ts";
 import {
 	categoryVisible,
@@ -521,6 +522,7 @@ export class ConsultationService {
 		availabilitySlotId: number,
 		now = new Date(),
 		selected?: Offering,
+		expectedRevision?: number,
 	) {
 		return this.database.transaction(async (transaction) => {
 			const [candidate] = await transaction
@@ -561,6 +563,8 @@ export class ConsultationService {
 			}
 
 			const { policy, revision } = await currentPolicy(transaction);
+			if (expectedRevision !== undefined && expectedRevision !== revision)
+				throw new SlotUnavailableError();
 			if (!categoryVisible(policy, expert.category))
 				throw new SlotUnavailableError();
 			const minutes = (slot.endsAt.getTime() - slot.startsAt.getTime()) / 60000;
@@ -753,10 +757,20 @@ export class ConsultationService {
 						eq(bookings.clientUserId, clientUserId),
 					),
 				)
+				.for("update")
 				.limit(1);
 			if (!booking) throw new BookingNotFoundError();
 			this.assertBookingChangeAllowed(booking, now);
 
+			const [activity] = await transaction
+				.select({ id: financeEntries.id })
+				.from(financeEntries)
+				.where(eq(financeEntries.account, bookingId))
+				.limit(1);
+			if (activity)
+				throw new BookingChangeConflictError(
+					"Cancel from Billing to apply the refund rules.",
+				);
 			const [cancelled] = await transaction
 				.update(bookings)
 				.set({ status: "cancelled" })
@@ -859,6 +873,7 @@ export class ConsultationService {
 						eq(bookings.clientUserId, clientUserId),
 					),
 				)
+				.for("update")
 				.limit(1);
 			if (!booking) throw new BookingNotFoundError();
 			this.assertBookingChangeAllowed(booking, now);

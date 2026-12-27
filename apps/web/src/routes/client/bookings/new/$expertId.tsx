@@ -1,6 +1,8 @@
+import type { Policy } from "@repo/contracts/marketplace";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeftIcon, CalendarDaysIcon, CheckIcon } from "lucide-react";
 import { useState } from "react";
+import { useResource } from "@/components/marketplace/shared";
 
 import { PageShell } from "@/components/page-shell";
 import { ProtectedPage } from "@/components/protected-page";
@@ -91,14 +93,20 @@ function NewBookingPage() {
 					item.minutes * 60000,
 		) ?? [];
 	const service = matches.find((item) => item.name === choice) ?? matches[0];
+	const termsQuery = useResource<{ terms: Policy; revision: number }>("terms");
+	const terms = termsQuery.data?.terms;
 	const canConfirm =
+		terms &&
 		(!expert?.services?.length || service) &&
 		selected &&
 		availabilityQuery.isSuccess &&
 		!availabilityQuery.isFetching &&
 		!bookingMutation.isPending;
 	const error =
-		expertsQuery.error ?? availabilityQuery.error ?? bookingMutation.error;
+		termsQuery.error ??
+		expertsQuery.error ??
+		availabilityQuery.error ??
+		bookingMutation.error;
 
 	async function confirmBooking() {
 		if (!canConfirm || !selected) return;
@@ -108,6 +116,7 @@ function NewBookingPage() {
 		}
 		const response = await bookingMutation.mutateAsync({
 			availabilitySlotId: selected.id,
+			policyRevision: termsQuery.data?.revision,
 			service,
 		});
 		await navigate({
@@ -287,6 +296,16 @@ function NewBookingPage() {
 								))}
 							</ToggleGroup>
 						) : null}
+						{terms && (
+							<p className="text-muted-foreground text-sm">
+								Simulated payments · Cancel at least {terms.cancellationHours}{" "}
+								hours ahead for a {terms.finance.earlyRefund}% refund, or later
+								before start for {terms.lateRefund}%. Expert cancellation refund{" "}
+								{terms.finance.expertRefund}%. Up to {terms.reschedules}{" "}
+								reschedules. Disputes close {terms.disputeHours} hours after the
+								session.
+							</p>
+						)}
 						<Button
 							disabled={!canConfirm}
 							onClick={() => void confirmBooking()}

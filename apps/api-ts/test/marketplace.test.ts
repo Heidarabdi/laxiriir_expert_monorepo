@@ -1,6 +1,10 @@
 import { defaultPolicy } from "@repo/contracts/marketplace";
+import { eq } from "drizzle-orm";
 import { expect, it } from "vitest";
-import { availabilitySlots } from "../src/db/consultation-schema.js";
+import {
+	availabilitySlots,
+	bookings as storedBookings,
+} from "../src/db/consultation-schema.js";
 import { createTestApplication } from "./application.js";
 
 it("reviews applications, blocks bypasses and locks booking prices and policy", async () => {
@@ -172,6 +176,104 @@ it("reviews applications, blocks bypasses and locks booking prices and policy", 
 		expect(
 			(await client.send(bookings)).json().bookings[0].terms,
 		).toMatchObject({ revision: 1, policy: { commission: 12 }, service });
+		const account = booked.json().booking.id;
+		const path = "marketplace/finance";
+		const act = async (
+			who: typeof client,
+			action: string,
+			extra: Record<string, unknown> = {},
+			expected = 200,
+		) => {
+			const state = (await who.send(path)).json();
+			const target = extra.account ?? account;
+			const version =
+				state.items.find((i: { account: string }) => i.account === target)
+					?.version ?? state.version;
+			const response = await who.send(path, "POST", {
+				account,
+				version,
+				action,
+				reason: "Synthetic test",
+				...extra,
+			});
+			expect(response.statusCode, response.body).toBe(expected);
+		};
+		const proof = { reference: "Receipt-25", method: policy.finance.methods };
+		await act(client, "submit", proof);
+		await act(client, "approve", {}, 409);
+		await act(admin, "reject");
+		await act(client, "submit", proof, 409);
+		await act(client, "submit", { ...proof, reference: "Receipt-26" });
+		await act(admin, "approve");
+		await act(admin, "approve", {}, 409);
+		await act(admin, "complete", {}, 409);
+		await act(client, "cancel");
+		await act(client, "wallet");
+		await act(admin, "authorize");
+		await act(admin, "refund");
+		await act(admin, "refund", {}, 409);
+		expect((await client.send(path)).json().wallet).toBe(2250);
+		const second = "synthetic-completed";
+		const end = Date.now() - 3600000;
+		await app.database.insert(storedBookings).values({
+			id: second,
+			clientUserId: client.id,
+			expertId: expert.id,
+			availabilitySlotId: slot.id,
+			startsAt: new Date(end - 1800000),
+			endsAt: new Date(end),
+			status: "confirmed",
+			terms: booked.json().booking.terms,
+		});
+		await act(client, "walletPay", { account: second });
+		await act(admin, "complete", { account: second });
+		expect((await expert.send(path)).json()).toMatchObject({
+			available: 0,
+			pending: 1980,
+			commission: 270,
+		});
+		await act(client, "dispute", { account: second });
+		await act(expert, "evidence", { account: second });
+		expect((await expert.send(path)).json().disputed).toBe(2250);
+		const past = end - 72 * 3600000;
+		await app.database
+			.update(storedBookings)
+			.set({ startsAt: new Date(past - 1800000), endsAt: new Date(past) })
+			.where(eq(storedBookings.id, second));
+		await act(admin, "resolve", { account: second, amount: 50 });
+		expect((await expert.send(path)).json()).toMatchObject({
+			available: 990,
+			commission: 135,
+		});
+		const withdrawal = {
+			account: "withdrawal",
+			amount: 900,
+			method: policy.finance.payoutMethods,
+		};
+		await act(expert, "request", withdrawal);
+		await act(expert, "request", withdrawal, 409);
+		const payout = (await expert.send(path)).json().items[0].account;
+		await act(admin, "allow", { account: payout });
+		expect((await expert.send(path)).json()).toMatchObject({
+			available: 90,
+			reserved: 900,
+			paid: 0,
+		});
+		await act(admin, "paid", {
+			account: payout,
+			reference: "Test-transfer-01",
+		});
+		await act(
+			admin,
+			"paid",
+			{ account: payout, reference: "Test-transfer-01" },
+			409,
+		);
+		expect((await expert.send(path)).json()).toMatchObject({
+			available: 90,
+			reserved: 0,
+			paid: 900,
+		});
 	} finally {
 		await app.close();
 	}

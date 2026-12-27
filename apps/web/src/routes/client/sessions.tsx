@@ -238,36 +238,38 @@ export function ClientSessions() {
 											? "Close times"
 											: "Reschedule"}
 									</Button>
-									<AlertDialog>
-										<AlertDialogTrigger asChild>
-											<Button variant="destructive">
-												<XIcon data-icon="inline-start" />
-												Cancel
-											</Button>
-										</AlertDialogTrigger>
-										<AlertDialogContent>
-											<AlertDialogHeader>
-												<AlertDialogTitle>
-													Cancel this session?
-												</AlertDialogTitle>
-												<AlertDialogDescription>
-													The time becomes available to other clients. This
-													cannot be undone.
-												</AlertDialogDescription>
-											</AlertDialogHeader>
-											<AlertDialogFooter>
-												<AlertDialogCancel>Keep session</AlertDialogCancel>
-												<AlertDialogAction
-													disabled={cancelMutation.isPending}
-													onClick={() => void cancelBooking(booking.id)}
-													variant="destructive"
-												>
-													{cancelMutation.isPending ? <Spinner /> : null}
-													Cancel session
-												</AlertDialogAction>
-											</AlertDialogFooter>
-										</AlertDialogContent>
-									</AlertDialog>
+									{!booking.terms && (
+										<AlertDialog>
+											<AlertDialogTrigger asChild>
+												<Button variant="destructive">
+													<XIcon data-icon="inline-start" />
+													Cancel
+												</Button>
+											</AlertDialogTrigger>
+											<AlertDialogContent>
+												<AlertDialogHeader>
+													<AlertDialogTitle>
+														Cancel this session?
+													</AlertDialogTitle>
+													<AlertDialogDescription>
+														The time becomes available to other clients. This
+														cannot be undone.
+													</AlertDialogDescription>
+												</AlertDialogHeader>
+												<AlertDialogFooter>
+													<AlertDialogCancel>Keep session</AlertDialogCancel>
+													<AlertDialogAction
+														disabled={cancelMutation.isPending}
+														onClick={() => void cancelBooking(booking.id)}
+														variant="destructive"
+													>
+														{cancelMutation.isPending ? <Spinner /> : null}
+														Cancel session
+													</AlertDialogAction>
+												</AlertDialogFooter>
+											</AlertDialogContent>
+										</AlertDialog>
+									)}
 								</CardFooter>
 							) : null}
 							{rescheduling?.id === booking.id ? (
