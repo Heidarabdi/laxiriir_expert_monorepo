@@ -137,8 +137,14 @@ Two synthetic participants exchanged chat, recorded attendance and confirmed the
 
 The [Cloudflare TURN FAQ](https://developers.cloudflare.com/realtime/turn/faq/) lists 1,000 GB of free usage and $0.05 per GB above the allowance. Recheck pricing and combined SFU and TURN usage before activation. Estimate capacity from measured relay traffic. A fixed number of calls cannot be guaranteed. Keep TURN disabled until a no-overage mechanism is verified or the owner explicitly approves spending. Usage alerts alone do not cap costs. Use only the non-SPI account.
 
-## Current roadmap
+## MVP finish plan
 
-- PR #26 merged into dev with manual finance workflows. Live payment processing, automatic payouts, a custom domain and Resend remain deferred.
-- PR #27 covers consultations, attendance, reviews and settlement. Complete real-device testing before release.
-- [PR #28](https://github.com/Heidarabdi/laxiriir_expert_monorepo/pull/28) covers bilingual discovery and booking, mobile layout improvements and optional labeled promotions. Finish remaining dashboard translations and test both branches together before promotion.
+Three development PRs remain after #30. This plan supersedes older roadmap and handoff suggestions. Keep each change in its assigned PR targeting dev. Add work only if omitting it breaks an existing MVP journey or makes launch unsafe. Record other ideas for after launch.
+
+1. **#31 — Essential functionality.** Finish the existing session summary. After both participants confirm completion, the assigned expert can share a short note. Only the expert and booking client can read it. The client can reach the summary from the booking and inbox. No change to settlement or reviews.
+2. **#32 — UI and mobile polish.** Fix layout, accessibility and Somali/English copy gaps on existing pages. Check client, expert and admin flows on phone and desktop. No new workflows.
+3. **#33 — Release checks and fixes.** Test sign-in, expert approval, booking, payment approval, calls and chat, completion, summaries, refunds and disputes end to end. Check authorization, dependency security, mobile and desktop. Test real devices on different networks. Fix launch blockers and document remaining limitations.
+
+**Stop after #33.** Freeze feature development. Work through the [launch checklist](PRODUCTION_READINESS_CHECKLIST.md), including domain, email, payment readiness and legal review. Resolve any release blockers before asking for production approval. Keep the public preview read-only, use synthetic data in dev, keep TURN disabled and never promote automatically.
+
+Defer one-click rebooking, review replies, new moderation tools, performance dashboards, expanded dispute tooling, AI summaries, subscriptions and automated payouts until real usage warrants revisiting them. PRs #26–30 already cover manual finance, consultations, reviews, bilingual dashboards, live alerts and scheduling.

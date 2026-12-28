@@ -110,6 +110,15 @@ const rooms: FastifyPluginAsyncZod = async (server) => {
 					phase === "Ended" && both && !mine?.confirmed && !has("resolve");
 				const canReview =
 					side === "client" && phase === "Completed" && both && !room.review;
+				const canShareSummary = () =>
+					side === "expert" &&
+					!!room.completed &&
+					!!attendance.expert?.confirmed &&
+					!!attendance.client?.confirmed &&
+					!closed &&
+					!contested &&
+					b.status === "confirmed" &&
+					!room.summary;
 				const peerOnline = !!peer && !peer.left && now - peer.last < 20000;
 				const conflict = () =>
 					server.httpErrors.conflict(
@@ -184,6 +193,10 @@ const rooms: FastifyPluginAsyncZod = async (server) => {
 							});
 						}
 					}
+				} else if (command.action === "shareSummary") {
+					if (!canShareSummary()) throw conflict();
+					room.summary = { text: command.text, sharedAt: now };
+					note = "Your expert shared a session summary.";
 				} else if (command.action === "review") {
 					if (!canReview) throw conflict();
 					room.review = { ...command.review, at: now };
@@ -201,9 +214,11 @@ const rooms: FastifyPluginAsyncZod = async (server) => {
 							title: "Consultation update",
 							message: note,
 							href:
-								side === "expert"
-									? "/client/bookings/" + id
-									: "/expert/sessions/" + id,
+								command.action === "shareSummary"
+									? "/client/summaries/" + encodeURIComponent(id)
+									: side === "expert"
+										? "/client/bookings/" + id
+										: "/expert/sessions/" + id,
 						});
 				}
 				return {
@@ -219,6 +234,8 @@ const rooms: FastifyPluginAsyncZod = async (server) => {
 					signal,
 					canConfirm: canConfirm && !mine?.confirmed,
 					confirmed: !!mine?.confirmed,
+					canShareSummary: canShareSummary(),
+					summary: room.summary,
 					canReview: canReview && !room.review,
 					reviewed: !!room.review,
 				} satisfies RoomView;

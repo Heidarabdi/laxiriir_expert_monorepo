@@ -1,4 +1,14 @@
 export const dashboardSomali: Record<string, string> = {
+	"Your expert shared a session summary.":
+		"Khabiirkaaga ayaa kula wadaagay soo koobidda kulanka.",
+	"Key points and agreed next steps":
+		"Qodobbada muhiimka ah iyo tallaabooyinka lagu heshiiyey",
+	"Enter a summary.": "Geli soo koobidda kulanka.",
+	"Only you and this client can read the summary. Check it before sharing. It cannot be edited afterwards.":
+		"Adiga iyo macmiilkan oo keliya ayaa akhrin kara soo koobidda. Hubi ka hor intaadan wadaagin. Dib looma beddeli karo.",
+	"Share summary with client": "La wadaag macmiilka soo koobidda",
+	"Summary shared with client": "Soo koobidda waa lala wadaagay macmiilka",
+	"View session summary": "Eeg soo koobidda kulanka",
 	Welcome: "Ku soo dhawoow",
 	"Your counterpart confirmed the consultation.":
 		"Qofka kale ayaa xaqiijiyey la-tashiga.",
@@ -213,8 +223,6 @@ export const dashboardSomali: Record<string, string> = {
 	"This consultation is not part of your account.":
 		"La-tashigan kuma xirna akoonkaaga.",
 	"Expert notes": "Qoraallada khabiirka",
-	"Shared notes and takeaways will appear here when the notes workflow is connected.":
-		"Qoraallada iyo qodobbada muhiimka ah halkan ayay ka muuqan doonaan marka adeegga la hawlgeliyo.",
 	"No expert summary has been shared for this session.":
 		"Khabiirku weli ma wadaagin soo koobidda kulankan.",
 	"Approved experts": "Khubarada la ansixiyey",

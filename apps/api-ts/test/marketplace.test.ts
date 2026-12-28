@@ -16,8 +16,12 @@ it("reviews applications, blocks bypasses and locks booking prices and policy", 
 		AUTH_BOOTSTRAP_ADMIN_EMAILS: "admin@example.test",
 	});
 	try {
+		let addressIndex = 0;
 		async function register(name: string, role = "client") {
+			// Model distinct participants instead of charging the entire workflow to one IP.
+			const remoteAddress = "192.0.2." + ++addressIndex;
 			const response = await app.server.inject({
+				remoteAddress,
 				method: "POST",
 				url: "/api/auth/sign-up/email",
 				payload: {
@@ -40,6 +44,7 @@ it("reviews applications, blocks bypasses and locks booking prices and policy", 
 					payload?: Record<string, unknown>,
 				) =>
 					app.server.inject({
+						remoteAddress,
 						url: "/api/v1/" + path,
 						method,
 						headers: { cookie },
@@ -219,7 +224,9 @@ it("reviews applications, blocks bypasses and locks booking prices and policy", 
 			extra: Record<string, unknown> = {},
 			expected = 200,
 		) => {
-			const state = (await who.send(path)).json();
+			const responseState = await who.send(path);
+			expect(responseState.statusCode, responseState.body).toBe(200);
+			const state = responseState.json();
 			const target = extra.account ?? account;
 			const version =
 				state.items.find((i: { account: string }) => i.account === target)
@@ -288,9 +295,8 @@ it("reviews applications, blocks bypasses and locks booking prices and policy", 
 		);
 		expect((await call(client, "join")).statusCode).toBe(409);
 		await act(client, "walletPay", { account: second });
-		expect((await call(await register("stranger"), "status")).statusCode).toBe(
-			404,
-		);
+		const stranger = await register("stranger");
+		expect((await call(stranger, "status")).statusCode).toBe(404);
 		await app.database
 			.update(storedBookings)
 			.set({
@@ -370,7 +376,39 @@ it("reviews applications, blocks bypasses and locks booking prices and policy", 
 			.set({ startsAt: new Date(end - 1800000), endsAt: new Date(end) })
 			.where(eq(storedBookings.id, second));
 		expect((await call(client, "confirm")).json().confirmed).toBe(true);
-		expect((await call(expert, "confirm")).json().phase).toBe("Completed");
+		const summary = { text: "Private test recap.\nPractice the steps." };
+		const share = (actor: typeof client, body = summary) =>
+			call(actor, "shareSummary", body);
+		expect((await share(expert)).statusCode).toBe(409);
+		expect((await call(expert, "confirm")).json()).toMatchObject({
+			phase: "Completed",
+			canShareSummary: true,
+		});
+		expect((await share(stranger)).statusCode).toBe(404);
+		expect((await share(client)).statusCode).toBe(409);
+		expect((await share(expert, { text: "   " })).statusCode).toBe(400);
+		expect((await share(expert, { text: "a".repeat(2001) })).statusCode).toBe(
+			400,
+		);
+		expect((await share(expert)).json()).toMatchObject({
+			canShareSummary: false,
+			summary,
+		});
+		expect((await share(expert, { text: "Duplicate" })).statusCode).toBe(409);
+		expect((await call(client, "status")).json().summary).toMatchObject(
+			summary,
+		);
+		expect((await call(stranger, "status")).statusCode).toBe(404);
+		expect((await call(admin, "status")).statusCode).toBe(403);
+		const notices = await client.send("notifications");
+		expect(
+			notices
+				.json()
+				.notifications.filter(
+					(n: { href: string }) => n.href === "/client/summaries/" + second,
+				),
+		).toHaveLength(1);
+		expect(notices.body).not.toContain("Private test recap");
 		await act(admin, "complete", { account: second }, 409);
 		const reviewData = { review: { stars: 5, comment: "Great explanation" } };
 		expect((await call(expert, "review", reviewData)).statusCode).toBe(409);
@@ -391,6 +429,10 @@ it("reviews applications, blocks bypasses and locks booking prices and policy", 
 			reviews: [reviewData.review],
 		});
 		expect(listing).not.toHaveProperty("room");
+		expect(JSON.stringify(listing)).not.toContain("Private test recap");
+		expect((await call(client, "status")).json().summary).toMatchObject(
+			summary,
+		);
 		await act(client, "dispute", { account: second });
 		await act(expert, "evidence", { account: second });
 		expect((await expert.send(path)).json().disputed).toBe(2250);

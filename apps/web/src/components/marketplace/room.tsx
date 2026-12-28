@@ -2,8 +2,10 @@ import {
 	attendanceLabel,
 	type RoomAction,
 	type RoomView,
+	summaryLimit,
 } from "@repo/contracts/room";
 import { useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -212,7 +214,7 @@ export function ConsultationRoom({ id }: { id: string }) {
 				if (!silent) wait(false);
 			}
 		},
-		[id, cache],
+		[id, cache, tr],
 	);
 	useEffect(() => {
 		void update({ action: "status" });
@@ -384,6 +386,54 @@ export function ConsultationRoom({ id }: { id: string }) {
 			{view?.phase === "In review" && (
 				<p>{tr("Settlement is on hold while an admin reviews the dispute.")}</p>
 			)}
+			{view?.canShareSummary && (
+				<form
+					className="grid gap-3"
+					onSubmit={(e) => {
+						e.preventDefault();
+						const data = new FormData(e.currentTarget);
+						const text = String(data.get("summary") ?? "").trim();
+						if (text) void update({ action: "shareSummary", text });
+					}}
+				>
+					<label htmlFor={"summary-" + id} className="grid gap-2 font-medium">
+						{tr("Session summary")}
+						<Textarea
+							required
+							id={"summary-" + id}
+							name="summary"
+							maxLength={summaryLimit}
+							disabled={pending}
+							placeholder={tr("Key points and agreed next steps")}
+							onChange={(e) =>
+								e.currentTarget.setCustomValidity(
+									e.target.value.trim() ? "" : tr("Enter a summary."),
+								)
+							}
+						/>
+					</label>
+					<p className="text-muted-foreground text-sm">
+						{tr(
+							"Only you and this client can read the summary. Check it before sharing. It cannot be edited afterwards.",
+						)}
+					</p>
+					<Button disabled={pending}>{tr("Share summary with client")}</Button>
+				</form>
+			)}
+			{view?.summary && view.side === "expert" && (
+				<div className="grid gap-2">
+					<h3 className="font-medium">{tr("Summary shared with client")}</h3>
+					<p className="break-words whitespace-pre-wrap">{view.summary.text}</p>
+				</div>
+			)}
+			{view?.side === "client" &&
+				(view.phase === "Completed" || view.summary) && (
+					<Button variant="outline" asChild>
+						<Link to="/client/summaries/$bookingId" params={{ bookingId: id }}>
+							{tr("View session summary")}
+						</Link>
+					</Button>
+				)}
 			{view?.canReview && (
 				<form
 					className="grid gap-3"

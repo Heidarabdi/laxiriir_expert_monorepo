@@ -45,7 +45,9 @@ export type Presence = {
 	confirmed?: number;
 };
 export type Attendance = Partial<Record<Side, Presence>>;
+export const summaryLimit = 2000;
 export type RecordData = {
+	summary?: { text: string; sharedAt: number };
 	attendance: Attendance;
 	review?: z.infer<typeof feedback> & { at: number };
 	completed?: number;
@@ -63,6 +65,10 @@ export const roomAction = z.discriminatedUnion("action", [
 	z.object({ action: z.literal("pulse"), signal: signal.optional() }),
 	z.object({ action: z.literal("confirm") }),
 	z.object({ action: z.literal("review"), review: feedback }),
+	z.object({
+		action: z.literal("shareSummary"),
+		text: z.string().trim().min(1).max(summaryLimit),
+	}),
 ]);
 export type RoomAction = z.infer<typeof roomAction>;
 export const liveFrame = z.discriminatedUnion("kind", [
@@ -96,6 +102,8 @@ export type RoomView = {
 	canConfirm: boolean;
 	confirmed: boolean;
 	canReview: boolean;
+	canShareSummary: boolean;
+	summary?: RecordData["summary"];
 	reviewed: boolean;
 	attendance: Attendance;
 	signal?: Signal;

@@ -1,5 +1,7 @@
 # Project Handoff
 
+> Follow the [MVP finish plan](PRODUCT_DECISIONS.md#mvp-finish-plan) for #31–33. Older milestones below are historical and do not expand launch scope.
+
 Start with [Product decisions](PRODUCT_DECISIONS.md) for the six categories and payment rules. Admins review payments and withdrawals and manually process refunds to the client's chosen destination. Keep automatic payouts and live payment integrations off until a later phase.
 
 ## Current status
@@ -158,7 +160,7 @@ The detailed post-migration execution order and production release gate live in
 ### Later product work
 
 - [ ] Ratings and reviews.
-- [ ] Consultation notes and history.
+- [ ] Finish the existing consultation summary in #31.
 - [ ] Payment settlement, refunds, payouts, and audit operations (admin booking, user, and analytics inspection are complete).
 - [ ] Complete the mobile client after the web workflows are stable.
 - [ ] Add optional AI-assisted matching and session summaries.

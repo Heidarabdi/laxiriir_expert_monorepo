@@ -1,3 +1,7 @@
+# MVP scope
+
+Follow the [three-PR finish plan](docs/PRODUCT_DECISIONS.md#mvp-finish-plan). Keep #31 to essential functionality, #32 to UI and mobile polish, and #33 to testing, security and bug fixes. Freeze features after #33 and defer new ideas until after launch unless the owner changes the plan.
+
 # Preview before production
 
 - Run a fresh `pnpm audit --audit-level=high` before pushing or deploying changes. Report high or critical findings immediately and resolve them before deployment.
