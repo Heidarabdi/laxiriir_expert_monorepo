@@ -1,6 +1,7 @@
 import type { Communication, Frame, Side, Signal } from "@repo/contracts/room";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useText as useDashboardText } from "@/lib/language";
 import { request } from "./shared";
 
 async function description(
@@ -72,6 +73,7 @@ export function Call({
 	signal?: Signal;
 	send: (s?: Signal) => void;
 }) {
+	const tr = useDashboardText();
 	const { turn, autoReconnect, retries, quality, audioFallback, lossPercent } =
 		rules;
 	const [epoch, reconnect] = useState(0);
@@ -104,7 +106,7 @@ export function Call({
 	async function start(camera: boolean) {
 		if (busy.current) return;
 		if (typeof RTCPeerConnection === "undefined") {
-			setMessage("This browser only supports chat.");
+			setMessage(tr("This browser only supports chat."));
 			return;
 		}
 		busy.current = true;
@@ -124,7 +126,7 @@ export function Call({
 			hide(false);
 		} catch {
 			setMessage(
-				"Unable to access your devices. Allow permission or use the chat.",
+				tr("Unable to access your devices. Allow permission or use the chat."),
 			);
 		} finally {
 			busy.current = false;
@@ -136,7 +138,7 @@ export function Call({
 		if (!stream) return;
 		low(false);
 		if (local.current) local.current.srcObject = stream;
-		setMessage("Waiting for the other participant to start the call…");
+		setMessage(tr("Waiting for the other participant to start the call…"));
 		if (side === "expert" && !incoming) return;
 		const pc = new RTCPeerConnection({
 			iceServers: [{ urls: "stun:stun.cloudflare.com:3478" }],
@@ -152,11 +154,11 @@ export function Call({
 		function recover() {
 			if (peer.current !== pc || retry) return;
 			if (!autoReconnect || attempts.current >= retries) {
-				setMessage("Connection lost. Reconnect or continue in chat.");
+				setMessage(tr("Connection lost. Reconnect or continue in chat."));
 				return;
 			}
 			const delay = Math.min(15000, 2000 * 2 ** attempts.current++);
-			setMessage("Connection interrupted. Reconnecting…");
+			setMessage(tr("Connection interrupted. Reconnecting…"));
 			retry = setTimeout(() => {
 				retry = undefined;
 				if (side === "client") reconnect((n) => n + 1);
@@ -172,7 +174,7 @@ export function Call({
 				clearTimeout(retry);
 				retry = undefined;
 				attempts.current = 0;
-				setMessage("Connected");
+				setMessage(tr("Connected"));
 			}
 			if (["failed", "disconnected"].includes(pc.connectionState)) recover();
 		};
@@ -201,7 +203,7 @@ export function Call({
 					pc.setConfiguration(relay);
 				} catch {
 					if (peer.current !== pc) return;
-					setMessage("Relay unavailable. Trying a direct call…");
+					setMessage(tr("Relay unavailable. Trying a direct call…"));
 				}
 			}
 			const id = incoming ?? crypto.randomUUID();
@@ -218,7 +220,7 @@ export function Call({
 				!next.sdp.includes("a=candidate:") ||
 				(incoming && !received.current?.sdp.includes("a=candidate:"))
 			)
-				setMessage(noRoute);
+				setMessage(tr(noRoute));
 		}
 		void connect().catch(() => {
 			if (peer.current === pc) recover();
@@ -260,10 +262,10 @@ export function Call({
 			signal.id === offer.current &&
 			pc.signalingState === "have-local-offer"
 		) {
-			if (!signal.sdp.includes("a=candidate:")) setMessage(noRoute);
+			if (!signal.sdp.includes("a=candidate:")) setMessage(tr(noRoute));
 			void pc
 				.setRemoteDescription({ type: "answer", sdp: signal.sdp })
-				.catch(() => setMessage("Please reconnect the call."));
+				.catch(() => setMessage(tr("Please reconnect the call.")));
 		}
 	}, [signal]);
 	return (
@@ -271,15 +273,16 @@ export function Call({
 			{!stream ? (
 				<>
 					<p className="text-muted-foreground text-sm">
-						Direct calls may reveal your IP address to the other participant. No
-						recording. You can stay in chat.
+						{tr(
+							"Direct calls may reveal your IP address to the other participant. No recording. You can stay in chat.",
+						)}
 					</p>
 					<Button type="button" onClick={() => void start(video)}>
-						{video ? "Start video call" : "Start voice call"}
+						{video ? tr("Start video call") : tr("Start voice call")}
 					</Button>
 					{video && audioFallback && (
 						<Button variant="outline" onClick={() => void start(false)}>
-							Join with microphone only
+							{tr("Join with microphone only")}
 						</Button>
 					)}
 				</>
@@ -321,7 +324,7 @@ export function Call({
 								mute(!muted);
 							}}
 						>
-							{muted ? "Unmute" : "Mute"}
+							{muted ? tr("Unmute") : tr("Mute")}
 						</Button>
 						{stream.getVideoTracks().length > 0 && (
 							<Button
@@ -334,17 +337,17 @@ export function Call({
 								}}
 							>
 								{paused
-									? "Resume video"
+									? tr("Resume video")
 									: hidden
-										? "Show camera"
-										: "Hide camera"}
+										? tr("Show camera")
+										: tr("Hide camera")}
 							</Button>
 						)}
 						<Button
 							variant="outline"
 							onClick={() => void remote.current?.play()}
 						>
-							Play audio
+							{tr("Play audio")}
 						</Button>
 						<Button
 							variant="outline"
@@ -354,7 +357,7 @@ export function Call({
 								reconnect((n) => n + 1);
 							}}
 						>
-							Reconnect
+							{tr("Reconnect")}
 						</Button>
 						<Button
 							variant="destructive"
@@ -363,16 +366,16 @@ export function Call({
 								setMessage("");
 							}}
 						>
-							End call
+							{tr("End call")}
 						</Button>
 					</div>
 				</>
 			)}
 			{stream && paused && (
-				<p role="status">Camera paused to keep audio clear.</p>
+				<p role="status">{tr("Camera paused to keep audio clear.")}</p>
 			)}
 			{stream && weak && quality && (
-				<p role="status">Poor connection · packet loss is high</p>
+				<p role="status">{tr("Poor connection · packet loss is high")}</p>
 			)}
 			{message && (
 				<p role="status" className="text-sm">

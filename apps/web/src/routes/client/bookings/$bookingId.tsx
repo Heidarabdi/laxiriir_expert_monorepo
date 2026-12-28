@@ -8,7 +8,6 @@ import {
 import { toast } from "sonner";
 import { Finance } from "@/components/marketplace/finance";
 import { ConsultationRoom } from "@/components/marketplace/room";
-
 import { PageShell } from "@/components/page-shell";
 import { ProtectedPage } from "@/components/protected-page";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -53,6 +52,7 @@ import {
 	formatTimeRange,
 	messageFrom,
 } from "@/lib/format";
+import { useText as useDashboardText } from "@/lib/language";
 
 export const Route = createFileRoute("/client/bookings/$bookingId")({
 	component: BookingDetailRoute,
@@ -70,6 +70,7 @@ function BookingDetailRoute() {
 }
 
 function BookingDetailPage() {
+	const tr = useDashboardText();
 	const { bookingId } = Route.useParams();
 	const navigate = useNavigate();
 	const bookingsQuery = useClientBookings();
@@ -81,7 +82,7 @@ function BookingDetailPage() {
 
 	async function cancelBooking() {
 		await cancelMutation.mutateAsync(bookingId);
-		toast.success("Your session was cancelled.");
+		toast.success(tr("Your session was cancelled."));
 		await navigate({ to: "/client/bookings" });
 	}
 
@@ -96,14 +97,16 @@ function BookingDetailPage() {
 					<EmptyMedia variant="icon">
 						<CalendarDaysIcon />
 					</EmptyMedia>
-					<EmptyTitle>Session not found</EmptyTitle>
+					<EmptyTitle>{tr("Session not found")}</EmptyTitle>
 					<EmptyDescription>
-						This booking does not exist or no longer belongs to your account.
+						{tr(
+							"This booking does not exist or no longer belongs to your account.",
+						)}
 					</EmptyDescription>
 				</EmptyHeader>
 				<EmptyContent>
 					<Button asChild variant="outline">
-						<Link to="/client/bookings">Return to sessions</Link>
+						<Link to="/client/bookings">{tr("Return to sessions")}</Link>
 					</Button>
 				</EmptyContent>
 			</Empty>
@@ -115,19 +118,21 @@ function BookingDetailPage() {
 			<Button asChild className="w-fit" variant="ghost">
 				<Link to="/client/bookings">
 					<ArrowLeftIcon data-icon="inline-start" />
-					Back to sessions
+					{tr("Back to sessions")}
 				</Link>
 			</Button>
 			<WorkspaceHeading
-				description="Review the schedule, expert, and current booking status."
-				eyebrow="Session details"
+				description={tr(
+					"Review the schedule, expert, and current booking status.",
+				)}
+				eyebrow={tr("Session details")}
 				title={formatDate(booking.startsAt, "full")}
 			/>
 			{error ? (
 				<Alert variant="destructive">
-					<AlertTitle>Unable to update this session</AlertTitle>
+					<AlertTitle>{tr("Unable to update this session")}</AlertTitle>
 					<AlertDescription>
-						{messageFrom(error, "Please try again.")}
+						{messageFrom(error, tr("Please try again."))}
 					</AlertDescription>
 				</Alert>
 			) : null}
@@ -156,36 +161,38 @@ function BookingDetailPage() {
 									booking.status === "confirmed" ? "default" : "secondary"
 								}
 							>
-								{booking.status}
+								{tr(booking.status)}
 							</Badge>
 						</CardAction>
 					</CardHeader>
 					<CardContent className="flex flex-col gap-5">
 						<div className="grid gap-4 sm:grid-cols-2">
 							<div>
-								<p className="text-muted-foreground text-sm">Date</p>
+								<p className="text-muted-foreground text-sm">{tr("Date")}</p>
 								<p className="font-medium">
 									{formatDate(booking.startsAt, "full")}
 								</p>
 							</div>
 							<div>
-								<p className="text-muted-foreground text-sm">Time</p>
+								<p className="text-muted-foreground text-sm">{tr("Time")}</p>
 								<p className="font-medium">
 									{formatTimeRange(booking.startsAt, booking.endsAt)}
 								</p>
 							</div>
 							<div>
-								<p className="text-muted-foreground text-sm">Session fee</p>
+								<p className="text-muted-foreground text-sm">
+									{tr("Session fee")}
+								</p>
 								{booking.terms && (
 									<p className="text-sm">
 										{booking.terms.service.name} ·{" "}
 										{booking.terms.service.format} ·{" "}
-										{booking.terms.service.minutes} min · Changes close{" "}
-										{booking.terms.policy.cancellationHours} hours before start
-										·{" "}
+										{booking.terms.service.minutes} {tr("min · Changes close")}{" "}
+										{booking.terms.policy.cancellationHours}{" "}
+										{tr("hours before start ·")}{" "}
 										{booking.terms.policy.reschedules -
 											(booking.reschedules ?? 0)}{" "}
-										reschedules left
+										{tr("reschedules left")}
 									</p>
 								)}
 								<p className="font-medium">
@@ -193,7 +200,7 @@ function BookingDetailPage() {
 								</p>
 							</div>
 							<div>
-								<p className="text-muted-foreground text-sm">Booked</p>
+								<p className="text-muted-foreground text-sm">{tr("Booked")}</p>
 								<p className="font-medium">{formatDate(booking.createdAt)}</p>
 							</div>
 						</div>
@@ -201,14 +208,14 @@ function BookingDetailPage() {
 						<div className="flex flex-wrap gap-3">
 							<Button asChild variant="outline">
 								<Link params={{ id: booking.expert.id }} to="/experts/$id">
-									View expert profile
+									{tr("View expert profile")}
 								</Link>
 							</Button>
 							{booking.status === "confirmed" ? (
 								<Button asChild variant="outline">
 									<Link to="/client/bookings">
 										<RefreshCwIcon data-icon="inline-start" />
-										Reschedule
+										{tr("Reschedule")}
 									</Link>
 								</Button>
 							) : null}
@@ -217,19 +224,24 @@ function BookingDetailPage() {
 									<AlertDialogTrigger asChild>
 										<Button variant="destructive">
 											<XIcon data-icon="inline-start" />
-											Cancel session
+											{tr("Cancel session")}
 										</Button>
 									</AlertDialogTrigger>
 									<AlertDialogContent>
 										<AlertDialogHeader>
-											<AlertDialogTitle>Cancel this session?</AlertDialogTitle>
+											<AlertDialogTitle>
+												{tr("Cancel this session?")}
+											</AlertDialogTitle>
 											<AlertDialogDescription>
-												The time becomes available to other clients. This cannot
-												be undone.
+												{tr(
+													"The time becomes available to other clients. This cannot be undone.",
+												)}
 											</AlertDialogDescription>
 										</AlertDialogHeader>
 										<AlertDialogFooter>
-											<AlertDialogCancel>Keep session</AlertDialogCancel>
+											<AlertDialogCancel>
+												{tr("Keep session")}
+											</AlertDialogCancel>
 											<AlertDialogAction
 												disabled={cancelMutation.isPending}
 												onClick={() => void cancelBooking()}
@@ -238,7 +250,7 @@ function BookingDetailPage() {
 												{cancelMutation.isPending ? (
 													<Spinner data-icon="inline-start" />
 												) : null}
-												Cancel session
+												{tr("Cancel session")}
 											</AlertDialogAction>
 										</AlertDialogFooter>
 									</AlertDialogContent>

@@ -31,6 +31,7 @@ import {
 import { WorkspaceHeading } from "@/components/workspace-heading";
 import { useExpertBookings, useExpertProfile } from "@/hooks/use-consultations";
 import { formatDate } from "@/lib/format";
+import { useText as useDashboardText } from "@/lib/language";
 
 export const Route = createFileRoute("/expert/earnings")({
 	component: ExpertEarningsRoute,
@@ -48,6 +49,7 @@ function ExpertEarningsRoute() {
 }
 
 function ExpertEarnings() {
+	const tr = useDashboardText();
 	const profileQuery = useExpertProfile();
 	const upcomingQuery = useExpertBookings("upcoming");
 	const pastQuery = useExpertBookings("past");
@@ -86,33 +88,35 @@ function ExpertEarnings() {
 	const stats = [
 		{
 			icon: CircleDollarSignIcon,
-			label: "Completed value",
+			label: tr("Completed value"),
 			value: money(gross(completed)),
 		},
 		{
 			icon: Clock3Icon,
-			label: "Upcoming value",
+			label: tr("Upcoming value"),
 			value: money(gross(upcoming)),
 		},
 		{
 			icon: ReceiptTextIcon,
-			label: "Completed sessions",
+			label: tr("Completed sessions"),
 			value: completed.length,
 		},
-		{ icon: BanknoteIcon, label: "Session rate", value: money(rate) },
+		{ icon: BanknoteIcon, label: tr("Session rate"), value: money(rate) },
 	];
 
 	return (
 		<div className="flex flex-col gap-6">
 			<WorkspaceHeading
-				description="Track the listed value of completed and upcoming consultations from booking records."
-				eyebrow="Business"
-				title="Earnings"
+				description={tr(
+					"Track the listed value of completed and upcoming consultations from booking records.",
+				)}
+				eyebrow={tr("Business")}
+				title={tr("Earnings")}
 			/>
 			<Finance audience="expert" />
 			{error ? (
 				<Alert variant="destructive">
-					<AlertTitle>Unable to load earnings</AlertTitle>
+					<AlertTitle>{tr("Unable to load earnings")}</AlertTitle>
 					<AlertDescription>{error.message}</AlertDescription>
 				</Alert>
 			) : null}
@@ -134,29 +138,29 @@ function ExpertEarnings() {
 			<div className="grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(22rem,1fr)]">
 				<Card>
 					<CardHeader>
-						<CardTitle>Completed value trend</CardTitle>
+						<CardTitle>{tr("Completed value trend")}</CardTitle>
 						<CardDescription>
-							Listed consultation value over the last six months.
+							{tr("Listed consultation value over the last six months.")}
 						</CardDescription>
 					</CardHeader>
 					<CardContent>
-						<ActivityBarChart data={monthly} primaryLabel="USD value" />
+						<ActivityBarChart data={monthly} primaryLabel={tr("USD value")} />
 					</CardContent>
 				</Card>
 				<Card>
 					<CardHeader>
-						<CardTitle>Outcome summary</CardTitle>
+						<CardTitle>{tr("Outcome summary")}</CardTitle>
 						<CardDescription>
-							How consultation history affects listed earnings.
+							{tr("How consultation history affects listed earnings.")}
 						</CardDescription>
 					</CardHeader>
 					<CardContent className="grid grid-cols-2 gap-4">
 						<div className="bg-muted rounded-xl p-4">
-							<p className="text-muted-foreground text-xs">Completed</p>
+							<p className="text-muted-foreground text-xs">{tr("Completed")}</p>
 							<p className="mt-1 text-2xl font-semibold">{completed.length}</p>
 						</div>
 						<div className="bg-muted rounded-xl p-4">
-							<p className="text-muted-foreground text-xs">Cancelled</p>
+							<p className="text-muted-foreground text-xs">{tr("Cancelled")}</p>
 							<p className="mt-1 text-2xl font-semibold">{cancelled.length}</p>
 						</div>
 					</CardContent>
@@ -164,9 +168,9 @@ function ExpertEarnings() {
 			</div>
 			<Card>
 				<CardHeader>
-					<CardTitle>Consultation ledger</CardTitle>
+					<CardTitle>{tr("Consultation ledger")}</CardTitle>
 					<CardDescription>
-						Completed and cancelled sessions used in these figures.
+						{tr("Completed and cancelled sessions used in these figures.")}
 					</CardDescription>
 				</CardHeader>
 				<CardContent>
@@ -177,17 +181,19 @@ function ExpertEarnings() {
 							<Table>
 								<TableHeader>
 									<TableRow>
-										<TableHead>Client</TableHead>
-										<TableHead>Date</TableHead>
-										<TableHead>Status</TableHead>
-										<TableHead className="text-right">Listed value</TableHead>
+										<TableHead>{tr("Client")}</TableHead>
+										<TableHead>{tr("Date")}</TableHead>
+										<TableHead>{tr("Status")}</TableHead>
+										<TableHead className="text-right">
+											{tr("Listed value")}
+										</TableHead>
 									</TableRow>
 								</TableHeader>
 								<TableBody>
 									{history.map((booking) => (
 										<TableRow key={booking.id}>
 											<TableCell>
-												{booking.client.displayName ?? "Client"}
+												{booking.client.displayName ?? tr("Client")}
 											</TableCell>
 											<TableCell>{formatDate(booking.startsAt)}</TableCell>
 											<TableCell>
@@ -199,8 +205,8 @@ function ExpertEarnings() {
 													}
 												>
 													{booking.status === "confirmed"
-														? "Completed"
-														: "Cancelled"}
+														? tr("Completed")
+														: tr("Cancelled")}
 												</Badge>
 											</TableCell>
 											<TableCell className="text-right">

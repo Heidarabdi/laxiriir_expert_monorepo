@@ -3,7 +3,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { CalendarDaysIcon, RefreshCwIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
 import { PageShell } from "@/components/page-shell";
 import { ProtectedPage } from "@/components/protected-page";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -53,6 +52,7 @@ import {
 	formatTimeRange,
 	messageFrom,
 } from "@/lib/format";
+import { useText as useDashboardText } from "@/lib/language";
 
 export const Route = createFileRoute("/client/sessions")({
 	component: ClientSessionsRoute,
@@ -70,6 +70,7 @@ function ClientSessionsRoute() {
 }
 
 export function ClientSessions() {
+	const tr = useDashboardText();
 	const bookingsQuery = useClientBookings();
 	const cancelMutation = useCancelBooking();
 	const rescheduleMutation = useRescheduleBooking();
@@ -115,31 +116,31 @@ export function ClientSessions() {
 			input: { availabilitySlotId },
 		});
 		setRescheduling(null);
-		toast.success("Your session was rescheduled.");
+		toast.success(tr("Your session was rescheduled."));
 	}
 
 	async function cancelBooking(bookingId: string) {
 		await cancelMutation.mutateAsync(bookingId);
-		toast.success("Your session was cancelled.");
+		toast.success(tr("Your session was cancelled."));
 	}
 
 	return (
 		<div className="flex flex-col gap-6">
 			<div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
 				<WorkspaceHeading
-					description="Review, reschedule, or cancel your saved sessions."
-					eyebrow="Consultations"
-					title="My sessions"
+					description={tr("Review, reschedule, or cancel your saved sessions.")}
+					eyebrow={tr("Consultations")}
+					title={tr("My sessions")}
 				/>
 				<Button asChild>
-					<Link to="/client/experts">Book a session</Link>
+					<Link to="/client/experts">{tr("Book a session")}</Link>
 				</Button>
 			</div>
 			{error ? (
 				<Alert variant="destructive">
-					<AlertTitle>Unable to update your sessions</AlertTitle>
+					<AlertTitle>{tr("Unable to update your sessions")}</AlertTitle>
 					<AlertDescription>
-						{messageFrom(error, "Please try again.")}
+						{messageFrom(error, tr("Please try again."))}
 					</AlertDescription>
 				</Alert>
 			) : null}
@@ -148,9 +149,9 @@ export function ClientSessions() {
 				value={filter}
 			>
 				<TabsList>
-					<TabsTrigger value="all">All</TabsTrigger>
-					<TabsTrigger value="upcoming">Upcoming</TabsTrigger>
-					<TabsTrigger value="past">Past</TabsTrigger>
+					<TabsTrigger value="all">{tr("All")}</TabsTrigger>
+					<TabsTrigger value="upcoming">{tr("Upcoming")}</TabsTrigger>
+					<TabsTrigger value="past">{tr("Past")}</TabsTrigger>
 				</TabsList>
 			</Tabs>
 			{bookingsQuery.isPending ? (
@@ -165,14 +166,14 @@ export function ClientSessions() {
 						<EmptyMedia variant="icon">
 							<CalendarDaysIcon />
 						</EmptyMedia>
-						<EmptyTitle>No sessions found</EmptyTitle>
+						<EmptyTitle>{tr("No sessions found")}</EmptyTitle>
 						<EmptyDescription>
-							Book an available expert and the session will appear here.
+							{tr("Book an available expert and the session will appear here.")}
 						</EmptyDescription>
 					</EmptyHeader>
 					<EmptyContent>
 						<Button asChild>
-							<Link to="/client/experts">Browse experts</Link>
+							<Link to="/client/experts">{tr("Browse experts")}</Link>
 						</Button>
 					</EmptyContent>
 				</Empty>
@@ -207,7 +208,7 @@ export function ClientSessions() {
 										booking.status === "confirmed" ? "default" : "secondary"
 									}
 								>
-									{booking.status}
+									{tr(booking.status)}
 								</Badge>
 							</CardHeader>
 							<CardContent>
@@ -222,7 +223,7 @@ export function ClientSessions() {
 										to="/client/bookings/$bookingId"
 										params={{ bookingId: booking.id }}
 									>
-										Session details
+										{tr("Session details")}
 									</Link>
 								</Button>
 							</CardContent>
@@ -243,36 +244,39 @@ export function ClientSessions() {
 									>
 										<RefreshCwIcon data-icon="inline-start" />
 										{rescheduling?.id === booking.id
-											? "Close times"
-											: "Reschedule"}
+											? tr("Close times")
+											: tr("Reschedule")}
 									</Button>
 									{!booking.terms && (
 										<AlertDialog>
 											<AlertDialogTrigger asChild>
 												<Button variant="destructive">
 													<XIcon data-icon="inline-start" />
-													Cancel
+													{tr("Cancel")}
 												</Button>
 											</AlertDialogTrigger>
 											<AlertDialogContent>
 												<AlertDialogHeader>
 													<AlertDialogTitle>
-														Cancel this session?
+														{tr("Cancel this session?")}
 													</AlertDialogTitle>
 													<AlertDialogDescription>
-														The time becomes available to other clients. This
-														cannot be undone.
+														{tr(
+															"The time becomes available to other clients. This cannot be undone.",
+														)}
 													</AlertDialogDescription>
 												</AlertDialogHeader>
 												<AlertDialogFooter>
-													<AlertDialogCancel>Keep session</AlertDialogCancel>
+													<AlertDialogCancel>
+														{tr("Keep session")}
+													</AlertDialogCancel>
 													<AlertDialogAction
 														disabled={cancelMutation.isPending}
 														onClick={() => void cancelBooking(booking.id)}
 														variant="destructive"
 													>
 														{cancelMutation.isPending ? <Spinner /> : null}
-														Cancel session
+														{tr("Cancel session")}
 													</AlertDialogAction>
 												</AlertDialogFooter>
 											</AlertDialogContent>
@@ -283,7 +287,7 @@ export function ClientSessions() {
 							{rescheduling?.id === booking.id ? (
 								<CardContent className="border-t pt-4">
 									<p className="mb-3 text-sm font-medium">
-										Choose a replacement time
+										{tr("Choose a replacement time")}
 									</p>
 									<div className="grid gap-2 sm:grid-cols-2">
 										{availabilityQuery.isPending ? <Spinner /> : null}
@@ -301,7 +305,7 @@ export function ClientSessions() {
 										{!availabilityQuery.isPending &&
 										replacementSlots.length === 0 ? (
 											<p className="text-muted-foreground text-sm sm:col-span-2">
-												No replacement times are currently available.
+												{tr("No replacement times are currently available.")}
 											</p>
 										) : null}
 									</div>

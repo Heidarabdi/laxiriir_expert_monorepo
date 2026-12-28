@@ -53,7 +53,7 @@ import {
 	useSaveExpert,
 } from "@/hooks/use-engagements";
 import { formatPrice, messageFrom } from "@/lib/format";
-import { useText } from "@/lib/language";
+import { useText as useDashboardText, useText } from "@/lib/language";
 
 export const Route = createFileRoute("/client/experts")({
 	component: ClientExpertsRoute,
@@ -71,6 +71,7 @@ function ClientExpertsRoute() {
 }
 
 function ClientExperts() {
+	const tr = useDashboardText();
 	const t = useText();
 	const expertsQuery = useExperts();
 	const savedExpertsQuery = useSavedExperts();
@@ -125,14 +126,14 @@ function ClientExperts() {
 		try {
 			if (savedIds.has(expertId)) {
 				await removeSavedExpertMutation.mutateAsync(expertId);
-				toast.success("Expert removed from saved experts.");
+				toast.success(tr("Expert removed from saved experts."));
 			} else {
 				await saveExpertMutation.mutateAsync(expertId);
-				toast.success("Expert saved.");
+				toast.success(tr("Expert saved."));
 			}
 		} catch (mutationError) {
 			toast.error(
-				messageFrom(mutationError, "Unable to update saved experts."),
+				messageFrom(mutationError, tr("Unable to update saved experts.")),
 			);
 		}
 	}
@@ -140,15 +141,17 @@ function ClientExperts() {
 	return (
 		<div className="flex flex-col gap-6">
 			<WorkspaceHeading
-				description="Review verified expert profiles and reserve a real open time slot."
-				eyebrow="Expert directory"
-				title="Find your next expert"
+				description={tr(
+					"Review verified expert profiles and reserve a real open time slot.",
+				)}
+				eyebrow={tr("Expert directory")}
+				title={tr("Find your next expert")}
 			/>
 			{error ? (
 				<Alert variant="destructive">
-					<AlertTitle>Unable to complete that request</AlertTitle>
+					<AlertTitle>{tr("Unable to complete that request")}</AlertTitle>
 					<AlertDescription>
-						{messageFrom(error, "Please try again.")}
+						{messageFrom(error, tr("Please try again."))}
 					</AlertDescription>
 				</Alert>
 			) : null}
@@ -190,7 +193,7 @@ function ClientExperts() {
 					onValueChange={(value) => setSort(value as typeof sort)}
 					value={sort}
 				>
-					<SelectTrigger aria-label="Sort experts" className="w-44">
+					<SelectTrigger aria-label={tr("Sort experts")} className="w-44">
 						<SelectValue />
 					</SelectTrigger>
 					<SelectContent>
@@ -239,8 +242,8 @@ function ClientExperts() {
 									</TooltipTrigger>
 									<TooltipContent>
 										{savedIds.has(expert.id)
-											? "Remove saved expert"
-											: "Save expert"}
+											? tr("Remove saved expert")
+											: tr("Save expert")}
 									</TooltipContent>
 								</Tooltip>
 							</CardAction>
@@ -273,15 +276,17 @@ function ClientExperts() {
 						<CardFooter className="justify-between gap-3 border-t-0 bg-transparent pt-0">
 							<div>
 								<p className="text-primary font-semibold">
-									{expert.services?.length ? "From " : ""}
+									{expert.services?.length ? tr("From ") : ""}
 									{formatPrice(expert.hourlyRateCents)}
 								</p>
-								<p className="text-muted-foreground text-xs">per session</p>
+								<p className="text-muted-foreground text-xs">
+									{tr("per session")}
+								</p>
 							</div>
 							<div className="flex gap-2">
 								<Button asChild size="sm" variant="outline">
 									<Link params={{ id: expert.id }} to="/experts/$id">
-										View profile
+										{tr("View profile")}
 									</Link>
 								</Button>
 								<Button asChild size="sm">
@@ -289,7 +294,7 @@ function ClientExperts() {
 										params={{ expertId: expert.id }}
 										to="/client/bookings/new/$expertId"
 									>
-										Book a time
+										{tr("Book a time")}
 									</Link>
 								</Button>
 							</div>
@@ -303,9 +308,9 @@ function ClientExperts() {
 						<EmptyMedia variant="icon">
 							<SearchIcon />
 						</EmptyMedia>
-						<EmptyTitle>No matching experts</EmptyTitle>
+						<EmptyTitle>{tr("No matching experts")}</EmptyTitle>
 						<EmptyDescription>
-							Try another name, specialty, or category.
+							{tr("Try another name, specialty, or category.")}
 						</EmptyDescription>
 					</EmptyHeader>
 				</Empty>

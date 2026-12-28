@@ -7,6 +7,7 @@ import {
 } from "@repo/contracts/marketplace";
 import { useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
+import { useText as useDashboardText } from "@/lib/language";
 import {
 	Field,
 	panel,
@@ -21,18 +22,19 @@ type Status = {
 	application: Omit<Submission, "expertId" | "name" | "createdAt"> | null;
 };
 export function ApplicationForm() {
+	const tr = useDashboardText();
 	const { data, error } = useResource<Status>("application");
-	if (!data) return <p>{error?.message ?? "Loading application…"}</p>;
+	if (!data) return <p>{error?.message ?? tr("Loading application…")}</p>;
 	const last = data.application;
 	if (last && last.state !== "changes")
 		return (
 			<div className={panel}>
 				<h2 className="font-semibold">
 					{last.state === "submitted"
-						? "Submitted for review"
+						? tr("Submitted for review")
 						: last.state === "approve"
-							? "Application approved"
-							: "Application declined"}
+							? tr("Application approved")
+							: tr("Application declined")}
 				</h2>
 				<p>{last.reason || "Check back here for a decision."}</p>
 			</div>
@@ -40,6 +42,7 @@ export function ApplicationForm() {
 	return <Apply key={last?.revision} {...data} />;
 }
 function Apply({ categories, application }: Status) {
+	const tr = useDashboardText();
 	const [form, set] = useState<Application>(
 		application?.details ?? {
 			title: "",
@@ -66,25 +69,27 @@ function Apply({ categories, application }: Status) {
 			}}
 		>
 			<h2 className="text-lg font-semibold">
-				{application ? "Changes requested" : "Apply to offer consultations"}
+				{application
+					? tr("Changes requested")
+					: tr("Apply to offer consultations")}
 			</h2>
 			{application && (
 				<p className="bg-muted rounded-lg p-3">{application.reason}</p>
 			)}
 			<Field
-				label="Professional title"
+				label={tr("Professional title")}
 				value={form.title}
 				onChange={(e) => set({ ...form, title: e.target.value })}
 			/>
 			<label>
-				Specialty
+				{tr("Specialty")}
 				<select
 					required
 					className={selectStyle}
 					value={category?.name ?? ""}
 					onChange={(e) => set({ ...form, category: e.target.value })}
 				>
-					<option value="">Choose a category</option>
+					<option value="">{tr("Choose a category")}</option>
 					{categories.map((c) => (
 						<option key={c.name}>{c.name}</option>
 					))}
@@ -92,18 +97,18 @@ function Apply({ categories, application }: Status) {
 			</label>
 			<div className="grid gap-4 sm:grid-cols-2">
 				<Field
-					label="Languages"
+					label={tr("Languages")}
 					value={form.languages}
 					onChange={(e) => set({ ...form, languages: e.target.value })}
 				/>
 				<Field
-					label="City or region"
+					label={tr("City or region")}
 					value={form.location}
 					onChange={(e) => set({ ...form, location: e.target.value })}
 				/>
 			</div>
 			<label htmlFor="bio">
-				Public bio (40–1200 characters)
+				{tr("Public bio (40–1200 characters)")}
 				<Textarea
 					id="bio"
 					required
@@ -114,14 +119,15 @@ function Apply({ categories, application }: Status) {
 				/>
 			</label>
 			<div className="bg-muted grid gap-2 rounded-lg p-4">
-				<strong>Private review · Test information only</strong>
+				<strong>{tr("Private review · Test information only")}</strong>
 				<p className="text-sm">{category?.requirement}</p>
 				<p className="text-sm">
-					Describe a fictional ID and sample qualifications. Never enter real
-					passport numbers, personal documents or private links.
+					{tr(
+						"Describe a fictional ID and sample qualifications. Never enter real passport numbers, personal documents or private links.",
+					)}
 				</p>
 				<label htmlFor="evidence">
-					Test evidence (10–800 characters)
+					{tr("Test evidence (10–800 characters)")}
 					<Textarea
 						id="evidence"
 						required
@@ -137,22 +143,25 @@ function Apply({ categories, application }: Status) {
 			)}
 			<Save
 				action={save}
-				label={application ? "Resubmit application" : "Submit application"}
+				label={
+					application ? tr("Resubmit application") : tr("Submit application")
+				}
 			/>
 		</form>
 	);
 }
 export function ReviewQueue() {
+	const tr = useDashboardText();
 	const { data, error } = useResource<{ items: Submission[] }>("reviews");
 	return (
 		<section className={panel}>
 			<h2 className="text-lg font-semibold">
-				Applications to review · {data?.items.length ?? "…"}
+				{tr("Applications to review ·")} {data?.items.length ?? "…"}
 			</h2>
 			{error && <p role="alert">{error.message}</p>}
 			{data?.items.length === 0 && (
 				<p className="text-muted-foreground text-sm">
-					No applications waiting for review.
+					{tr("No applications waiting for review.")}
 				</p>
 			)}
 			{data?.items.map((item) => (
@@ -162,6 +171,7 @@ export function ReviewQueue() {
 	);
 }
 function ReviewItem({ item }: { item: Submission }) {
+	const tr = useDashboardText();
 	const { details: d } = item;
 	const action = useSave("reviews/" + encodeURIComponent(item.expertId));
 	const [form, set] = useState({
@@ -189,7 +199,7 @@ function ReviewItem({ item }: { item: Submission }) {
 				</p>
 				<p>{d.bio}</p>
 				<div className="bg-muted rounded-lg p-4">
-					<strong>Private test evidence</strong>
+					<strong>{tr("Private test evidence")}</strong>
 					<p>{d.evidence}</p>
 				</div>
 				<label>
@@ -200,7 +210,7 @@ function ReviewItem({ item }: { item: Submission }) {
 							set({ ...form, identityChecked: e.target.checked })
 						}
 					/>{" "}
-					Identity checked
+					{tr("Identity checked")}
 				</label>
 				<label>
 					<input
@@ -210,22 +220,22 @@ function ReviewItem({ item }: { item: Submission }) {
 							set({ ...form, credentialsChecked: e.target.checked })
 						}
 					/>{" "}
-					Specialty credentials checked
+					{tr("Specialty credentials checked")}
 				</label>
 				<label>
-					Decision
+					{tr("Decision")}
 					<select
 						className={selectStyle}
 						value={form.decision}
 						onChange={(e) => set({ ...form, decision: e.target.value })}
 					>
-						<option value="changes">Request changes</option>
-						<option value="approve">Approve and publish</option>
-						<option value="reject">Reject</option>
+						<option value="changes">{tr("Request changes")}</option>
+						<option value="approve">{tr("Approve and publish")}</option>
+						<option value="reject">{tr("Reject")}</option>
 					</select>
 				</label>
 				<label htmlFor={"reason-" + item.revision}>
-					Feedback for the applicant
+					{tr("Feedback for the applicant")}
 					<Textarea
 						id={"reason-" + item.revision}
 						required
@@ -237,9 +247,13 @@ function ReviewItem({ item }: { item: Submission }) {
 				</label>
 				{form.decision === "approve" &&
 					(!form.identityChecked || !form.credentialsChecked) && (
-						<p>Complete both checks before approval.</p>
+						<p>{tr("Complete both checks before approval.")}</p>
 					)}
-				<Save action={action} label="Send decision" disabled={!valid.success} />
+				<Save
+					action={action}
+					label={tr("Send decision")}
+					disabled={!valid.success}
+				/>
 			</form>
 		</details>
 	);

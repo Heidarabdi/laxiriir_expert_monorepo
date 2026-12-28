@@ -27,6 +27,11 @@ const routes: FastifyPluginAsyncZod = async (server) => {
 		server.httpErrors.conflict(
 			"This record changed. Reload and review it again.",
 		);
+	server.get("/dashboard", async (req, reply) => {
+		if (!(await server.requireSession(req, reply, { requireVerified: true })))
+			return;
+		return (await currentPolicy(db)).policy.dashboard;
+	});
 	server.get("/settings", async (req, reply) => {
 		if (!(await server.requireSession(req, reply, admin))) return;
 		const history = await db

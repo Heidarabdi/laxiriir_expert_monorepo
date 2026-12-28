@@ -7,7 +7,6 @@ import {
 	ShieldCheckIcon,
 	UsersIcon,
 } from "lucide-react";
-
 import {
 	ActivityBarChart,
 	StatusDonutChart,
@@ -38,6 +37,7 @@ import { WorkspaceHeading } from "@/components/workspace-heading";
 import { useAdminExperts, useAdminUsers } from "@/hooks/use-auth";
 import { useAdminBookings } from "@/hooks/use-consultations";
 import { formatDate } from "@/lib/format";
+import { useText as useDashboardText } from "@/lib/language";
 
 export const Route = createFileRoute("/admin/")({
 	component: AdminRoute,
@@ -55,6 +55,7 @@ function AdminRoute() {
 }
 
 function AdminDashboard() {
+	const tr = useDashboardText();
 	const expertsQuery = useAdminExperts();
 	const usersQuery = useAdminUsers();
 	const bookingsQuery = useAdminBookings();
@@ -68,15 +69,15 @@ function AdminDashboard() {
 		(expert) => expert.expertStatus === "approved",
 	);
 	const statusData = [
-		{ label: "Pending", value: pending.length },
-		{ label: "Approved", value: approved.length },
+		{ label: tr("Pending"), value: pending.length },
+		{ label: tr("Approved"), value: approved.length },
 		{
-			label: "Rejected",
+			label: tr("Rejected"),
 			value: experts.filter((expert) => expert.expertStatus === "rejected")
 				.length,
 		},
 		{
-			label: "Suspended",
+			label: tr("Suspended"),
 			value: experts.filter((expert) => expert.expertStatus === "suspended")
 				.length,
 		},
@@ -109,27 +110,27 @@ function AdminDashboard() {
 		.reduce((total, booking) => total + booking.expert.hourlyRateCents, 0);
 	const stats = [
 		{
-			description: "All client, expert, and admin identities",
+			description: tr("All client, expert, and admin identities"),
 			icon: UsersIcon,
-			label: "Total users",
+			label: tr("Total users"),
 			value: users.length,
 		},
 		{
-			description: "Confirmed consultations still ahead",
+			description: tr("Confirmed consultations still ahead"),
 			icon: CalendarClockIcon,
-			label: "Upcoming bookings",
+			label: tr("Upcoming bookings"),
 			value: upcomingBookings.length,
 		},
 		{
-			description: "Applications requiring an admin decision",
+			description: tr("Applications requiring an admin decision"),
 			icon: ShieldAlertIcon,
-			label: "Review queue",
+			label: tr("Review queue"),
 			value: pending.length,
 		},
 		{
-			description: "Listed value of completed consultations",
+			description: tr("Listed value of completed consultations"),
 			icon: CircleDollarSignIcon,
-			label: "Completed value",
+			label: tr("Completed value"),
 			value: new Intl.NumberFormat(undefined, {
 				currency: "USD",
 				maximumFractionDigits: 0,
@@ -141,13 +142,15 @@ function AdminDashboard() {
 	return (
 		<div className="flex flex-col gap-6">
 			<WorkspaceHeading
-				description="Monitor marketplace trust and focus on the expert applications needing action."
-				eyebrow="Administration"
-				title="Platform overview"
+				description={tr(
+					"Monitor marketplace trust and focus on the expert applications needing action.",
+				)}
+				eyebrow={tr("Administration")}
+				title={tr("Platform overview")}
 			/>
 			{expertsQuery.isError ? (
 				<Alert variant="destructive">
-					<AlertTitle>Unable to load admin overview</AlertTitle>
+					<AlertTitle>{tr("Unable to load admin overview")}</AlertTitle>
 					<AlertDescription>{expertsQuery.error.message}</AlertDescription>
 				</Alert>
 			) : null}
@@ -163,7 +166,7 @@ function AdminDashboard() {
 									value
 								)}
 							</CardTitle>
-							<CardAction className="rounded-lg bg-accent p-3 text-accent-foreground">
+							<CardAction className="bg-accent text-accent-foreground rounded-lg p-3">
 								<Icon />
 							</CardAction>
 						</CardHeader>
@@ -176,26 +179,26 @@ function AdminDashboard() {
 			<div className="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(20rem,1fr)]">
 				<Card>
 					<CardHeader>
-						<CardTitle>Application volume</CardTitle>
+						<CardTitle>{tr("Application volume")}</CardTitle>
 						<CardDescription>
-							New expert identities created during the last six months.
+							{tr("New expert identities created during the last six months.")}
 						</CardDescription>
-						<CardAction className="rounded-lg bg-accent p-3 text-accent-foreground">
+						<CardAction className="bg-accent text-accent-foreground rounded-lg p-3">
 							<ChartNoAxesCombinedIcon />
 						</CardAction>
 					</CardHeader>
 					<CardContent>
 						<ActivityBarChart
 							data={applicationActivity}
-							primaryLabel="Applications"
+							primaryLabel={tr("Applications")}
 						/>
 					</CardContent>
 				</Card>
 				<Card>
 					<CardHeader>
-						<CardTitle>Expert status mix</CardTitle>
+						<CardTitle>{tr("Expert status mix")}</CardTitle>
 						<CardDescription>
-							The current moderation state of every expert account.
+							{tr("The current moderation state of every expert account.")}
 						</CardDescription>
 					</CardHeader>
 					<CardContent>
@@ -205,13 +208,15 @@ function AdminDashboard() {
 			</div>
 			<Card>
 				<CardHeader>
-					<CardTitle>Review queue</CardTitle>
+					<CardTitle>{tr("Review queue")}</CardTitle>
 					<CardDescription>
-						The newest expert applications waiting for an admin decision.
+						{tr(
+							"The newest expert applications waiting for an admin decision.",
+						)}
 					</CardDescription>
 					<CardAction>
 						<Button asChild size="sm" variant="outline">
-							<Link to="/admin/experts">Manage experts</Link>
+							<Link to="/admin/experts">{tr("Manage experts")}</Link>
 						</Button>
 					</CardAction>
 				</CardHeader>
@@ -223,9 +228,11 @@ function AdminDashboard() {
 								<EmptyMedia variant="icon">
 									<ShieldCheckIcon />
 								</EmptyMedia>
-								<EmptyTitle>Review queue is clear</EmptyTitle>
+								<EmptyTitle>{tr("Review queue is clear")}</EmptyTitle>
 								<EmptyDescription>
-									New expert applications will appear here automatically.
+									{tr(
+										"New expert applications will appear here automatically.",
+									)}
 								</EmptyDescription>
 							</EmptyHeader>
 						</Empty>
@@ -247,13 +254,13 @@ function AdminDashboard() {
 											<p className="truncate font-medium">
 												{expert.displayName}
 											</p>
-											<p className="truncate text-muted-foreground text-xs">
+											<p className="text-muted-foreground truncate text-xs">
 												{expert.email}
 											</p>
 										</div>
 									</div>
 									<div className="flex items-center gap-3">
-										<Badge variant="secondary">Pending review</Badge>
+										<Badge variant="secondary">{tr("Pending review")}</Badge>
 										<span className="text-muted-foreground text-xs">
 											{formatDate(expert.createdAt)}
 										</span>

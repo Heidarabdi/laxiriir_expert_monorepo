@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useCurrentUser } from "@/hooks/use-auth";
 import { API_BASE_URL } from "@/lib/api";
+import { useText as useDashboardText } from "@/lib/language";
 
 export async function request<T>(
 	path: string,
@@ -53,10 +54,11 @@ export function Save({
 	label: string;
 	disabled?: boolean;
 }) {
+	const tr = useDashboardText();
 	return (
 		<div className="flex flex-wrap items-center gap-3">
 			<Button type="submit" disabled={disabled || action.isPending}>
-				{action.isPending ? "Saving…" : label}
+				{action.isPending ? tr("Saving…") : label}
 			</Button>
 			{action.error && (
 				<p role="alert" className="text-destructive">

@@ -60,6 +60,7 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { useCurrentUser, useSignOut } from "@/hooks/use-auth";
 import { LanguageSwitch, useText } from "@/lib/language";
+import { InboxBell, useDashboard } from "./marketplace/dashboard";
 
 interface NavigationItem {
 	icon: typeof LayoutDashboardIcon;
@@ -192,6 +193,7 @@ function isCurrentPath(pathname: string, target: string) {
 
 export function PageShell({ children }: { children: React.ReactNode }) {
 	const t = useText();
+	const { compact } = useDashboard();
 	const navigate = useNavigate();
 	const { setTheme, theme } = useTheme();
 	const pathname = useRouterState({
@@ -386,9 +388,15 @@ export function PageShell({ children }: { children: React.ReactNode }) {
 					<p className="min-w-0 flex-1 truncate text-sm font-medium">
 						{t(currentLabel)}
 					</p>
+					{user && <InboxBell key={user.userId} role={user.primaryRole} />}
 					<LanguageSwitch />
 				</header>
-				<div className="flex min-w-0 flex-1 flex-col p-3 pt-7 sm:p-5 lg:p-8">
+				<div
+					className={
+						"dashboard-content flex min-w-0 flex-1 flex-col" +
+						(compact ? "p-3 [&>div]:gap-3" : "p-4 sm:p-5 lg:p-8")
+					}
+				>
 					{children}
 				</div>
 			</SidebarInset>

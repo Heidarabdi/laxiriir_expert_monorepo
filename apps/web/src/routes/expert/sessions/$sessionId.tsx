@@ -6,7 +6,6 @@ import {
 	UserRoundIcon,
 } from "lucide-react";
 import { ConsultationRoom } from "@/components/marketplace/room";
-
 import { PageShell } from "@/components/page-shell";
 import { ProtectedPage } from "@/components/protected-page";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -23,6 +22,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { WorkspaceHeading } from "@/components/workspace-heading";
 import { useExpertBookings } from "@/hooks/use-consultations";
 import { formatDate, formatTimeRange } from "@/lib/format";
+import { useText as useDashboardText } from "@/lib/language";
 
 export const Route = createFileRoute("/expert/sessions/$sessionId")({
 	component: ExpertSessionDetailRoute,
@@ -40,6 +40,7 @@ function ExpertSessionDetailRoute() {
 }
 
 function ExpertSessionDetail() {
+	const tr = useDashboardText();
 	const { sessionId } = Route.useParams();
 	const upcomingQuery = useExpertBookings("upcoming");
 	const pastQuery = useExpertBookings("past");
@@ -55,27 +56,29 @@ function ExpertSessionDetail() {
 				<Button asChild className="mb-4" size="sm" variant="ghost">
 					<Link to="/expert/sessions">
 						<ArrowLeftIcon data-icon="inline-start" />
-						Back to sessions
+						{tr("Back to sessions")}
 					</Link>
 				</Button>
 				<WorkspaceHeading
-					description="Review the client, schedule, and current consultation state."
-					eyebrow="Consultation"
-					title="Session details"
+					description={tr(
+						"Review the client, schedule, and current consultation state.",
+					)}
+					eyebrow={tr("Consultation")}
+					title={tr("Session details")}
 				/>
 			</div>
 			{error ? (
 				<Alert variant="destructive">
-					<AlertTitle>Unable to load session</AlertTitle>
+					<AlertTitle>{tr("Unable to load session")}</AlertTitle>
 					<AlertDescription>{error.message}</AlertDescription>
 				</Alert>
 			) : null}
 			{loading ? <Skeleton className="h-96" /> : null}
 			{!loading && !booking ? (
 				<Alert variant="destructive">
-					<AlertTitle>Session not found</AlertTitle>
+					<AlertTitle>{tr("Session not found")}</AlertTitle>
 					<AlertDescription>
-						This booking is not part of your consultation history.
+						{tr("This booking is not part of your consultation history.")}
 					</AlertDescription>
 				</Alert>
 			) : null}
@@ -84,24 +87,28 @@ function ExpertSessionDetail() {
 					<Card>
 						<CardHeader>
 							<CardTitle>
-								{booking.client.displayName ?? "Client consultation"}
+								{booking.client.displayName ?? tr("Client consultation")}
 							</CardTitle>
-							<CardDescription>Booking ID {booking.id}</CardDescription>
+							<CardDescription>
+								{tr("Booking ID")} {booking.id}
+							</CardDescription>
 						</CardHeader>
 						<CardContent className="grid gap-4 sm:grid-cols-2">
 							<div className="bg-muted flex gap-3 rounded-xl p-4">
 								<UserRoundIcon className="text-primary" />
 								<div>
-									<p className="text-muted-foreground text-xs">Client</p>
+									<p className="text-muted-foreground text-xs">
+										{tr("Client")}
+									</p>
 									<p className="font-medium">
-										{booking.client.displayName ?? "Client"}
+										{booking.client.displayName ?? tr("Client")}
 									</p>
 								</div>
 							</div>
 							<div className="bg-muted flex gap-3 rounded-xl p-4">
 								<CalendarDaysIcon className="text-primary" />
 								<div>
-									<p className="text-muted-foreground text-xs">Date</p>
+									<p className="text-muted-foreground text-xs">{tr("Date")}</p>
 									<p className="font-medium">
 										{formatDate(booking.startsAt, "full")}
 									</p>
@@ -110,21 +117,21 @@ function ExpertSessionDetail() {
 							<div className="bg-muted flex gap-3 rounded-xl p-4">
 								<ClockIcon className="text-primary" />
 								<div>
-									<p className="text-muted-foreground text-xs">Time</p>
+									<p className="text-muted-foreground text-xs">{tr("Time")}</p>
 									<p className="font-medium">
 										{formatTimeRange(booking.startsAt, booking.endsAt)}
 									</p>
 								</div>
 							</div>
 							<div className="bg-muted rounded-xl p-4">
-								<p className="text-muted-foreground text-xs">Status</p>
+								<p className="text-muted-foreground text-xs">{tr("Status")}</p>
 								<Badge
 									className="mt-2"
 									variant={
 										booking.status === "confirmed" ? "default" : "outline"
 									}
 								>
-									{booking.status}
+									{tr(booking.status)}
 								</Badge>
 							</div>
 						</CardContent>

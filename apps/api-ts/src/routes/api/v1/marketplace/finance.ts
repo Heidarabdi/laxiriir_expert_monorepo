@@ -8,6 +8,7 @@ import {
 } from "@repo/contracts/finance";
 import { and, asc, eq, gt, sql } from "drizzle-orm";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
+import { changed } from "../../../../alerts.ts";
 import {
 	availabilitySlots,
 	bookings,
@@ -103,7 +104,8 @@ const finance: FastifyPluginAsyncZod = async (server) => {
 					"Action unavailable or already recorded. Refresh and check the latest status.",
 				);
 			const invalid = (s: string) => server.httpErrors.badRequest(s);
-			return db.transaction(async (tx) => {
+			const notify: string[] = [];
+			const result = await db.transaction(async (tx) => {
 				// Serialize balance checks and postings for the manual review queue.
 				await tx.execute(sql`select pg_advisory_xact_lock(987125)`);
 				const [booking] = await tx
@@ -259,6 +261,7 @@ const finance: FastifyPluginAsyncZod = async (server) => {
 					: [item?.events[0].actor ?? actor.id];
 				for (const userId of recipients) {
 					if (userId === actor.id) continue;
+					notify.push(userId);
 					await tx.insert(notifications).values({
 						id: randomUUID(),
 						userId,
@@ -273,6 +276,8 @@ const finance: FastifyPluginAsyncZod = async (server) => {
 				}
 				return { id: posted.id };
 			});
+			changed(db, ...notify);
+			return result;
 		},
 	);
 };

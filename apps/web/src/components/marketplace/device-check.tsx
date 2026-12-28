@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useText as useDashboardText } from "@/lib/language";
 
 export function DeviceCheck({
 	video,
@@ -8,6 +9,7 @@ export function DeviceCheck({
 	video: boolean;
 	height: number;
 }) {
+	const tr = useDashboardText();
 	const [testing, start] = useState(false);
 	const [error, setError] = useState("");
 	const [level, setLevel] = useState(0);
@@ -50,7 +52,9 @@ export function DeviceCheck({
 			} catch {
 				if (!disposed) {
 					setError(
-						"Device access failed. Check browser permissions, or join with chat only.",
+						tr(
+							"Device access failed. Check browser permissions, or join with chat only.",
+						),
 					);
 					start(false);
 				}
@@ -65,7 +69,7 @@ export function DeviceCheck({
 	return (
 		<div className="bg-muted grid gap-2 rounded-lg p-3">
 			<p className="text-sm">
-				Private device check · Nothing is shared during this test.
+				{tr("Private device check · Nothing is shared during this test.")}
 			</p>
 			{testing && (
 				<>
@@ -81,7 +85,7 @@ export function DeviceCheck({
 						</video>
 					)}
 					<label className="grid gap-1 text-sm">
-						Speak to test your microphone
+						{tr("Speak to test your microphone")}
 						<meter className="w-full" min={0} max={100} value={level} />
 					</label>
 				</>
@@ -96,10 +100,10 @@ export function DeviceCheck({
 				}}
 			>
 				{testing
-					? "Stop device check"
+					? tr("Stop device check")
 					: video
-						? "Test camera and microphone"
-						: "Test microphone"}
+						? tr("Test camera and microphone")
+						: tr("Test microphone")}
 			</Button>
 			{error && <p role="alert">{error}</p>}
 		</div>

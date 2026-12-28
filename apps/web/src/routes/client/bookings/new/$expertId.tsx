@@ -41,7 +41,7 @@ import {
 	formatTimeRange,
 	messageFrom,
 } from "@/lib/format";
-import { useText } from "@/lib/language";
+import { useText as useDashboardText, useText } from "@/lib/language";
 
 export const Route = createFileRoute("/client/bookings/new/$expertId")({
 	validateSearch: (search: Record<string, unknown>): { slotId?: number } => {
@@ -69,6 +69,7 @@ function NewBookingRoute() {
 }
 
 function NewBookingPage() {
+	const tr = useDashboardText();
 	const t = useText();
 	const { expertId } = Route.useParams();
 	const { slotId } = Route.useSearch();
@@ -171,7 +172,7 @@ function NewBookingPage() {
 				<Alert variant="destructive">
 					<AlertTitle>{t("Unable to create this booking")}</AlertTitle>
 					<AlertDescription>
-						{messageFrom(error, "Please try again.")}
+						{messageFrom(error, tr("Please try again."))}
 					</AlertDescription>
 				</Alert>
 			) : null}

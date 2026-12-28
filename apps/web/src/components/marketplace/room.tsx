@@ -13,6 +13,7 @@ import {
 	useMarkConversationRead,
 	useSendMessage,
 } from "@/hooks/use-workspace";
+import { useText as useDashboardText } from "@/lib/language";
 import { Call } from "./call";
 import { DeviceCheck } from "./device-check";
 import { panel, request, selectStyle } from "./shared";
@@ -27,6 +28,7 @@ function Chat({
 	live: ReturnType<typeof useLiveRoom>;
 	rules: RoomView["communication"];
 }) {
+	const tr = useDashboardText();
 	const { data: user } = useCurrentUser();
 	const { mutate: mark } = useMarkConversationRead();
 	const { emit, connected } = live;
@@ -78,11 +80,11 @@ function Chat({
 	return (
 		<div className="grid min-w-0 gap-3">
 			<h3 className="font-medium">
-				Session chat · {connected ? "Live" : "Polling"}
+				{tr("Session chat ·")} {connected ? tr("Live") : tr("Polling")}
 			</h3>
 			{rules.typing && live.typing && (
 				<p aria-live="polite" className="text-sm">
-					Typing…
+					{tr("Typing…")}
 				</p>
 			)}
 			<div
@@ -92,7 +94,7 @@ function Chat({
 			>
 				{!count && (
 					<p className="text-sm">
-						Messages here also appear in your booking conversation.
+						{tr("Messages here also appear in your booking conversation.")}
 					</p>
 				)}
 				{data?.messages.map((m) => (
@@ -110,10 +112,10 @@ function Chat({
 							{rules.receipts &&
 								m.senderUserId === user?.userId &&
 								(m.readAt
-									? " · Read"
+									? " · " + tr("Read")
 									: live.delivered.has(m.id)
-										? " · Delivered"
-										: " · Sent")}
+										? " · " + tr("Delivered")
+										: " · " + tr("Sent"))}
 						</small>
 					</div>
 				))}
@@ -141,7 +143,7 @@ function Chat({
 				}}
 			>
 				<Textarea
-					aria-label="Session message"
+					aria-label={tr("Session message")}
 					readOnly={send.isPending}
 					maxLength={4000}
 					required
@@ -151,18 +153,21 @@ function Chat({
 						set(e.target.value);
 						live.type(!!e.target.value);
 					}}
-					placeholder="Write a message"
+					placeholder={tr("Write a message")}
 				/>
-				<Button disabled={send.isPending || !body.trim()}>Send message</Button>
+				<Button disabled={send.isPending || !body.trim()}>
+					{tr("Send message")}
+				</Button>
 			</form>
 			{(send.error || error) && (
-				<p role="alert">Unable to sync chat. Check your connection.</p>
+				<p role="alert">{tr("Unable to sync chat. Check your connection.")}</p>
 			)}
 		</div>
 	);
 }
 
 export function ConsultationRoom({ id }: { id: string }) {
+	const tr = useDashboardText();
 	const cache = useQueryClient();
 	const [view, set] = useState<RoomView>();
 	const [joined, join] = useState(false);
@@ -197,7 +202,9 @@ export function ConsultationRoom({ id }: { id: string }) {
 					void cache.invalidateQueries();
 			} catch (e) {
 				if (n === sequence.current) {
-					fail(e instanceof Error ? e.message : "Could not reach the room.");
+					fail(
+						e instanceof Error ? e.message : tr("Could not reach the room."),
+					);
 					if (command.action === "leave") join(false);
 					if (silent) retry((n) => n + 1);
 				}
@@ -257,10 +264,10 @@ export function ConsultationRoom({ id }: { id: string }) {
 		<section className={panel}>
 			<div className="flex flex-wrap items-center justify-between gap-2">
 				<h2 className="text-lg font-semibold">
-					{view?.format ?? "Consultation"} room
+					{tr(view?.format ?? "Consultation")} {tr("room")}
 				</h2>
 				<span className="bg-muted rounded-full px-3 py-1 text-sm">
-					{view?.phase ?? "Connecting…"}
+					{tr(view?.phase ?? "Connecting…")}
 				</span>
 			</div>
 			{error && (
@@ -270,7 +277,7 @@ export function ConsultationRoom({ id }: { id: string }) {
 						variant="outline"
 						onClick={() => void update({ action: "status" })}
 					>
-						Refresh
+						{tr("Refresh")}
 					</Button>
 				</div>
 			)}
@@ -287,15 +294,16 @@ export function ConsultationRoom({ id }: { id: string }) {
 				)}
 			{view?.phase === "Scheduled" && (
 				<p>
-					Opens at {new Date(view.start).toLocaleString()} in your time zone.
+					{tr("Opens at")} {new Date(view.start).toLocaleString()}{" "}
+					{tr("in your time zone.")}
 				</p>
 			)}
 			{view?.phase === "Payment required" && (
 				<p>
 					{view.side === "client"
-						? "Submit your simulated payment below. "
+						? tr("Submit your simulated payment below. ")
 						: ""}
-					The room opens after payment approval at the scheduled time.
+					{tr("The room opens after payment approval at the scheduled time.")}
 				</p>
 			)}
 			{view?.phase === "Live" && (
@@ -303,9 +311,9 @@ export function ConsultationRoom({ id }: { id: string }) {
 					<p className="text-sm">
 						{view.communication.presence &&
 							((live.connected ? live.online : view.peerOnline)
-								? "Other participant present"
-								: "Waiting for the other participant")}{" "}
-						· {Math.ceil((view.end - view.now) / 60000)} min remaining
+								? tr("Other participant present")
+								: tr("Waiting for the other participant"))}{" "}
+						· {Math.ceil((view.end - view.now) / 60000)} {tr("min remaining")}
 					</p>
 					{joined ? (
 						<>
@@ -335,7 +343,7 @@ export function ConsultationRoom({ id }: { id: string }) {
 									void update({ action: "leave" });
 								}}
 							>
-								Leave room
+								{tr("Leave room")}
 							</Button>
 						</>
 					) : (
@@ -343,7 +351,7 @@ export function ConsultationRoom({ id }: { id: string }) {
 							disabled={pending}
 							onClick={() => void update({ action: "join" })}
 						>
-							Join consultation
+							{tr("Join consultation")}
 						</Button>
 					)}
 				</>
@@ -360,19 +368,21 @@ export function ConsultationRoom({ id }: { id: string }) {
 							disabled={pending}
 							onClick={() => void update({ action: "confirm" })}
 						>
-							Confirm consultation completed
+							{tr("Confirm consultation completed")}
 						</Button>
 					) : (
 						<p>
 							{view.confirmed
-								? "Waiting for the other participant to confirm."
-								: "Attendance incomplete. Contact support or raise a dispute."}
+								? tr("Waiting for the other participant to confirm.")
+								: tr(
+										"Attendance incomplete. Contact support or raise a dispute.",
+									)}
 						</p>
 					)}
 				</>
 			)}
 			{view?.phase === "In review" && (
-				<p>Settlement is on hold while an admin reviews the dispute.</p>
+				<p>{tr("Settlement is on hold while an admin reviews the dispute.")}</p>
 			)}
 			{view?.canReview && (
 				<form
@@ -390,7 +400,7 @@ export function ConsultationRoom({ id }: { id: string }) {
 					}}
 				>
 					<label>
-						Rate your consultation
+						{tr("Rate your consultation")}
 						<select
 							name="rating"
 							required
@@ -398,7 +408,7 @@ export function ConsultationRoom({ id }: { id: string }) {
 							className={selectStyle}
 						>
 							<option value="" disabled>
-								Choose a rating
+								{tr("Choose a rating")}
 							</option>
 							{[5, 4, 3, 2, 1].map((n) => (
 								<option key={n} value={n}>
@@ -412,14 +422,16 @@ export function ConsultationRoom({ id }: { id: string }) {
 						minLength={3}
 						maxLength={500}
 						name="comment"
-						aria-label="Public review"
-						placeholder="Public review · Leave out names and private details"
+						aria-label={tr("Public review")}
+						placeholder={tr(
+							"Public review · Leave out names and private details",
+						)}
 					/>
-					<Button disabled={pending}>Publish review</Button>
+					<Button disabled={pending}>{tr("Publish review")}</Button>
 				</form>
 			)}
 			{view?.reviewed && view.side === "client" && (
-				<p>Thanks for reviewing this consultation.</p>
+				<p>{tr("Thanks for reviewing this consultation.")}</p>
 			)}
 		</section>
 	);

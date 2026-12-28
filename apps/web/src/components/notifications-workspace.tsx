@@ -1,6 +1,5 @@
 import { BellIcon, CheckCheckIcon, CheckIcon } from "lucide-react";
 import { toast } from "sonner";
-
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -27,6 +26,11 @@ import {
 	useNotifications,
 } from "@/hooks/use-engagements";
 import { messageFrom } from "@/lib/format";
+import {
+	useText as useDashboardText,
+	useLanguage,
+	useText,
+} from "@/lib/language";
 
 const utcDateFormatter = new Intl.DateTimeFormat("en", {
 	dateStyle: "medium",
@@ -39,6 +43,9 @@ export function NotificationsWorkspace({
 }: {
 	description: string;
 }) {
+	const tr = useDashboardText();
+	const language = useLanguage();
+	const translate = useText();
 	const notificationsQuery = useNotifications();
 	const markReadMutation = useMarkNotificationRead();
 	const markAllMutation = useMarkAllNotificationsRead();
@@ -49,16 +56,18 @@ export function NotificationsWorkspace({
 		try {
 			await markReadMutation.mutateAsync(notificationId);
 		} catch (error) {
-			toast.error(messageFrom(error, "Unable to update this notification."));
+			toast.error(
+				messageFrom(error, tr("Unable to update this notification.")),
+			);
 		}
 	}
 
 	async function markAllRead() {
 		try {
 			await markAllMutation.mutateAsync();
-			toast.success("All notifications marked as read.");
+			toast.success(tr("All notifications marked as read."));
 		} catch (error) {
-			toast.error(messageFrom(error, "Unable to update notifications."));
+			toast.error(messageFrom(error, tr("Unable to update notifications.")));
 		}
 	}
 
@@ -72,19 +81,19 @@ export function NotificationsWorkspace({
 						variant="outline"
 					>
 						<CheckCheckIcon data-icon="inline-start" />
-						Mark all read
+						{tr("Mark all read")}
 					</Button>
 				}
 				description={description}
-				eyebrow="Account"
-				title="Notifications"
+				eyebrow={tr("Account")}
+				title={tr("Notifications")}
 			/>
 
 			{notificationsQuery.error ? (
 				<Alert variant="destructive">
-					<AlertTitle>Unable to load notifications</AlertTitle>
+					<AlertTitle>{tr("Unable to load notifications")}</AlertTitle>
 					<AlertDescription>
-						{messageFrom(notificationsQuery.error, "Please try again.")}
+						{messageFrom(notificationsQuery.error, tr("Please try again."))}
 					</AlertDescription>
 				</Alert>
 			) : null}
@@ -108,7 +117,7 @@ export function NotificationsWorkspace({
 							size="sm"
 						>
 							<CardHeader>
-								<CardTitle>{notification.title}</CardTitle>
+								<CardTitle>{translate(notification.title)}</CardTitle>
 								<CardDescription>
 									<time dateTime={notification.createdAt}>
 										{utcDateFormatter.format(new Date(notification.createdAt))}{" "}
@@ -117,18 +126,23 @@ export function NotificationsWorkspace({
 								</CardDescription>
 								<CardAction>
 									<Badge variant={notification.readAt ? "outline" : "default"}>
-										{notification.readAt ? "Read" : "New"}
+										{notification.readAt ? tr("Read") : tr("New")}
 									</Badge>
 								</CardAction>
 							</CardHeader>
 							<CardContent className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-								<p className="max-w-3xl text-muted-foreground text-sm">
-									{notification.message}
+								<p className="text-muted-foreground max-w-3xl text-sm">
+									{notification.id.startsWith("reminder:")
+										? new Date(notification.message).toLocaleString(language, {
+												dateStyle: "full",
+												timeStyle: "short",
+											})
+										: translate(notification.message)}
 								</p>
 								<div className="flex shrink-0 gap-2">
 									{notification.href ? (
 										<Button asChild size="sm" variant="outline">
-											<a href={notification.href}>View details</a>
+											<a href={notification.href}>{tr("View details")}</a>
 										</Button>
 									) : null}
 									{!notification.readAt ? (
@@ -138,7 +152,7 @@ export function NotificationsWorkspace({
 											size="sm"
 										>
 											<CheckIcon data-icon="inline-start" />
-											Mark read
+											{tr("Mark read")}
 										</Button>
 									) : null}
 								</div>
@@ -149,15 +163,16 @@ export function NotificationsWorkspace({
 			) : null}
 
 			{!notificationsQuery.isPending && notifications.length === 0 ? (
-				<Empty className="border bg-card">
+				<Empty className="bg-card border">
 					<EmptyHeader>
 						<EmptyMedia variant="icon">
 							<BellIcon />
 						</EmptyMedia>
-						<EmptyTitle>You are all caught up</EmptyTitle>
+						<EmptyTitle>{tr("You are all caught up")}</EmptyTitle>
 						<EmptyDescription>
-							Booking confirmations, cancellations, and reschedules will appear
-							here.
+							{tr(
+								"Booking confirmations, cancellations, and reschedules will appear here.",
+							)}
 						</EmptyDescription>
 					</EmptyHeader>
 				</Empty>

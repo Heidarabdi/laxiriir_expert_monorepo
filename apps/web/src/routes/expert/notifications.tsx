@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-
 import { NotificationsWorkspace } from "@/components/notifications-workspace";
 import { PageShell } from "@/components/page-shell";
 import { ProtectedPage } from "@/components/protected-page";
+import { useText as useDashboardText } from "@/lib/language";
 
 export const Route = createFileRoute("/expert/notifications")({
 	component: ExpertNotificationsRoute,
@@ -12,10 +12,15 @@ export const Route = createFileRoute("/expert/notifications")({
 });
 
 function ExpertNotificationsRoute() {
+	const tr = useDashboardText();
 	return (
 		<ProtectedPage requireApprovedExpert roles={["expert"]}>
 			<PageShell>
-				<NotificationsWorkspace description="New bookings and client schedule changes appear here as they happen." />
+				<NotificationsWorkspace
+					description={tr(
+						"New bookings and client schedule changes appear here as they happen.",
+					)}
+				/>
 			</PageShell>
 		</ProtectedPage>
 	);

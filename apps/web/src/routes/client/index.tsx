@@ -6,7 +6,6 @@ import {
 	SearchIcon,
 	WalletCardsIcon,
 } from "lucide-react";
-
 import { ActivityBarChart } from "@/components/dashboard-charts";
 import { PageShell } from "@/components/page-shell";
 import { ProtectedPage } from "@/components/protected-page";
@@ -34,6 +33,7 @@ import { WorkspaceHeading } from "@/components/workspace-heading";
 import { useCurrentUser } from "@/hooks/use-auth";
 import { useClientBookings, useExperts } from "@/hooks/use-consultations";
 import { formatDate, formatTime } from "@/lib/format";
+import { useText as useDashboardText } from "@/lib/language";
 
 export const Route = createFileRoute("/client/")({
 	component: ClientDashboardRoute,
@@ -51,6 +51,7 @@ function ClientDashboardRoute() {
 }
 
 function ClientDashboard() {
+	const tr = useDashboardText();
 	const { data: user } = useCurrentUser();
 	const bookingsQuery = useClientBookings();
 	const expertsQuery = useExperts();
@@ -84,12 +85,16 @@ function ClientDashboard() {
 	});
 	const error = bookingsQuery.error ?? expertsQuery.error;
 	const stats = [
-		{ icon: CalendarDaysIcon, label: "All bookings", value: bookings.length },
-		{ icon: ClockIcon, label: "Upcoming", value: upcoming.length },
-		{ icon: CheckCircle2Icon, label: "Completed", value: completed.length },
+		{
+			icon: CalendarDaysIcon,
+			label: tr("All bookings"),
+			value: bookings.length,
+		},
+		{ icon: ClockIcon, label: tr("Upcoming"), value: upcoming.length },
+		{ icon: CheckCircle2Icon, label: tr("Completed"), value: completed.length },
 		{
 			icon: WalletCardsIcon,
-			label: "Committed spend",
+			label: tr("Committed spend"),
 			value: new Intl.NumberFormat(undefined, {
 				currency: "USD",
 				maximumFractionDigits: 0,
@@ -102,20 +107,22 @@ function ClientDashboard() {
 		<div className="flex flex-col gap-6">
 			<div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
 				<WorkspaceHeading
-					description="Review your sessions and book time with an expert from one workspace."
-					eyebrow="Client dashboard"
-					title={`Welcome back, ${user?.displayName ?? "Client"}`}
+					description={tr(
+						"Review your sessions and book time with an expert from one workspace.",
+					)}
+					eyebrow={tr("Client dashboard")}
+					title={`${tr("Welcome back")}, ${user?.displayName ?? tr("Client")}`}
 				/>
 				<Button asChild>
 					<Link to="/client/experts">
 						<SearchIcon data-icon="inline-start" />
-						Find an expert
+						{tr("Find an expert")}
 					</Link>
 				</Button>
 			</div>
 			{error ? (
 				<Alert variant="destructive">
-					<AlertTitle>Unable to load the dashboard</AlertTitle>
+					<AlertTitle>{tr("Unable to load the dashboard")}</AlertTitle>
 					<AlertDescription>{error.message}</AlertDescription>
 				</Alert>
 			) : null}
@@ -124,11 +131,11 @@ function ClientDashboard() {
 					<Card className="shadow-sm" key={label}>
 						<CardHeader>
 							<CardDescription>{label}</CardDescription>
-							<CardTitle className="font-semibold text-3xl tabular-nums">
+							<CardTitle className="text-3xl font-semibold tabular-nums">
 								{value}
 							</CardTitle>
 							<CardAction>
-								<span className="flex size-10 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+								<span className="bg-accent text-accent-foreground flex size-10 items-center justify-center rounded-lg">
 									<Icon className="size-4" />
 								</span>
 							</CardAction>
@@ -139,31 +146,31 @@ function ClientDashboard() {
 			<div className="grid gap-6 xl:grid-cols-[minmax(0,1.7fr)_minmax(18rem,1fr)]">
 				<Card>
 					<CardHeader>
-						<CardTitle>Consultation activity</CardTitle>
+						<CardTitle>{tr("Consultation activity")}</CardTitle>
 						<CardDescription>
-							Completed sessions across the last six months.
+							{tr("Completed sessions across the last six months.")}
 						</CardDescription>
 						<CardAction>
 							<Button asChild size="sm" variant="ghost">
-								<Link to="/client/insights">Open insights</Link>
+								<Link to="/client/insights">{tr("Open insights")}</Link>
 							</Button>
 						</CardAction>
 					</CardHeader>
 					<CardContent>
-						<ActivityBarChart data={activity} primaryLabel="Sessions" />
+						<ActivityBarChart data={activity} primaryLabel={tr("Sessions")} />
 					</CardContent>
 				</Card>
 				<Card>
 					<CardHeader>
-						<CardTitle>Recommended experts</CardTitle>
+						<CardTitle>{tr("Recommended experts")}</CardTitle>
 						<CardDescription>
-							Active specialists you can book now.
+							{tr("Active specialists you can book now.")}
 						</CardDescription>
 					</CardHeader>
 					<CardContent className="flex flex-col gap-2">
 						{experts.slice(0, 3).map((expert) => (
 							<Link
-								className="flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
+								className="hover:bg-muted focus-visible:ring-ring/40 flex items-center gap-3 rounded-xl p-2 transition-colors focus-visible:ring-3 focus-visible:outline-none"
 								key={expert.id}
 								params={{ id: expert.id }}
 								to="/experts/$id"
@@ -178,14 +185,14 @@ function ClientDashboard() {
 									</AvatarFallback>
 								</Avatar>
 								<div className="min-w-0 flex-1">
-									<p className="truncate font-medium text-sm">
+									<p className="truncate text-sm font-medium">
 										{expert.displayName}
 									</p>
-									<p className="truncate text-muted-foreground text-xs">
+									<p className="text-muted-foreground truncate text-xs">
 										{expert.title}
 									</p>
 								</div>
-								<span className="font-medium text-xs">
+								<span className="text-xs font-medium">
 									${expert.hourlyRateCents / 100}
 								</span>
 							</Link>
@@ -193,7 +200,7 @@ function ClientDashboard() {
 						<Button asChild className="mt-2" variant="outline">
 							<Link to="/client/experts">
 								<SearchIcon data-icon="inline-start" />
-								Browse all experts
+								{tr("Browse all experts")}
 							</Link>
 						</Button>
 					</CardContent>
@@ -201,13 +208,13 @@ function ClientDashboard() {
 			</div>
 			<Card>
 				<CardHeader>
-					<CardTitle>Upcoming sessions</CardTitle>
+					<CardTitle>{tr("Upcoming sessions")}</CardTitle>
 					<CardDescription>
-						Your confirmed consultation schedule.
+						{tr("Your confirmed consultation schedule.")}
 					</CardDescription>
 					<CardAction>
 						<Button asChild size="sm" variant="outline">
-							<Link to="/client/bookings">View all</Link>
+							<Link to="/client/bookings">{tr("View all")}</Link>
 						</Button>
 					</CardAction>
 				</CardHeader>
@@ -224,21 +231,23 @@ function ClientDashboard() {
 								<EmptyMedia variant="icon">
 									<CalendarDaysIcon />
 								</EmptyMedia>
-								<EmptyTitle>No upcoming sessions</EmptyTitle>
+								<EmptyTitle>{tr("No upcoming sessions")}</EmptyTitle>
 								<EmptyDescription>
-									Choose an available expert to create your first booking.
+									{tr(
+										"Choose an available expert to create your first booking.",
+									)}
 								</EmptyDescription>
 							</EmptyHeader>
 							<EmptyContent>
 								<Button asChild>
-									<Link to="/client/experts">Browse experts</Link>
+									<Link to="/client/experts">{tr("Browse experts")}</Link>
 								</Button>
 							</EmptyContent>
 						</Empty>
 					) : null}
 					{upcoming.slice(0, 3).map((booking) => (
 						<article
-							className="flex flex-col justify-between gap-4 rounded-xl bg-muted p-4 sm:flex-row sm:items-center"
+							className="bg-muted flex flex-col justify-between gap-4 rounded-xl p-4 sm:flex-row sm:items-center"
 							key={booking.id}
 						>
 							<div className="flex items-center gap-3">
@@ -259,7 +268,7 @@ function ClientDashboard() {
 								</div>
 							</div>
 							<div className="sm:text-right">
-								<p className="font-medium text-sm">
+								<p className="text-sm font-medium">
 									{formatDate(booking.startsAt)}
 								</p>
 								<p className="text-muted-foreground text-xs">

@@ -1,4 +1,5 @@
 import type { Communication } from "@repo/contracts/room";
+import { useText as useDashboardText } from "@/lib/language";
 import { Field, selectStyle } from "./shared";
 
 const switches = {
@@ -22,13 +23,14 @@ export function CommunicationSettings({
 	ready: boolean;
 	change: (r: Communication) => void;
 }) {
+	const tr = useDashboardText();
 	return (
 		<fieldset className="grid min-w-0 gap-4 border-y py-5 sm:grid-cols-2">
-			<legend className="font-semibold">Consultation rooms</legend>
+			<legend className="font-semibold">{tr("Consultation rooms")}</legend>
 			<p className="text-muted-foreground col-span-full text-sm">
-				Changes apply to live rooms on the next refresh. Chat stays available
-				when calls are off. When sockets are unavailable, chat and signaling use
-				polling.
+				{tr(
+					"Changes apply to live rooms on the next refresh. Chat stays available when calls are off. When sockets are unavailable, chat and signaling use polling.",
+				)}
 			</p>
 			{(Object.keys(switches) as (keyof typeof switches)[]).map((k) => (
 				<label key={k} className="flex items-center gap-2 text-sm">
@@ -39,17 +41,18 @@ export function CommunicationSettings({
 						disabled={k === "turn" && !ready && !rules.turn}
 						onChange={(e) => change({ ...rules, [k]: e.target.checked })}
 					/>
-					{switches[k]}
+					{tr(switches[k])}
 				</label>
 			))}
 			{!ready && (
 				<p className="bg-muted col-span-full rounded-lg p-3 text-sm">
-					TURN is locked off. Server authorization and relay credentials are
-					required before enabling billable traffic.
+					{tr(
+						"TURN is locked off. Server authorization and relay credentials are required before enabling billable traffic.",
+					)}
 				</p>
 			)}
 			<Field
-				label="Fallback chat interval (seconds)"
+				label={tr("Fallback chat interval (seconds)")}
 				type="number"
 				min={3}
 				max={60}
@@ -59,7 +62,7 @@ export function CommunicationSettings({
 				}
 			/>
 			<Field
-				label="Reconnect attempts"
+				label={tr("Reconnect attempts")}
 				type="number"
 				min={1}
 				max={12}
@@ -67,7 +70,7 @@ export function CommunicationSettings({
 				onChange={(e) => change({ ...rules, retries: e.target.valueAsNumber })}
 			/>
 			<Field
-				label="Audio fallback at packet loss (%)"
+				label={tr("Audio fallback at packet loss (%)")}
 				type="number"
 				min={1}
 				max={50}
@@ -77,7 +80,7 @@ export function CommunicationSettings({
 				}
 			/>
 			<label className="text-sm">
-				Preferred camera resolution
+				{tr("Preferred camera resolution")}
 				<select
 					className={selectStyle}
 					value={rules.videoHeight}

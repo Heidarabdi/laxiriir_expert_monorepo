@@ -9,6 +9,7 @@ import {
 import { asc, eq } from "drizzle-orm";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
+import { changed } from "../../../../alerts.ts";
 import { bookings } from "../../../../db/consultation-schema.ts";
 import { notifications } from "../../../../db/engagement-schema.ts";
 import { financeEntries } from "../../../../db/finance-schema.ts";
@@ -50,7 +51,8 @@ const rooms: FastifyPluginAsyncZod = async (server) => {
 			const command = req.body;
 			const side: Side = actor.role === "expert" ? "expert" : "client";
 			const other = side === "expert" ? "client" : "expert";
-			return db.transaction(async (tx) => {
+			const notify: string[] = [];
+			const result = await db.transaction(async (tx) => {
 				const [b] = await tx
 					.select()
 					.from(bookings)
@@ -190,6 +192,8 @@ const rooms: FastifyPluginAsyncZod = async (server) => {
 				if (command.action !== "status") {
 					await tx.update(bookings).set({ room }).where(eq(bookings.id, id));
 					if (note)
+						notify.push(side === "expert" ? b.clientUserId : b.expertId);
+					if (note)
 						await tx.insert(notifications).values({
 							id: randomUUID(),
 							userId: side === "expert" ? b.clientUserId : b.expertId,
@@ -219,6 +223,8 @@ const rooms: FastifyPluginAsyncZod = async (server) => {
 					reviewed: !!room.review,
 				} satisfies RoomView;
 			});
+			changed(db, ...notify);
+			return result;
 		},
 	);
 };

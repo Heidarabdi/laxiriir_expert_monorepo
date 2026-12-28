@@ -8,7 +8,6 @@ import {
 	XCircleIcon,
 } from "lucide-react";
 import { useState } from "react";
-
 import { PageShell } from "@/components/page-shell";
 import { ProtectedPage } from "@/components/protected-page";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -50,6 +49,7 @@ import {
 import { WorkspaceHeading } from "@/components/workspace-heading";
 import { useAdminBookings } from "@/hooks/use-consultations";
 import { formatDate, formatTimeRange } from "@/lib/format";
+import { useText as useDashboardText } from "@/lib/language";
 
 export const Route = createFileRoute("/admin/bookings")({
 	component: AdminBookingsRoute,
@@ -67,6 +67,7 @@ function AdminBookingsRoute() {
 }
 
 function AdminBookings() {
+	const tr = useDashboardText();
 	const bookingsQuery = useAdminBookings();
 	const [search, setSearch] = useState("");
 	const [status, setStatus] = useState("all");
@@ -98,12 +99,16 @@ function AdminBookings() {
 		);
 	});
 	const stats = [
-		{ icon: CalendarCheckIcon, label: "All bookings", value: bookings.length },
-		{ icon: CalendarClockIcon, label: "Upcoming", value: upcoming.length },
-		{ icon: XCircleIcon, label: "Cancelled", value: cancelled.length },
+		{
+			icon: CalendarCheckIcon,
+			label: tr("All bookings"),
+			value: bookings.length,
+		},
+		{ icon: CalendarClockIcon, label: tr("Upcoming"), value: upcoming.length },
+		{ icon: XCircleIcon, label: tr("Cancelled"), value: cancelled.length },
 		{
 			icon: CircleDollarSignIcon,
-			label: "Completed value",
+			label: tr("Completed value"),
 			value: new Intl.NumberFormat(undefined, {
 				currency: "USD",
 				maximumFractionDigits: 0,
@@ -115,13 +120,15 @@ function AdminBookings() {
 	return (
 		<div className="flex flex-col gap-6">
 			<WorkspaceHeading
-				description="Inspect consultation state, participants, timing, and marketplace value."
-				eyebrow="Operations"
-				title="Bookings"
+				description={tr(
+					"Inspect consultation state, participants, timing, and marketplace value.",
+				)}
+				eyebrow={tr("Operations")}
+				title={tr("Bookings")}
 			/>
 			{bookingsQuery.isError ? (
 				<Alert variant="destructive">
-					<AlertTitle>Unable to load bookings</AlertTitle>
+					<AlertTitle>{tr("Unable to load bookings")}</AlertTitle>
 					<AlertDescription>{bookingsQuery.error.message}</AlertDescription>
 				</Alert>
 			) : null}
@@ -137,7 +144,7 @@ function AdminBookings() {
 									value
 								)}
 							</CardTitle>
-							<CardAction className="rounded-lg bg-accent p-3 text-accent-foreground">
+							<CardAction className="bg-accent text-accent-foreground rounded-lg p-3">
 								<Icon />
 							</CardAction>
 						</CardHeader>
@@ -146,19 +153,19 @@ function AdminBookings() {
 			</div>
 			<Card>
 				<CardHeader>
-					<CardTitle>Booking ledger</CardTitle>
+					<CardTitle>{tr("Booking ledger")}</CardTitle>
 					<CardDescription>
-						{filtered.length} bookings match the current filters.
+						{filtered.length} {tr("bookings match the current filters.")}
 					</CardDescription>
 				</CardHeader>
 				<CardContent className="flex flex-col gap-5">
 					<div className="flex flex-col gap-3 sm:flex-row">
 						<div className="relative flex-1">
-							<SearchIcon className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+							<SearchIcon className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
 							<Input
 								className="pl-9"
 								onChange={(event) => setSearch(event.target.value)}
-								placeholder="Search client or expert…"
+								placeholder={tr("Search client or expert…")}
 								value={search}
 							/>
 						</div>
@@ -167,9 +174,9 @@ function AdminBookings() {
 								<SelectValue />
 							</SelectTrigger>
 							<SelectContent>
-								<SelectItem value="all">All statuses</SelectItem>
-								<SelectItem value="confirmed">Confirmed</SelectItem>
-								<SelectItem value="cancelled">Cancelled</SelectItem>
+								<SelectItem value="all">{tr("All statuses")}</SelectItem>
+								<SelectItem value="confirmed">{tr("Confirmed")}</SelectItem>
+								<SelectItem value="cancelled">{tr("Cancelled")}</SelectItem>
 							</SelectContent>
 						</Select>
 					</div>
@@ -180,12 +187,12 @@ function AdminBookings() {
 							<Table>
 								<TableHeader>
 									<TableRow>
-										<TableHead>Client</TableHead>
-										<TableHead>Expert</TableHead>
-										<TableHead>Session</TableHead>
-										<TableHead>Status</TableHead>
-										<TableHead>Value</TableHead>
-										<TableHead className="text-right">Action</TableHead>
+										<TableHead>{tr("Client")}</TableHead>
+										<TableHead>{tr("Expert")}</TableHead>
+										<TableHead>{tr("Session")}</TableHead>
+										<TableHead>{tr("Status")}</TableHead>
+										<TableHead>{tr("Value")}</TableHead>
+										<TableHead className="text-right">{tr("Action")}</TableHead>
 									</TableRow>
 								</TableHeader>
 								<TableBody>
@@ -227,7 +234,7 @@ function AdminBookings() {
 															: "outline"
 													}
 												>
-													{booking.status}
+													{tr(booking.status)}
 												</Badge>
 											</TableCell>
 											<TableCell>
@@ -239,7 +246,7 @@ function AdminBookings() {
 													size="sm"
 													variant="outline"
 												>
-													Inspect
+													{tr("Inspect")}
 												</Button>
 											</TableCell>
 										</TableRow>
@@ -258,15 +265,15 @@ function AdminBookings() {
 			>
 				<DialogContent className="sm:max-w-xl">
 					<DialogHeader>
-						<DialogTitle>Booking details</DialogTitle>
+						<DialogTitle>{tr("Booking details")}</DialogTitle>
 						<DialogDescription>
-							Operational view of the selected consultation.
+							{tr("Operational view of the selected consultation.")}
 						</DialogDescription>
 					</DialogHeader>
 					{selected ? (
 						<div className="grid gap-4 sm:grid-cols-2">
-							<div className="rounded-xl bg-muted p-4">
-								<p className="text-muted-foreground text-xs">Client</p>
+							<div className="bg-muted rounded-xl p-4">
+								<p className="text-muted-foreground text-xs">{tr("Client")}</p>
 								<p className="mt-1 font-medium">
 									{selected.client.displayName}
 								</p>
@@ -274,8 +281,8 @@ function AdminBookings() {
 									{selected.client.email}
 								</p>
 							</div>
-							<div className="rounded-xl bg-muted p-4">
-								<p className="text-muted-foreground text-xs">Expert</p>
+							<div className="bg-muted rounded-xl p-4">
+								<p className="text-muted-foreground text-xs">{tr("Expert")}</p>
 								<p className="mt-1 font-medium">
 									{selected.expert.displayName}
 								</p>
@@ -283,8 +290,10 @@ function AdminBookings() {
 									{selected.expert.title}
 								</p>
 							</div>
-							<div className="rounded-xl bg-muted p-4">
-								<p className="text-muted-foreground text-xs">Scheduled</p>
+							<div className="bg-muted rounded-xl p-4">
+								<p className="text-muted-foreground text-xs">
+									{tr("Scheduled")}
+								</p>
 								<p className="mt-1 font-medium">
 									{formatDate(selected.startsAt, "full")}
 								</p>
@@ -292,9 +301,11 @@ function AdminBookings() {
 									{formatTimeRange(selected.startsAt, selected.endsAt)}
 								</p>
 							</div>
-							<div className="rounded-xl bg-muted p-4">
-								<p className="text-muted-foreground text-xs">Booking ID</p>
-								<p className="mt-1 break-all font-mono text-sm">
+							<div className="bg-muted rounded-xl p-4">
+								<p className="text-muted-foreground text-xs">
+									{tr("Booking ID")}
+								</p>
+								<p className="mt-1 font-mono text-sm break-all">
 									{selected.id}
 								</p>
 							</div>

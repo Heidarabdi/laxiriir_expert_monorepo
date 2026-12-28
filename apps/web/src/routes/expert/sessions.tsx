@@ -7,7 +7,6 @@ import {
 } from "@tanstack/react-router";
 import { CalendarCheckIcon, ClockIcon } from "lucide-react";
 import { useState } from "react";
-
 import { PageShell } from "@/components/page-shell";
 import { ProtectedPage } from "@/components/protected-page";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -36,6 +35,7 @@ import {
 	useExpertDashboardSummary,
 } from "@/hooks/use-consultations";
 import { formatDate, formatTimeRange } from "@/lib/format";
+import { useText as useDashboardText } from "@/lib/language";
 
 export const Route = createFileRoute("/expert/sessions")({
 	component: ExpertSessionsRoute,
@@ -55,6 +55,7 @@ function ExpertSessionsRoute() {
 }
 
 function ExpertSessions() {
+	const tr = useDashboardText();
 	const [scope, setScope] = useState<ExpertBookingScope>("upcoming");
 	const bookingsQuery = useExpertBookings(scope);
 	const summaryQuery = useExpertDashboardSummary();
@@ -63,9 +64,11 @@ function ExpertSessions() {
 	return (
 		<div className="flex flex-col gap-6">
 			<WorkspaceHeading
-				description="See confirmed upcoming consultations and your completed or cancelled history."
-				eyebrow="Expert workspace"
-				title="Sessions"
+				description={tr(
+					"See confirmed upcoming consultations and your completed or cancelled history.",
+				)}
+				eyebrow={tr("Expert workspace")}
+				title={tr("Sessions")}
 			/>
 			<Tabs
 				onValueChange={(value) =>
@@ -75,16 +78,18 @@ function ExpertSessions() {
 			>
 				<TabsList>
 					<TabsTrigger value="upcoming">
-						Upcoming ({summaryQuery.data?.upcomingBookings ?? 0})
+						{tr("Upcoming (")}
+						{summaryQuery.data?.upcomingBookings ?? 0})
 					</TabsTrigger>
 					<TabsTrigger value="past">
-						Past ({summaryQuery.data?.pastBookings ?? 0})
+						{tr("Past (")}
+						{summaryQuery.data?.pastBookings ?? 0})
 					</TabsTrigger>
 				</TabsList>
 			</Tabs>
 			{bookingsQuery.isError ? (
 				<Alert variant="destructive">
-					<AlertTitle>Unable to load sessions</AlertTitle>
+					<AlertTitle>{tr("Unable to load sessions")}</AlertTitle>
 					<AlertDescription>{bookingsQuery.error.message}</AlertDescription>
 				</Alert>
 			) : null}
@@ -101,11 +106,13 @@ function ExpertSessions() {
 							<EmptyMedia variant="icon">
 								<CalendarCheckIcon />
 							</EmptyMedia>
-							<EmptyTitle>No {scope} sessions</EmptyTitle>
+							<EmptyTitle>
+								{tr("No")} {scope} {tr("sessions")}
+							</EmptyTitle>
 							<EmptyDescription>
 								{scope === "upcoming"
-									? "Confirmed client bookings will appear here."
-									: "Completed and cancelled sessions will appear here."}
+									? tr("Confirmed client bookings will appear here.")
+									: tr("Completed and cancelled sessions will appear here.")}
 							</EmptyDescription>
 						</EmptyHeader>
 					</Empty>
@@ -116,18 +123,18 @@ function ExpertSessions() {
 							<CardTitle className="flex items-center gap-3">
 								<Avatar>
 									<AvatarFallback>
-										{(booking.client.displayName ?? "Client")
+										{(booking.client.displayName ?? tr("Client"))
 											.slice(0, 2)
 											.toUpperCase()}
 									</AvatarFallback>
 								</Avatar>
-								<span>{booking.client.displayName ?? "Client"}</span>
+								<span>{booking.client.displayName ?? tr("Client")}</span>
 							</CardTitle>
 							<CardDescription>
 								{booking.terms ? (
 									<>
 										{booking.terms.service.name} ·{" "}
-										{booking.terms.service.minutes} min ·{" "}
+										{booking.terms.service.minutes} {tr("min ·")}{" "}
 										{booking.terms.service.format}
 									</>
 								) : (
@@ -141,10 +148,10 @@ function ExpertSessions() {
 									}
 								>
 									{booking.status === "cancelled"
-										? "Cancelled"
+										? tr("Cancelled")
 										: scope === "past"
-											? "Ended"
-											: "Confirmed"}
+											? tr("Ended")
+											: tr("Confirmed")}
 								</Badge>
 							</CardAction>
 						</CardHeader>
@@ -159,7 +166,7 @@ function ExpertSessions() {
 											{formatDate(booking.startsAt, "full")}
 										</p>
 										<p className="text-muted-foreground text-xs">
-											Your local timezone
+											{tr("Your local timezone")}
 										</p>
 									</div>
 								</div>
@@ -173,7 +180,7 @@ function ExpertSessions() {
 								to="/expert/sessions/$sessionId"
 								params={{ sessionId: booking.id }}
 							>
-								Session details
+								{tr("Session details")}
 							</Link>
 						</CardContent>
 					</Card>

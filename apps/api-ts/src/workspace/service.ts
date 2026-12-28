@@ -5,6 +5,7 @@ import type {
 	SupportCaseStatus,
 } from "@repo/contracts/workspace";
 import { and, asc, desc, eq, inArray, isNull, ne } from "drizzle-orm";
+import { changed } from "../alerts.ts";
 
 import { user } from "../db/auth-schema.ts";
 import { bookings, experts } from "../db/consultation-schema.ts";
@@ -216,6 +217,10 @@ export class WorkspaceService {
 			});
 			return inserted;
 		});
+		changed(
+			this.database,
+			role === "client" ? row.expert.id : row.booking.clientUserId,
+		);
 		return serializeMessage(message);
 	}
 

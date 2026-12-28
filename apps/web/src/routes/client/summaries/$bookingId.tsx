@@ -5,7 +5,6 @@ import {
 	ClockIcon,
 	FileTextIcon,
 } from "lucide-react";
-
 import { PageShell } from "@/components/page-shell";
 import { ProtectedPage } from "@/components/protected-page";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -22,6 +21,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { WorkspaceHeading } from "@/components/workspace-heading";
 import { useClientBookings } from "@/hooks/use-consultations";
 import { formatDate, formatTimeRange } from "@/lib/format";
+import { useText as useDashboardText } from "@/lib/language";
 
 export const Route = createFileRoute("/client/summaries/$bookingId")({
 	component: SummaryRoute,
@@ -39,6 +39,7 @@ function SummaryRoute() {
 }
 
 function SessionSummary() {
+	const tr = useDashboardText();
 	const { bookingId } = Route.useParams();
 	const bookingsQuery = useClientBookings();
 	const booking = bookingsQuery.data?.bookings.find(
@@ -50,27 +51,29 @@ function SessionSummary() {
 				<Button asChild className="mb-4" size="sm" variant="ghost">
 					<Link to="/client/bookings">
 						<ArrowLeftIcon data-icon="inline-start" />
-						Back to bookings
+						{tr("Back to bookings")}
 					</Link>
 				</Button>
 				<WorkspaceHeading
-					description="Review the consultation record and available post-session material."
-					eyebrow="Consultation"
-					title="Session summary"
+					description={tr(
+						"Review the consultation record and available post-session material.",
+					)}
+					eyebrow={tr("Consultation")}
+					title={tr("Session summary")}
 				/>
 			</div>
 			{bookingsQuery.isError ? (
 				<Alert variant="destructive">
-					<AlertTitle>Unable to load summary</AlertTitle>
+					<AlertTitle>{tr("Unable to load summary")}</AlertTitle>
 					<AlertDescription>{bookingsQuery.error.message}</AlertDescription>
 				</Alert>
 			) : null}
 			{bookingsQuery.isPending ? <Skeleton className="h-96" /> : null}
 			{!bookingsQuery.isPending && !booking ? (
 				<Alert variant="destructive">
-					<AlertTitle>Booking not found</AlertTitle>
+					<AlertTitle>{tr("Booking not found")}</AlertTitle>
 					<AlertDescription>
-						This consultation is not part of your account.
+						{tr("This consultation is not part of your account.")}
 					</AlertDescription>
 				</Alert>
 			) : null}
@@ -95,19 +98,19 @@ function SessionSummary() {
 							</div>
 						</CardHeader>
 						<CardContent className="grid gap-4 sm:grid-cols-2">
-							<div className="flex gap-3 rounded-xl bg-muted p-4">
+							<div className="bg-muted flex gap-3 rounded-xl p-4">
 								<CalendarDaysIcon className="text-primary" />
 								<div>
-									<p className="text-muted-foreground text-xs">Date</p>
+									<p className="text-muted-foreground text-xs">{tr("Date")}</p>
 									<p className="font-medium">
 										{formatDate(booking.startsAt, "full")}
 									</p>
 								</div>
 							</div>
-							<div className="flex gap-3 rounded-xl bg-muted p-4">
+							<div className="bg-muted flex gap-3 rounded-xl p-4">
 								<ClockIcon className="text-primary" />
 								<div>
-									<p className="text-muted-foreground text-xs">Time</p>
+									<p className="text-muted-foreground text-xs">{tr("Time")}</p>
 									<p className="font-medium">
 										{formatTimeRange(booking.startsAt, booking.endsAt)}
 									</p>
@@ -118,16 +121,17 @@ function SessionSummary() {
 					<Card>
 						<CardHeader>
 							<CardTitle className="flex items-center gap-2">
-								<FileTextIcon /> Expert notes
+								<FileTextIcon /> {tr("Expert notes")}
 							</CardTitle>
 							<CardDescription>
-								Shared notes and takeaways will appear here when the notes
-								workflow is connected.
+								{tr(
+									"Shared notes and takeaways will appear here when the notes workflow is connected.",
+								)}
 							</CardDescription>
 						</CardHeader>
 						<CardContent>
-							<p className="rounded-xl bg-muted p-4 text-muted-foreground text-sm">
-								No expert summary has been shared for this session.
+							<p className="bg-muted text-muted-foreground rounded-xl p-4 text-sm">
+								{tr("No expert summary has been shared for this session.")}
 							</p>
 						</CardContent>
 					</Card>
