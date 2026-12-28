@@ -60,8 +60,8 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { WorkspaceHeading } from "@/components/workspace-heading";
 import { useAdminExperts, useModerateExpert } from "@/hooks/use-auth";
-import { formatDate } from "@/lib/format";
-import { useText as useDashboardText } from "@/lib/language";
+import { dashboardDate } from "@/lib/dashboard-date";
+import { useText as useDashboardText, useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/admin/experts")({
 	component: AdminExpertsRoute,
@@ -154,6 +154,7 @@ function ModerationButton({
 }
 
 function ExpertModeration() {
+	const locale = useLanguage();
 	const tr = useDashboardText();
 	const expertsQuery = useAdminExperts();
 	const experts = expertsQuery.data?.experts ?? [];
@@ -263,7 +264,9 @@ function ExpertModeration() {
 												</div>
 											</div>
 										</TableCell>
-										<TableCell>{formatDate(expert.createdAt)}</TableCell>
+										<TableCell>
+											{dashboardDate(expert.createdAt, locale)}
+										</TableCell>
 										<TableCell>
 											<Badge variant={statusVariant[expert.expertStatus]}>
 												{expert.expertStatus.replace("_", " ")}

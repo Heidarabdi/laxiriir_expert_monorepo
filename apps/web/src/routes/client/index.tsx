@@ -32,8 +32,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { WorkspaceHeading } from "@/components/workspace-heading";
 import { useCurrentUser } from "@/hooks/use-auth";
 import { useClientBookings, useExperts } from "@/hooks/use-consultations";
-import { formatDate, formatTime } from "@/lib/format";
-import { useText as useDashboardText } from "@/lib/language";
+import { dashboardDate } from "@/lib/dashboard-date";
+import { formatTime } from "@/lib/format";
+import { useText as useDashboardText, useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/client/")({
 	component: ClientDashboardRoute,
@@ -51,6 +52,7 @@ function ClientDashboardRoute() {
 }
 
 function ClientDashboard() {
+	const locale = useLanguage();
 	const tr = useDashboardText();
 	const { data: user } = useCurrentUser();
 	const bookingsQuery = useClientBookings();
@@ -73,7 +75,7 @@ function ClientDashboard() {
 		date.setDate(1);
 		date.setMonth(date.getMonth() - 5 + index);
 		return {
-			label: date.toLocaleDateString(undefined, { month: "short" }),
+			label: dashboardDate(date, locale, { month: "short" }),
 			primary: completed.filter((booking) => {
 				const booked = new Date(booking.startsAt);
 				return (
@@ -269,7 +271,7 @@ function ClientDashboard() {
 							</div>
 							<div className="sm:text-right">
 								<p className="text-sm font-medium">
-									{formatDate(booking.startsAt)}
+									{dashboardDate(booking.startsAt, locale)}
 								</p>
 								<p className="text-muted-foreground text-xs">
 									{formatTime(booking.startsAt)}

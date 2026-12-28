@@ -66,8 +66,9 @@ import {
 	useOwnAvailability,
 	useUpdateAvailability,
 } from "@/hooks/use-consultations";
-import { formatDate, formatTime } from "@/lib/format";
-import { useText as useDashboardText } from "@/lib/language";
+import { dashboardDate } from "@/lib/dashboard-date";
+import { formatTime } from "@/lib/format";
+import { useText as useDashboardText, useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/expert/calendar")({
 	component: ExpertCalendarRoute,
@@ -97,6 +98,7 @@ function ExpertCalendarRoute() {
 }
 
 function ExpertCalendar() {
+	const locale = useLanguage();
 	const tr = useDashboardText();
 	const availabilityQuery = useOwnAvailability();
 	const createMutation = useCreateAvailability();
@@ -310,7 +312,9 @@ function ExpertCalendar() {
 								<TableBody>
 									{slots.map((slot) => (
 										<TableRow key={slot.id}>
-											<TableCell>{formatDate(slot.startsAt)}</TableCell>
+											<TableCell>
+												{dashboardDate(slot.startsAt, locale)}
+											</TableCell>
 											<TableCell>
 												{formatTime(slot.startsAt)} – {formatTime(slot.endsAt)}
 											</TableCell>

@@ -23,7 +23,8 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { WorkspaceHeading } from "@/components/workspace-heading";
 import { useClientBookings } from "@/hooks/use-consultations";
-import { useText as useDashboardText } from "@/lib/language";
+import { dashboardDate } from "@/lib/dashboard-date";
+import { useText as useDashboardText, useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/client/insights")({
 	component: ClientInsightsRoute,
@@ -41,6 +42,7 @@ function ClientInsightsRoute() {
 }
 
 function ClientInsights() {
+	const locale = useLanguage();
 	const tr = useDashboardText();
 	const bookingsQuery = useClientBookings();
 	const bookings = bookingsQuery.data?.bookings ?? [];
@@ -72,7 +74,7 @@ function ClientInsights() {
 			);
 		};
 		return {
-			label: date.toLocaleDateString(undefined, { month: "short" }),
+			label: dashboardDate(date, locale, { month: "short" }),
 			primary: completed.filter((booking) => inMonth(booking.startsAt)).length,
 			secondary: cancelled.filter((booking) => inMonth(booking.startsAt))
 				.length,

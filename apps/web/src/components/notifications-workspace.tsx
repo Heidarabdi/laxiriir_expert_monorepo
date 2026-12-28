@@ -25,18 +25,13 @@ import {
 	useMarkNotificationRead,
 	useNotifications,
 } from "@/hooks/use-engagements";
+import { dashboardDate } from "@/lib/dashboard-date";
 import { messageFrom } from "@/lib/format";
 import {
 	useText as useDashboardText,
 	useLanguage,
 	useText,
 } from "@/lib/language";
-
-const utcDateFormatter = new Intl.DateTimeFormat("en", {
-	dateStyle: "medium",
-	timeStyle: "short",
-	timeZone: "UTC",
-});
 
 export function NotificationsWorkspace({
 	description,
@@ -49,7 +44,7 @@ export function NotificationsWorkspace({
 	function detail(message: string) {
 		if (language !== "so") return message;
 		const date = (iso: string) =>
-			new Date(iso).toLocaleString(language, {
+			dashboardDate(iso, language, {
 				dateStyle: "medium",
 				timeStyle: "short",
 			});
@@ -159,7 +154,11 @@ export function NotificationsWorkspace({
 								<CardTitle>{translate(notification.title)}</CardTitle>
 								<CardDescription>
 									<time dateTime={notification.createdAt}>
-										{utcDateFormatter.format(new Date(notification.createdAt))}{" "}
+										{dashboardDate(notification.createdAt, language, {
+											dateStyle: "medium",
+											timeStyle: "short",
+											timeZone: "UTC",
+										})}{" "}
 										UTC
 									</time>
 								</CardDescription>
@@ -172,7 +171,7 @@ export function NotificationsWorkspace({
 							<CardContent className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
 								<p className="text-muted-foreground max-w-3xl text-sm">
 									{notification.id.startsWith("reminder:")
-										? new Date(notification.message).toLocaleString(language, {
+										? dashboardDate(notification.message, language, {
 												dateStyle: "full",
 												timeStyle: "short",
 											})

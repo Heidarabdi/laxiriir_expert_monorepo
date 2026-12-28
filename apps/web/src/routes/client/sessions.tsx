@@ -46,13 +46,9 @@ import {
 	useExpertAvailability,
 	useRescheduleBooking,
 } from "@/hooks/use-consultations";
-import {
-	canChangeBooking,
-	formatDate,
-	formatTimeRange,
-	messageFrom,
-} from "@/lib/format";
-import { useText as useDashboardText } from "@/lib/language";
+import { dashboardDate } from "@/lib/dashboard-date";
+import { canChangeBooking, formatTimeRange, messageFrom } from "@/lib/format";
+import { useText as useDashboardText, useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/client/sessions")({
 	component: ClientSessionsRoute,
@@ -70,6 +66,7 @@ function ClientSessionsRoute() {
 }
 
 export function ClientSessions() {
+	const locale = useLanguage();
 	const tr = useDashboardText();
 	const bookingsQuery = useClientBookings();
 	const cancelMutation = useCancelBooking();
@@ -213,7 +210,9 @@ export function ClientSessions() {
 							</CardHeader>
 							<CardContent>
 								<p className="font-medium">
-									{formatDate(booking.startsAt, "full")}
+									{dashboardDate(booking.startsAt, locale, {
+										dateStyle: "full",
+									})}
 								</p>
 								<p className="text-muted-foreground text-sm">
 									{formatTimeRange(booking.startsAt, booking.endsAt)}
@@ -298,7 +297,7 @@ export function ClientSessions() {
 												onClick={() => void chooseReplacement(slot.id)}
 												variant="outline"
 											>
-												{formatDate(slot.startsAt)} ·{" "}
+												{dashboardDate(slot.startsAt, locale)} ·{" "}
 												{formatTimeRange(slot.startsAt, slot.endsAt)}
 											</Button>
 										))}

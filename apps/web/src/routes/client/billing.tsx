@@ -28,8 +28,8 @@ import {
 } from "@/components/ui/table";
 import { WorkspaceHeading } from "@/components/workspace-heading";
 import { useClientBookings } from "@/hooks/use-consultations";
-import { formatDate } from "@/lib/format";
-import { useText as useDashboardText } from "@/lib/language";
+import { dashboardDate } from "@/lib/dashboard-date";
+import { useText as useDashboardText, useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/client/billing")({
 	component: BillingRoute,
@@ -47,6 +47,7 @@ function BillingRoute() {
 }
 
 function ClientBilling() {
+	const locale = useLanguage();
 	const tr = useDashboardText();
 	const bookingsQuery = useClientBookings();
 	const bookings = bookingsQuery.data?.bookings ?? [];
@@ -159,7 +160,9 @@ function ClientBilling() {
 													{booking.expert.title}
 												</p>
 											</TableCell>
-											<TableCell>{formatDate(booking.startsAt)}</TableCell>
+											<TableCell>
+												{dashboardDate(booking.startsAt, locale)}
+											</TableCell>
 											<TableCell>
 												<Badge
 													variant={

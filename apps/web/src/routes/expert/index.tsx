@@ -34,8 +34,9 @@ import {
 	useExpertDashboardSummary,
 	useExperts,
 } from "@/hooks/use-consultations";
-import { formatDate, formatTimeRange } from "@/lib/format";
-import { useText as useDashboardText } from "@/lib/language";
+import { dashboardDate } from "@/lib/dashboard-date";
+import { formatTimeRange } from "@/lib/format";
+import { useText as useDashboardText, useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/expert/")({
 	component: ExpertDashboardRoute,
@@ -53,6 +54,7 @@ function ExpertDashboardRoute() {
 }
 
 function ExpertDashboard() {
+	const locale = useLanguage();
 	const tr = useDashboardText();
 	const { data: user } = useCurrentUser();
 	const summaryQuery = useExpertDashboardSummary();
@@ -82,7 +84,7 @@ function ExpertDashboard() {
 			);
 		};
 		return {
-			label: date.toLocaleDateString(undefined, { month: "short" }),
+			label: dashboardDate(date, locale, { month: "short" }),
 			primary: past.filter(
 				(booking) =>
 					booking.status === "confirmed" && inMonth(booking.startsAt),
@@ -266,10 +268,9 @@ function ExpertDashboard() {
 									{new Date(summary.nextBooking.startsAt).getDate()}
 								</span>
 								<span className="mt-1 text-[0.65rem] tracking-wide uppercase">
-									{new Date(summary.nextBooking.startsAt).toLocaleDateString(
-										undefined,
-										{ month: "short" },
-									)}
+									{dashboardDate(summary.nextBooking.startsAt, locale, {
+										month: "short",
+									})}
 								</span>
 							</div>
 							<div className="flex min-w-0 flex-col gap-1">
@@ -277,7 +278,9 @@ function ExpertDashboard() {
 									{summary.nextBooking.client.displayName ?? tr("Client")}
 								</p>
 								<p className="text-muted-foreground text-sm">
-									{formatDate(summary.nextBooking.startsAt, "full")}
+									{dashboardDate(summary.nextBooking.startsAt, locale, {
+										dateStyle: "full",
+									})}
 								</p>
 							</div>
 							<div className="flex items-center gap-2 text-sm font-medium sm:justify-self-end">

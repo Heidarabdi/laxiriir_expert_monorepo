@@ -46,13 +46,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { WorkspaceHeading } from "@/components/workspace-heading";
 import { useCancelBooking, useClientBookings } from "@/hooks/use-consultations";
-import {
-	formatDate,
-	formatPrice,
-	formatTimeRange,
-	messageFrom,
-} from "@/lib/format";
-import { useText as useDashboardText } from "@/lib/language";
+import { dashboardDate } from "@/lib/dashboard-date";
+import { formatPrice, formatTimeRange, messageFrom } from "@/lib/format";
+import { useText as useDashboardText, useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/client/bookings/$bookingId")({
 	component: BookingDetailRoute,
@@ -70,6 +66,7 @@ function BookingDetailRoute() {
 }
 
 function BookingDetailPage() {
+	const locale = useLanguage();
 	const tr = useDashboardText();
 	const { bookingId } = Route.useParams();
 	const navigate = useNavigate();
@@ -126,7 +123,7 @@ function BookingDetailPage() {
 					"Review the schedule, expert, and current booking status.",
 				)}
 				eyebrow={tr("Session details")}
-				title={formatDate(booking.startsAt, "full")}
+				title={dashboardDate(booking.startsAt, locale, { dateStyle: "full" })}
 			/>
 			{error ? (
 				<Alert variant="destructive">
@@ -170,7 +167,9 @@ function BookingDetailPage() {
 							<div>
 								<p className="text-muted-foreground text-sm">{tr("Date")}</p>
 								<p className="font-medium">
-									{formatDate(booking.startsAt, "full")}
+									{dashboardDate(booking.startsAt, locale, {
+										dateStyle: "full",
+									})}
 								</p>
 							</div>
 							<div>
@@ -201,7 +200,9 @@ function BookingDetailPage() {
 							</div>
 							<div>
 								<p className="text-muted-foreground text-sm">{tr("Booked")}</p>
-								<p className="font-medium">{formatDate(booking.createdAt)}</p>
+								<p className="font-medium">
+									{dashboardDate(booking.createdAt, locale)}
+								</p>
 							</div>
 						</div>
 						<Separator />

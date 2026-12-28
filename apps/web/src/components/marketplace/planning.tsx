@@ -5,6 +5,7 @@ import type {
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useOwnAvailability } from "@/hooks/use-consultations";
+import { dashboardDate } from "@/lib/dashboard-date";
 import { useText as useDashboardText, useLanguage } from "@/lib/language";
 import { useDashboard } from "./dashboard";
 import { panel } from "./shared";
@@ -63,7 +64,7 @@ export function ProfileProgress({ profile }: { profile: ExpertSummary }) {
 						)}
 						{i === 2 && next && (
 							<p>
-								{new Date(next.startsAt).toLocaleString(language, {
+								{dashboardDate(next.startsAt, language, {
 									dateStyle: "medium",
 									timeStyle: "short",
 								})}
@@ -118,7 +119,7 @@ export function WeekPicker({
 		<section className={panel}>
 			<div className="flex flex-wrap items-center justify-between gap-2">
 				<h2 className="font-semibold">
-					{start.toLocaleDateString(lang, { month: "long", year: "numeric" })}
+					{dashboardDate(start, lang, { month: "long", year: "numeric" })}
 				</h2>
 				<div className="flex gap-2">
 					<Button
@@ -154,11 +155,11 @@ export function WeekPicker({
 							key={key}
 							type="button"
 							aria-pressed={selected === key}
-							aria-label={day.toLocaleDateString(lang, { dateStyle: "full" })}
+							aria-label={dashboardDate(day, lang, { dateStyle: "full" })}
 							className="hover:bg-muted aria-pressed:bg-primary aria-pressed:text-primary-foreground grid justify-items-center gap-1 rounded-lg border py-3 text-xs"
 							onClick={() => select(selected === key ? "" : key)}
 						>
-							<span>{day.toLocaleDateString(lang, { weekday: "short" })}</span>
+							<span>{dashboardDate(day, lang, { weekday: "short" })}</span>
 							<strong className="text-base">{day.getDate()}</strong>
 							<span>
 								{free}/{group.length}

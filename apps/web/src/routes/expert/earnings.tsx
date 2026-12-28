@@ -30,8 +30,8 @@ import {
 } from "@/components/ui/table";
 import { WorkspaceHeading } from "@/components/workspace-heading";
 import { useExpertBookings, useExpertProfile } from "@/hooks/use-consultations";
-import { formatDate } from "@/lib/format";
-import { useText as useDashboardText } from "@/lib/language";
+import { dashboardDate } from "@/lib/dashboard-date";
+import { useText as useDashboardText, useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/expert/earnings")({
 	component: ExpertEarningsRoute,
@@ -49,6 +49,7 @@ function ExpertEarningsRoute() {
 }
 
 function ExpertEarnings() {
+	const locale = useLanguage();
 	const tr = useDashboardText();
 	const profileQuery = useExpertProfile();
 	const upcomingQuery = useExpertBookings("upcoming");
@@ -81,7 +82,7 @@ function ExpertEarnings() {
 			);
 		});
 		return {
-			label: date.toLocaleDateString(undefined, { month: "short" }),
+			label: dashboardDate(date, locale, { month: "short" }),
 			primary: gross(sessions) / 100,
 		};
 	});
@@ -195,7 +196,9 @@ function ExpertEarnings() {
 											<TableCell>
 												{booking.client.displayName ?? tr("Client")}
 											</TableCell>
-											<TableCell>{formatDate(booking.startsAt)}</TableCell>
+											<TableCell>
+												{dashboardDate(booking.startsAt, locale)}
+											</TableCell>
 											<TableCell>
 												<Badge
 													variant={

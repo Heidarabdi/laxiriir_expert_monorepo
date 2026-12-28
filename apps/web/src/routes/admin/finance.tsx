@@ -30,8 +30,8 @@ import {
 } from "@/components/ui/table";
 import { WorkspaceHeading } from "@/components/workspace-heading";
 import { useAdminBookings } from "@/hooks/use-consultations";
-import { formatDate } from "@/lib/format";
-import { useText as useDashboardText } from "@/lib/language";
+import { dashboardDate } from "@/lib/dashboard-date";
+import { useText as useDashboardText, useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/admin/finance")({
 	component: AdminFinanceRoute,
@@ -57,6 +57,7 @@ function AdminFinanceRoute() {
 }
 
 function AdminFinance() {
+	const locale = useLanguage();
 	const tr = useDashboardText();
 	const bookingsQuery = useAdminBookings();
 	const bookings = bookingsQuery.data?.bookings ?? [];
@@ -86,7 +87,7 @@ function AdminFinance() {
 			);
 		});
 		return {
-			label: date.toLocaleDateString(undefined, { month: "short" }),
+			label: dashboardDate(date, locale, { month: "short" }),
 			primary: bookingValue(items) / 100,
 		};
 	});
@@ -202,7 +203,9 @@ function AdminFinance() {
 													{tr("with")} {booking.expert.displayName}
 												</p>
 											</TableCell>
-											<TableCell>{formatDate(booking.startsAt)}</TableCell>
+											<TableCell>
+												{dashboardDate(booking.startsAt, locale)}
+											</TableCell>
 											<TableCell>
 												<Badge
 													variant={

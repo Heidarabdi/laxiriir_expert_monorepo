@@ -25,7 +25,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { WorkspaceHeading } from "@/components/workspace-heading";
 import { useAdminExperts, useAdminUsers } from "@/hooks/use-auth";
 import { useAdminBookings } from "@/hooks/use-consultations";
-import { useText as useDashboardText } from "@/lib/language";
+import { dashboardDate } from "@/lib/dashboard-date";
+import { useText as useDashboardText, useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/admin/analytics")({
 	component: AdminAnalyticsRoute,
@@ -43,6 +44,7 @@ function AdminAnalyticsRoute() {
 }
 
 function AdminAnalytics() {
+	const locale = useLanguage();
 	const tr = useDashboardText();
 	const usersQuery = useAdminUsers();
 	const expertsQuery = useAdminExperts();
@@ -74,7 +76,7 @@ function AdminAnalytics() {
 			);
 		};
 		return {
-			label: date.toLocaleDateString(undefined, { month: "short" }),
+			label: dashboardDate(date, locale, { month: "short" }),
 			primary: users.filter((user) => sameMonth(user.createdAt)).length,
 			secondary: bookings.filter((booking) => sameMonth(booking.createdAt))
 				.length,

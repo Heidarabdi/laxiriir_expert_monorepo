@@ -35,13 +35,13 @@ import {
 	useExperts,
 } from "@/hooks/use-consultations";
 import { bookingSlots } from "@/lib/booking-slots";
+import { dashboardDate } from "@/lib/dashboard-date";
+import { formatPrice, formatTimeRange, messageFrom } from "@/lib/format";
 import {
-	formatDate,
-	formatPrice,
-	formatTimeRange,
-	messageFrom,
-} from "@/lib/format";
-import { useText as useDashboardText, useText } from "@/lib/language";
+	useText as useDashboardText,
+	useLanguage,
+	useText,
+} from "@/lib/language";
 
 export const Route = createFileRoute("/client/bookings/new/$expertId")({
 	validateSearch: (search: Record<string, unknown>): { slotId?: number } => {
@@ -69,6 +69,7 @@ function NewBookingRoute() {
 }
 
 function NewBookingPage() {
+	const locale = useLanguage();
 	const tr = useDashboardText();
 	const t = useText();
 	const { expertId } = Route.useParams();
@@ -292,7 +293,11 @@ function NewBookingPage() {
 									>
 										<CalendarDaysIcon />
 										<span className="flex flex-col items-start">
-											<span>{formatDate(slot.startsAt, "full")}</span>
+											<span>
+												{dashboardDate(slot.startsAt, locale, {
+													dateStyle: "full",
+												})}
+											</span>
 											<span className="text-xs font-normal opacity-80">
 												{formatTimeRange(slot.startsAt, slot.endsAt)}
 											</span>

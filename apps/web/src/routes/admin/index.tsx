@@ -36,8 +36,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { WorkspaceHeading } from "@/components/workspace-heading";
 import { useAdminExperts, useAdminUsers } from "@/hooks/use-auth";
 import { useAdminBookings } from "@/hooks/use-consultations";
-import { formatDate } from "@/lib/format";
-import { useText as useDashboardText } from "@/lib/language";
+import { dashboardDate } from "@/lib/dashboard-date";
+import { useText as useDashboardText, useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/admin/")({
 	component: AdminRoute,
@@ -55,6 +55,7 @@ function AdminRoute() {
 }
 
 function AdminDashboard() {
+	const locale = useLanguage();
 	const tr = useDashboardText();
 	const expertsQuery = useAdminExperts();
 	const usersQuery = useAdminUsers();
@@ -87,7 +88,7 @@ function AdminDashboard() {
 		date.setDate(1);
 		date.setMonth(date.getMonth() - 5 + index);
 		return {
-			label: date.toLocaleDateString(undefined, { month: "short" }),
+			label: dashboardDate(date, locale, { month: "short" }),
 			primary: experts.filter((expert) => {
 				const created = new Date(expert.createdAt);
 				return (
@@ -262,7 +263,7 @@ function AdminDashboard() {
 									<div className="flex items-center gap-3">
 										<Badge variant="secondary">{tr("Pending review")}</Badge>
 										<span className="text-muted-foreground text-xs">
-											{formatDate(expert.createdAt)}
+											{dashboardDate(expert.createdAt, locale)}
 										</span>
 									</div>
 								</div>

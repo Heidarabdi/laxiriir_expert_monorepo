@@ -48,8 +48,9 @@ import {
 } from "@/components/ui/table";
 import { WorkspaceHeading } from "@/components/workspace-heading";
 import { useAdminBookings } from "@/hooks/use-consultations";
-import { formatDate, formatTimeRange } from "@/lib/format";
-import { useText as useDashboardText } from "@/lib/language";
+import { dashboardDate } from "@/lib/dashboard-date";
+import { formatTimeRange } from "@/lib/format";
+import { useText as useDashboardText, useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/admin/bookings")({
 	component: AdminBookingsRoute,
@@ -67,6 +68,7 @@ function AdminBookingsRoute() {
 }
 
 function AdminBookings() {
+	const locale = useLanguage();
 	const tr = useDashboardText();
 	const bookingsQuery = useAdminBookings();
 	const [search, setSearch] = useState("");
@@ -221,7 +223,7 @@ function AdminBookings() {
 												</div>
 											</TableCell>
 											<TableCell>
-												<p>{formatDate(booking.startsAt)}</p>
+												<p>{dashboardDate(booking.startsAt, locale)}</p>
 												<p className="text-muted-foreground text-xs">
 													{formatTimeRange(booking.startsAt, booking.endsAt)}
 												</p>
@@ -295,7 +297,9 @@ function AdminBookings() {
 									{tr("Scheduled")}
 								</p>
 								<p className="mt-1 font-medium">
-									{formatDate(selected.startsAt, "full")}
+									{dashboardDate(selected.startsAt, locale, {
+										dateStyle: "full",
+									})}
 								</p>
 								<p className="text-muted-foreground text-sm">
 									{formatTimeRange(selected.startsAt, selected.endsAt)}

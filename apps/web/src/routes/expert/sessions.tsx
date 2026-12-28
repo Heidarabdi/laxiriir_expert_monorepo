@@ -34,8 +34,9 @@ import {
 	useExpertBookings,
 	useExpertDashboardSummary,
 } from "@/hooks/use-consultations";
-import { formatDate, formatTimeRange } from "@/lib/format";
-import { useText as useDashboardText } from "@/lib/language";
+import { dashboardDate } from "@/lib/dashboard-date";
+import { formatTimeRange } from "@/lib/format";
+import { useText as useDashboardText, useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/expert/sessions")({
 	component: ExpertSessionsRoute,
@@ -55,6 +56,7 @@ function ExpertSessionsRoute() {
 }
 
 function ExpertSessions() {
+	const locale = useLanguage();
 	const tr = useDashboardText();
 	const [scope, setScope] = useState<ExpertBookingScope>("upcoming");
 	const bookingsQuery = useExpertBookings(scope);
@@ -163,7 +165,9 @@ function ExpertSessions() {
 									</div>
 									<div className="flex flex-col gap-0.5">
 										<p className="font-medium">
-											{formatDate(booking.startsAt, "full")}
+											{dashboardDate(booking.startsAt, locale, {
+												dateStyle: "full",
+											})}
 										</p>
 										<p className="text-muted-foreground text-xs">
 											{tr("Your local timezone")}

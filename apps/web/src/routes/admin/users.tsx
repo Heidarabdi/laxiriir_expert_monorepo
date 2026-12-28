@@ -39,8 +39,8 @@ import {
 } from "@/components/ui/table";
 import { WorkspaceHeading } from "@/components/workspace-heading";
 import { useAdminUsers } from "@/hooks/use-auth";
-import { formatDate } from "@/lib/format";
-import { useText as useDashboardText } from "@/lib/language";
+import { dashboardDate } from "@/lib/dashboard-date";
+import { useText as useDashboardText, useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/admin/users")({
 	component: AdminUsersRoute,
@@ -58,6 +58,7 @@ function AdminUsersRoute() {
 }
 
 function AdminUsers() {
+	const locale = useLanguage();
 	const tr = useDashboardText();
 	const usersQuery = useAdminUsers();
 	const [search, setSearch] = useState("");
@@ -200,7 +201,9 @@ function AdminUsers() {
 														: tr("Unverified")}
 												</Badge>
 											</TableCell>
-											<TableCell>{formatDate(user.createdAt)}</TableCell>
+											<TableCell>
+												{dashboardDate(user.createdAt, locale)}
+											</TableCell>
 											<TableCell className="text-muted-foreground max-w-40 truncate text-right font-mono text-xs">
 												{user.id}
 											</TableCell>
