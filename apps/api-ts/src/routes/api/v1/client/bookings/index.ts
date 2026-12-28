@@ -68,6 +68,7 @@ const bookingRoutes: FastifyPluginAsyncZod = async (fastify) => {
 					request.body.service,
 					request.body.policyRevision,
 				);
+				fastify.alerts.changed(user.id, booking.expert.id);
 				return reply.code(201).send({ booking });
 			} catch (error) {
 				if (error instanceof SlotUnavailableError) {
@@ -102,6 +103,7 @@ const bookingRoutes: FastifyPluginAsyncZod = async (fastify) => {
 					user.id,
 					request.params.id,
 				);
+				fastify.alerts.changed(user.id, booking.expert.id);
 				return { booking };
 			} catch (error) {
 				if (error instanceof BookingNotFoundError) {
@@ -141,6 +143,7 @@ const bookingRoutes: FastifyPluginAsyncZod = async (fastify) => {
 					request.params.id,
 					request.body.availabilitySlotId,
 				);
+				fastify.alerts.changed(user.id, booking.expert.id);
 				return { booking };
 			} catch (error) {
 				if (error instanceof BookingNotFoundError) {

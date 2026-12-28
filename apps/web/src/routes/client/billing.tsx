@@ -5,7 +5,6 @@ import {
 	ReceiptTextIcon,
 } from "lucide-react";
 import { Finance } from "@/components/marketplace/finance";
-
 import { PageShell } from "@/components/page-shell";
 import { ProtectedPage } from "@/components/protected-page";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -29,7 +28,8 @@ import {
 } from "@/components/ui/table";
 import { WorkspaceHeading } from "@/components/workspace-heading";
 import { useClientBookings } from "@/hooks/use-consultations";
-import { formatDate } from "@/lib/format";
+import { dashboardDate } from "@/lib/dashboard-date";
+import { useText as useDashboardText, useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/client/billing")({
 	component: BillingRoute,
@@ -47,6 +47,8 @@ function BillingRoute() {
 }
 
 function ClientBilling() {
+	const locale = useLanguage();
+	const tr = useDashboardText();
 	const bookingsQuery = useClientBookings();
 	const bookings = bookingsQuery.data?.bookings ?? [];
 	const now = new Date();
@@ -69,17 +71,17 @@ function ClientBilling() {
 	const stats = [
 		{
 			icon: ReceiptTextIcon,
-			label: "Completed value",
+			label: tr("Completed value"),
 			value: money(bookingValue(completed)),
 		},
 		{
 			icon: CalendarClockIcon,
-			label: "Upcoming value",
+			label: tr("Upcoming value"),
 			value: money(bookingValue(upcoming)),
 		},
 		{
 			icon: CircleDollarSignIcon,
-			label: "Total listed value",
+			label: tr("Total listed value"),
 			value: money(
 				bookingValue(
 					bookings.filter((booking) => booking.status === "confirmed"),
@@ -90,14 +92,16 @@ function ClientBilling() {
 	return (
 		<div className="flex flex-col gap-6">
 			<WorkspaceHeading
-				description="Review the listed value attached to your consultation history."
-				eyebrow="Account"
-				title="Billing"
+				description={tr(
+					"Review the listed value attached to your consultation history.",
+				)}
+				eyebrow={tr("Account")}
+				title={tr("Billing")}
 			/>
 			<Finance audience="client" />
 			{bookingsQuery.isError ? (
 				<Alert variant="destructive">
-					<AlertTitle>Unable to load billing history</AlertTitle>
+					<AlertTitle>{tr("Unable to load billing history")}</AlertTitle>
 					<AlertDescription>{bookingsQuery.error.message}</AlertDescription>
 				</Alert>
 			) : null}
@@ -122,9 +126,11 @@ function ClientBilling() {
 			</div>
 			<Card>
 				<CardHeader>
-					<CardTitle>Consultation value history</CardTitle>
+					<CardTitle>{tr("Consultation value history")}</CardTitle>
 					<CardDescription>
-						Booked sessions and the profile rate recorded with each expert.
+						{tr(
+							"Booked sessions and the profile rate recorded with each expert.",
+						)}
 					</CardDescription>
 				</CardHeader>
 				<CardContent>
@@ -135,10 +141,12 @@ function ClientBilling() {
 							<Table>
 								<TableHeader>
 									<TableRow>
-										<TableHead>Expert</TableHead>
-										<TableHead>Date</TableHead>
-										<TableHead>Status</TableHead>
-										<TableHead className="text-right">Listed value</TableHead>
+										<TableHead>{tr("Expert")}</TableHead>
+										<TableHead>{tr("Date")}</TableHead>
+										<TableHead>{tr("Status")}</TableHead>
+										<TableHead className="text-right">
+											{tr("Listed value")}
+										</TableHead>
 									</TableRow>
 								</TableHeader>
 								<TableBody>
@@ -152,7 +160,9 @@ function ClientBilling() {
 													{booking.expert.title}
 												</p>
 											</TableCell>
-											<TableCell>{formatDate(booking.startsAt)}</TableCell>
+											<TableCell>
+												{dashboardDate(booking.startsAt, locale)}
+											</TableCell>
 											<TableCell>
 												<Badge
 													variant={
@@ -161,7 +171,7 @@ function ClientBilling() {
 															: "outline"
 													}
 												>
-													{booking.status}
+													{tr(booking.status)}
 												</Badge>
 											</TableCell>
 											<TableCell className="text-right">

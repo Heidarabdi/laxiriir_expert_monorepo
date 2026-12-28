@@ -7,7 +7,6 @@ import {
 	UsersIcon,
 } from "lucide-react";
 import { useState } from "react";
-
 import { PageShell } from "@/components/page-shell";
 import { ProtectedPage } from "@/components/protected-page";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -40,7 +39,8 @@ import {
 } from "@/components/ui/table";
 import { WorkspaceHeading } from "@/components/workspace-heading";
 import { useAdminUsers } from "@/hooks/use-auth";
-import { formatDate } from "@/lib/format";
+import { dashboardDate } from "@/lib/dashboard-date";
+import { useText as useDashboardText, useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/admin/users")({
 	component: AdminUsersRoute,
@@ -58,6 +58,8 @@ function AdminUsersRoute() {
 }
 
 function AdminUsers() {
+	const locale = useLanguage();
+	const tr = useDashboardText();
 	const usersQuery = useAdminUsers();
 	const [search, setSearch] = useState("");
 	const [role, setRole] = useState("all");
@@ -69,20 +71,20 @@ function AdminUsers() {
 		return matchesSearch && (role === "all" || user.primaryRole === role);
 	});
 	const stats = [
-		{ icon: UsersIcon, label: "All accounts", value: users.length },
+		{ icon: UsersIcon, label: tr("All accounts"), value: users.length },
 		{
 			icon: UserRoundIcon,
-			label: "Clients",
+			label: tr("Clients"),
 			value: users.filter((user) => user.primaryRole === "client").length,
 		},
 		{
 			icon: ShieldIcon,
-			label: "Experts",
+			label: tr("Experts"),
 			value: users.filter((user) => user.primaryRole === "expert").length,
 		},
 		{
 			icon: BadgeCheckIcon,
-			label: "Verified",
+			label: tr("Verified"),
 			value: users.filter((user) => user.emailVerified).length,
 		},
 	];
@@ -90,13 +92,15 @@ function AdminUsers() {
 	return (
 		<div className="flex flex-col gap-6">
 			<WorkspaceHeading
-				description="Search every identity, confirm access state, and understand the platform audience."
-				eyebrow="People"
-				title="Users"
+				description={tr(
+					"Search every identity, confirm access state, and understand the platform audience.",
+				)}
+				eyebrow={tr("People")}
+				title={tr("Users")}
 			/>
 			{usersQuery.isError ? (
 				<Alert variant="destructive">
-					<AlertTitle>Unable to load users</AlertTitle>
+					<AlertTitle>{tr("Unable to load users")}</AlertTitle>
 					<AlertDescription>{usersQuery.error.message}</AlertDescription>
 				</Alert>
 			) : null}
@@ -112,7 +116,7 @@ function AdminUsers() {
 									value
 								)}
 							</CardTitle>
-							<CardAction className="rounded-lg bg-accent p-3 text-accent-foreground">
+							<CardAction className="bg-accent text-accent-foreground rounded-lg p-3">
 								<Icon />
 							</CardAction>
 						</CardHeader>
@@ -121,19 +125,19 @@ function AdminUsers() {
 			</div>
 			<Card>
 				<CardHeader>
-					<CardTitle>Account directory</CardTitle>
+					<CardTitle>{tr("Account directory")}</CardTitle>
 					<CardDescription>
-						{filtered.length} accounts match the current filters.
+						{filtered.length} {tr("accounts match the current filters.")}
 					</CardDescription>
 				</CardHeader>
 				<CardContent className="flex flex-col gap-5">
 					<div className="flex flex-col gap-3 sm:flex-row">
 						<div className="relative flex-1">
-							<SearchIcon className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+							<SearchIcon className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
 							<Input
 								className="pl-9"
 								onChange={(event) => setSearch(event.target.value)}
-								placeholder="Search name or email…"
+								placeholder={tr("Search name or email…")}
 								value={search}
 							/>
 						</div>
@@ -142,10 +146,10 @@ function AdminUsers() {
 								<SelectValue />
 							</SelectTrigger>
 							<SelectContent>
-								<SelectItem value="all">All roles</SelectItem>
-								<SelectItem value="client">Clients</SelectItem>
-								<SelectItem value="expert">Experts</SelectItem>
-								<SelectItem value="admin">Admins</SelectItem>
+								<SelectItem value="all">{tr("All roles")}</SelectItem>
+								<SelectItem value="client">{tr("Clients")}</SelectItem>
+								<SelectItem value="expert">{tr("Experts")}</SelectItem>
+								<SelectItem value="admin">{tr("Admins")}</SelectItem>
 							</SelectContent>
 						</Select>
 					</div>
@@ -156,11 +160,13 @@ function AdminUsers() {
 							<Table>
 								<TableHeader>
 									<TableRow>
-										<TableHead>User</TableHead>
-										<TableHead>Role</TableHead>
-										<TableHead>Email status</TableHead>
-										<TableHead>Joined</TableHead>
-										<TableHead className="text-right">Account ID</TableHead>
+										<TableHead>{tr("User")}</TableHead>
+										<TableHead>{tr("Role")}</TableHead>
+										<TableHead>{tr("Email status")}</TableHead>
+										<TableHead>{tr("Joined")}</TableHead>
+										<TableHead className="text-right">
+											{tr("Account ID")}
+										</TableHead>
 									</TableRow>
 								</TableHeader>
 								<TableBody>
@@ -183,18 +189,22 @@ function AdminUsers() {
 											</TableCell>
 											<TableCell>
 												<Badge className="capitalize" variant="secondary">
-													{user.primaryRole}
+													{tr(user.primaryRole)}
 												</Badge>
 											</TableCell>
 											<TableCell>
 												<Badge
 													variant={user.emailVerified ? "default" : "outline"}
 												>
-													{user.emailVerified ? "Verified" : "Unverified"}
+													{user.emailVerified
+														? tr("Verified")
+														: tr("Unverified")}
 												</Badge>
 											</TableCell>
-											<TableCell>{formatDate(user.createdAt)}</TableCell>
-											<TableCell className="max-w-40 truncate text-right font-mono text-muted-foreground text-xs">
+											<TableCell>
+												{dashboardDate(user.createdAt, locale)}
+											</TableCell>
+											<TableCell className="text-muted-foreground max-w-40 truncate text-right font-mono text-xs">
 												{user.id}
 											</TableCell>
 										</TableRow>

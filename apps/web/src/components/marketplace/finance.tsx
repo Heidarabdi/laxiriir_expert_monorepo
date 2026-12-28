@@ -8,6 +8,7 @@ import {
 import { attendanceLabel } from "@repo/contracts/room";
 import { useState } from "react";
 import { formatPrice as money } from "@/lib/format";
+import { useText as useDashboardText } from "@/lib/language";
 import {
 	Field,
 	panel,
@@ -45,9 +46,12 @@ export function FinanceSettings({
 	value: Rules;
 	onChange: (next: Rules) => void;
 }) {
+	const tr = useDashboardText();
 	return (
 		<fieldset className="grid min-w-0 gap-4 border-y py-5 sm:grid-cols-2">
-			<legend className="font-semibold">Manual payments and withdrawals</legend>
+			<legend className="font-semibold">
+				{tr("Manual payments and withdrawals")}
+			</legend>
 			{(Object.keys(toggles) as (keyof typeof toggles)[]).map((k) => (
 				<label key={k} className="flex items-center gap-2 text-sm">
 					<input
@@ -55,13 +59,13 @@ export function FinanceSettings({
 						checked={value[k]}
 						onChange={(e) => onChange({ ...value, [k]: e.target.checked })}
 					/>
-					{toggles[k]}
+					{tr(toggles[k])}
 				</label>
 			))}
 			{(Object.keys(strings) as (keyof typeof strings)[]).map((k) => (
 				<Field
 					key={k}
-					label={strings[k]}
+					label={tr(strings[k])}
 					value={value[k]}
 					onChange={(e) => onChange({ ...value, [k]: e.target.value })}
 				/>
@@ -69,7 +73,7 @@ export function FinanceSettings({
 			{(Object.keys(amounts) as (keyof typeof amounts)[]).map((k) => (
 				<Field
 					key={k}
-					label={amounts[k]}
+					label={tr(amounts[k])}
 					type="number"
 					min={0}
 					value={Number.isNaN(value[k]) ? "" : value[k]}
@@ -77,9 +81,9 @@ export function FinanceSettings({
 				/>
 			))}
 			<p className="text-muted-foreground col-span-full text-sm">
-				Methods, payment intake and withdrawal rules apply immediately. Booking
-				percentages, deadlines and refund choices are saved at booking. All
-				transfers require manual confirmation.
+				{tr(
+					"Methods, payment intake and withdrawal rules apply immediately. Booking percentages, deadlines and refund choices are saved at booking. All transfers require manual confirmation.",
+				)}
 			</p>
 		</fieldset>
 	);
@@ -92,8 +96,9 @@ export function Finance({
 	audience: "client" | "expert" | "admin";
 	account?: string;
 }) {
+	const tr = useDashboardText();
 	const { data, error } = useResource<Summary>("finance");
-	if (!data) return <p>{error?.message ?? "Loading payment history…"}</p>;
+	if (!data) return <p>{error?.message ?? tr("Loading payment history…")}</p>;
 	const expert = role === "expert";
 	const admin = role === "admin";
 	const balances =
@@ -115,20 +120,21 @@ export function Finance({
 			<header>
 				<h2 className="text-lg font-semibold">
 					{admin
-						? "Payment and dispute review"
+						? tr("Payment and dispute review")
 						: expert
-							? "Earnings and withdrawals"
-							: "Payments and refunds"}
+							? tr("Earnings and withdrawals")
+							: tr("Payments and refunds")}
 				</h2>
 				<p className="text-muted-foreground text-sm">
-					Simulation only · Use fictional references and notes. Never enter
-					banking or card details.
+					{tr(
+						"Simulation only · Use fictional references and notes. Never enter banking or card details.",
+					)}
 				</p>
 			</header>
 			<dl className="flex flex-wrap gap-4">
 				{Object.entries(balances).map(([label, amount]) => (
 					<div className="bg-muted rounded-lg px-4 py-2" key={label}>
-						<dt className="text-sm">{label}</dt>
+						<dt className="text-sm">{tr(label)}</dt>
 						<dd className="text-lg font-semibold tabular-nums">
 							{money(amount)}
 						</dd>
@@ -138,22 +144,24 @@ export function Finance({
 			{expert && (
 				<>
 					<p className="text-sm">
-						Withdraw {money(data.rules.minimum)} to {money(data.rules.maximum)}{" "}
-						· Fee {money(data.rules.fee)} · {data.rules.interval} hours between
-						requests
+						{tr("Withdraw")} {money(data.rules.minimum)} {tr("to")}{" "}
+						{money(data.rules.maximum)} {tr("· Fee")} {money(data.rules.fee)} ·{" "}
+						{data.rules.interval} {tr("hours between requests")}
 					</p>
 					{data.canRequest ? (
 						<Decision key={data.version} data={data} />
 					) : (
-						<p className="text-sm">No withdrawal available right now.</p>
+						<p className="text-sm">
+							{tr("No withdrawal available right now.")}
+						</p>
 					)}
 				</>
 			)}
 			{!items.length && (
 				<p className="text-muted-foreground text-sm">
 					{account
-						? "No payment record for this booking."
-						: "No financial activity yet."}
+						? tr("No payment record for this booking.")
+						: tr("No financial activity yet.")}
 				</p>
 			)}
 			{items
@@ -170,10 +178,13 @@ export function Finance({
 					>
 						<summary className="cursor-pointer text-sm">
 							<strong>
-								{i.status} · {money(i.amount)}
+								{tr(i.status)} · {money(i.amount)}
 							</strong>{" "}
 							{i.actions.length > 0 && (
-								<span className="text-primary"> · Actions available</span>
+								<span className="text-primary">
+									{" "}
+									{tr("· Actions available")}
+								</span>
 							)}
 							<span className="text-muted-foreground mt-1 block">
 								{i.label.split(" · ").slice(0, -1).join(" · ")} ·{" "}
@@ -186,26 +197,34 @@ export function Finance({
 							</p>
 							{i.until > 0 ? (
 								<p>
-									Expert {money(i.earned)} · Commission {money(i.commission)} ·
-									Refund {money(i.refund)} {i.destination} · Earnings held until{" "}
+									{tr("Expert")} {money(i.earned)} {tr("· Commission")}{" "}
+									{money(i.commission)} {tr("· Refund")} {money(i.refund)}{" "}
+									{i.destination} {tr("· Earnings held until")}{" "}
 									{new Date(i.until).toLocaleString()}
 								</p>
 							) : (
 								<p>
-									Net transfer {money(i.amount - i.fee)} · Fee {money(i.fee)}
+									{tr("Net transfer")} {money(i.amount - i.fee)} {tr("· Fee")}{" "}
+									{money(i.fee)}
 								</p>
 							)}
 							{admin && i.until > 0 && (
-								<p>Attendance · {attendanceLabel(i.attendance ?? {})}</p>
+								<p>
+									{tr("Attendance ·")} {attendanceLabel(i.attendance ?? {})}
+								</p>
 							)}
 							{i.events.map((e) => (
 								<div key={e.id} className="bg-muted rounded-lg p-3">
-									<strong>{titles[e.entry.action]}</strong> · {e.entry.role} ·{" "}
-									{new Date(e.createdAt).toLocaleString()}
+									<strong>{tr(titles[e.entry.action])}</strong> · {e.entry.role}{" "}
+									· {new Date(e.createdAt).toLocaleString()}
 									<p>
 										{e.entry.reason} {e.entry.reference}
 									</p>
-									{admin && <small>Actor {e.actor}</small>}
+									{admin && (
+										<small>
+											{tr("Actor")} {e.actor}
+										</small>
+									)}
 								</div>
 							))}
 							{!!i.actions.length && (
@@ -219,6 +238,7 @@ export function Finance({
 }
 
 function Decision({ item, data }: { item?: Item; data: Summary }) {
+	const tr = useDashboardText();
 	const actions: Action[] = item?.actions ?? ["request"];
 	const [selection, set] = useState<Action>(actions[0]);
 	const action = actions.includes(selection) ? selection : actions[0];
@@ -253,7 +273,7 @@ function Decision({ item, data }: { item?: Item; data: Summary }) {
 			}}
 		>
 			<label>
-				Action
+				{tr("Action")}
 				<select
 					className={selectStyle}
 					value={action}
@@ -261,7 +281,7 @@ function Decision({ item, data }: { item?: Item; data: Summary }) {
 				>
 					{actions.map((a) => (
 						<option key={a} value={a}>
-							{titles[a]}
+							{tr(titles[a])}
 						</option>
 					))}
 				</select>
@@ -274,7 +294,7 @@ function Decision({ item, data }: { item?: Item; data: Summary }) {
 				)}
 				{method && (
 					<label>
-						Method
+						{tr("Method")}
 						<select name="method" className={selectStyle}>
 							{method.split(",").map((m) => (
 								<option key={m}>{m.trim()}</option>
@@ -283,12 +303,16 @@ function Decision({ item, data }: { item?: Item; data: Summary }) {
 					</label>
 				)}
 				{reference && (
-					<Field label="Unique test reference" name="reference" minLength={3} />
+					<Field
+						label={tr("Unique test reference")}
+						name="reference"
+						minLength={3}
+					/>
 				)}
 				{action === "request" && (
 					<Field
 						name="amount"
-						label="Withdrawal amount (USD)"
+						label={tr("Withdrawal amount (USD)")}
 						type="number"
 						min={data.rules.minimum / 100}
 						max={Math.min(data.available, data.rules.maximum) / 100}
@@ -298,7 +322,7 @@ function Decision({ item, data }: { item?: Item; data: Summary }) {
 				{action === "resolve" && (
 					<Field
 						name="amount"
-						label="Client refund percentage (0 releases earnings)"
+						label={tr("Client refund percentage (0 releases earnings)")}
 						type="number"
 						min={0}
 						max={100}
@@ -307,18 +331,18 @@ function Decision({ item, data }: { item?: Item; data: Summary }) {
 				{action === "replacement" && (
 					<Field
 						name="amount"
-						label="Agreed replacement slot ID"
+						label={tr("Agreed replacement slot ID")}
 						type="number"
 						min={1}
 					/>
 				)}
 				<Field
 					name="reason"
-					label="Reason or test evidence"
+					label={tr("Reason or test evidence")}
 					minLength={2}
 					maxLength={400}
 				/>
-				<Save action={save} label={titles[action]} />
+				<Save action={save} label={tr(titles[action])} />
 			</div>
 		</form>
 	);

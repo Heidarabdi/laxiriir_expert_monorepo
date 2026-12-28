@@ -20,8 +20,38 @@ export const launchPromotion = {
 	days: 7,
 	slots: 2,
 };
+export const dashboardSchema = z.object({
+	defaultLanguage: z.enum(["en", "so"]),
+	compact: z.boolean(),
+	liveAlerts: z.boolean(),
+	reminders: z.boolean(),
+	reminderMinutes: z.number().int().min(1).max(1440),
+	refreshSeconds: z.number().int().min(15).max(300),
+	profileProgress: z.boolean(),
+	bioTarget: z.number().int().min(30).max(500),
+	weekView: z.boolean(),
+	weekStarts: z.enum(["Saturday", "Sunday", "Monday"]),
+	reportDays: z.number().int().min(1).max(365),
+	csv: z.boolean(),
+});
+export type DashboardRules = z.infer<typeof dashboardSchema>;
+export const dashboardDefaults: DashboardRules = {
+	defaultLanguage: "en",
+	compact: false,
+	liveAlerts: true,
+	reminders: true,
+	reminderMinutes: 30,
+	refreshSeconds: 60,
+	profileProgress: true,
+	bioTarget: 120,
+	weekView: true,
+	weekStarts: "Saturday",
+	reportDays: 30,
+	csv: true,
+};
 export const policySchema = z
 	.object({
+		dashboard: dashboardSchema.default(dashboardDefaults),
 		communication: communicationSchema.default(communicationDefaults),
 		promotion: promotionRules.default(launchPromotion),
 		finance: rulesSchema.default(defaults),
@@ -59,6 +89,7 @@ export const policySchema = z
 	);
 export type Policy = z.infer<typeof policySchema>;
 export const defaultPolicy: Policy = {
+	dashboard: dashboardDefaults,
 	communication: communicationDefaults,
 	promotion: launchPromotion,
 	finance: defaults,

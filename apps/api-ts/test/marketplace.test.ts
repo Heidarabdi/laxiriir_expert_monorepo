@@ -260,6 +260,26 @@ it("reviews applications, blocks bypasses and locks booking prices and policy", 
 			status: "confirmed",
 			terms: booked.json().booking.terms,
 		});
+		const inbox = async (who: typeof client) =>
+			(await who.send("notifications"))
+				.json()
+				.notifications.filter(
+					(item: { title: string }) => item.title === "Upcoming consultation",
+				);
+		expect(
+			(await client.send("marketplace/dashboard")).json().reminderMinutes,
+		).toBe(30);
+		await app.database
+			.update(storedBookings)
+			.set({
+				startsAt: new Date(Date.now() + 600000),
+				endsAt: new Date(Date.now() + 2400000),
+			})
+			.where(eq(storedBookings.id, second));
+		expect(await inbox(client)).toHaveLength(1);
+		expect(await inbox(client)).toHaveLength(1);
+		expect(await inbox(expert)).toHaveLength(1);
+		expect(await inbox(admin)).toHaveLength(0);
 		const room = "marketplace/rooms/" + second;
 		const call = (who: typeof client, action: string, extra = {}) =>
 			who.send(room, "POST", { action, ...extra });
@@ -278,6 +298,7 @@ it("reviews applications, blocks bypasses and locks booking prices and policy", 
 				endsAt: new Date(Date.now() + 600000),
 			})
 			.where(eq(storedBookings.id, second));
+		expect(await inbox(client)).toHaveLength(0);
 		expect((await call(client, "join")).json().phase).toBe("Live");
 		expect((await call(expert, "join")).json().peerOnline).toBe(true);
 		const live = "/api/v1/" + room + "/live";
@@ -297,6 +318,11 @@ it("reviews applications, blocks bypasses and locks booking prices and policy", 
 		).rejects.toThrow("403");
 		await expect(connect("")).rejects.toThrow("403");
 		expect((await client.send(room + "/ice", "POST", {})).statusCode).toBe(403);
+		const alerts = new WebSocket(
+			address.replace("http:", "ws:") + "/api/v1/notifications/live",
+			{ headers: { cookie: expert.cookie, origin: "http://localhost:3000" } },
+		);
+		await once(alerts, "message", { signal: AbortSignal.timeout(5000) });
 		const one = await connect(client.cookie);
 		const two = await connect(expert.cookie);
 		try {
@@ -317,12 +343,17 @@ it("reviews applications, blocks bypasses and locks booking prices and policy", 
 				body: "Room update",
 				clientMessageId: crypto.randomUUID(),
 			};
+			const refresh = once(alerts, "message", {
+				signal: AbortSignal.timeout(5000),
+			});
 			const msg = await client.send("messages/" + second, "POST", draft);
 			expect(msg.statusCode, msg.body).toBe(201);
 			expect(await delivered).toBe(true);
+			expect((await refresh)[0].toString()).toBe("refresh");
 			const retry = await client.send("messages/" + second, "POST", draft);
 			expect(retry.json()).toEqual(msg.json());
 		} finally {
+			alerts.terminate();
 			one.terminate();
 			two.terminate();
 		}

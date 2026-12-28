@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { BookmarkIcon, SearchIcon, Trash2Icon } from "lucide-react";
 import { toast } from "sonner";
-
 import { PageShell } from "@/components/page-shell";
 import { ProtectedPage } from "@/components/protected-page";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -28,6 +27,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { WorkspaceHeading } from "@/components/workspace-heading";
 import { useRemoveSavedExpert, useSavedExperts } from "@/hooks/use-engagements";
 import { formatPrice, messageFrom } from "@/lib/format";
+import { useText as useDashboardText } from "@/lib/language";
 
 export const Route = createFileRoute("/client/saved-experts")({
 	component: SavedExpertsRoute,
@@ -45,6 +45,7 @@ function SavedExpertsRoute() {
 }
 
 function SavedExperts() {
+	const tr = useDashboardText();
 	const savedExpertsQuery = useSavedExperts();
 	const removeMutation = useRemoveSavedExpert();
 	const savedExperts = savedExpertsQuery.data?.savedExperts ?? [];
@@ -52,25 +53,27 @@ function SavedExperts() {
 	async function removeExpert(expertId: string) {
 		try {
 			await removeMutation.mutateAsync(expertId);
-			toast.success("Expert removed from your saved list.");
+			toast.success(tr("Expert removed from your saved list."));
 		} catch (error) {
-			toast.error(messageFrom(error, "Unable to remove this expert."));
+			toast.error(messageFrom(error, tr("Unable to remove this expert.")));
 		}
 	}
 
 	return (
 		<div className="flex flex-col gap-6">
 			<WorkspaceHeading
-				description="Keep trusted experts close and return when you are ready to book."
-				eyebrow="Directory"
-				title="Saved experts"
+				description={tr(
+					"Keep trusted experts close and return when you are ready to book.",
+				)}
+				eyebrow={tr("Directory")}
+				title={tr("Saved experts")}
 			/>
 
 			{savedExpertsQuery.error ? (
 				<Alert variant="destructive">
-					<AlertTitle>Unable to load saved experts</AlertTitle>
+					<AlertTitle>{tr("Unable to load saved experts")}</AlertTitle>
 					<AlertDescription>
-						{messageFrom(savedExpertsQuery.error, "Please try again.")}
+						{messageFrom(savedExpertsQuery.error, tr("Please try again."))}
 					</AlertDescription>
 				</Alert>
 			) : null}
@@ -114,8 +117,8 @@ function SavedExperts() {
 									{expert.bio}
 								</p>
 								<p className="text-primary mt-auto font-semibold">
-									{expert.services?.length ? "From " : ""}
-									{formatPrice(expert.hourlyRateCents)} per session
+									{expert.services?.length ? tr("From ") : ""}
+									{formatPrice(expert.hourlyRateCents)} {tr("per session")}
 								</p>
 							</CardContent>
 							<CardFooter className="justify-between gap-2">
@@ -131,7 +134,7 @@ function SavedExperts() {
 								<div className="flex gap-2">
 									<Button asChild size="sm" variant="outline">
 										<Link params={{ id: expert.id }} to="/experts/$id">
-											View profile
+											{tr("View profile")}
 										</Link>
 									</Button>
 									<Button asChild size="sm">
@@ -139,7 +142,7 @@ function SavedExperts() {
 											params={{ expertId: expert.id }}
 											to="/client/bookings/new/$expertId"
 										>
-											Book a time
+											{tr("Book a time")}
 										</Link>
 									</Button>
 								</div>
@@ -155,16 +158,18 @@ function SavedExperts() {
 						<EmptyMedia variant="icon">
 							<BookmarkIcon />
 						</EmptyMedia>
-						<EmptyTitle>No saved experts yet</EmptyTitle>
+						<EmptyTitle>{tr("No saved experts yet")}</EmptyTitle>
 						<EmptyDescription>
-							Save experts from the directory to keep a personal shortlist.
+							{tr(
+								"Save experts from the directory to keep a personal shortlist.",
+							)}
 						</EmptyDescription>
 					</EmptyHeader>
 					<EmptyContent>
 						<Button asChild>
 							<Link to="/client/experts">
 								<SearchIcon data-icon="inline-start" />
-								Browse experts
+								{tr("Browse experts")}
 							</Link>
 						</Button>
 					</EmptyContent>

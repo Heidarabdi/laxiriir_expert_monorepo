@@ -2,7 +2,7 @@ import type { Policy } from "@repo/contracts/marketplace";
 import { useState } from "react";
 import { useCurrentUser } from "@/hooks/use-auth";
 import { formatPrice } from "@/lib/format";
-import { useText } from "@/lib/language";
+import { useText as useDashboardText, useText } from "@/lib/language";
 import {
 	Field,
 	panel,
@@ -42,21 +42,22 @@ export function PromotionSettings({
 	value: Rules;
 	onChange: (r: Rules) => void;
 }) {
+	const tr = useDashboardText();
 	return (
 		<fieldset className="grid gap-4 border-y py-4 sm:grid-cols-3">
-			<legend className="font-semibold">Sponsored experts</legend>
+			<legend className="font-semibold">{tr("Sponsored experts")}</legend>
 			<label className="col-span-full">
 				<input
 					type="checkbox"
 					checked={value.enabled}
 					onChange={(e) => onChange({ ...value, enabled: e.target.checked })}
 				/>{" "}
-				Accept requests and show active placements
+				{tr("Accept requests and show active placements")}
 			</label>
 			<p className="text-muted-foreground col-span-full text-sm">
-				Disabling hides placements immediately. Existing end dates stay fixed.
-				The oldest active placements keep priority if you reduce capacity.
-				Prices and durations apply to new requests.
+				{tr(
+					"Disabling hides placements immediately. Existing end dates stay fixed. The oldest active placements keep priority if you reduce capacity. Prices and durations apply to new requests.",
+				)}
 			</p>
 			{(["priceCents", "days", "slots"] as const).map((key) => (
 				<Field
@@ -80,6 +81,7 @@ export function PromotionSettings({
 	);
 }
 export function Promotions() {
+	const tr = useDashboardText();
 	const { data: user } = useCurrentUser();
 	const { data, error } = useResource<{ rules: Rules; items: Promotion[] }>(
 		"promotions",
@@ -90,15 +92,16 @@ export function Promotions() {
 	if (!admin && !rules.enabled && !items.length) return null;
 	return (
 		<section className={panel}>
-			<h2 className="text-lg font-semibold">Sponsored listings</h2>
+			<h2 className="text-lg font-semibold">{tr("Sponsored listings")}</h2>
 			<p className="text-sm">
 				{rules.enabled
 					? formatPrice(rules.priceCents) + " for " + rules.days + " days"
-					: "Placements paused"}{" "}
-				· Optional, labeled placement in the directory. Simulation only. No
-				change to verification or ratings.
+					: tr("Placements paused")}{" "}
+				{tr(
+					"· Optional, labeled placement in the directory. Simulation only. No change to verification or ratings.",
+				)}
 			</p>
-			{admin && !items.length && <p>No requests yet.</p>}
+			{admin && !items.length && <p>{tr("No requests yet.")}</p>}
 			{items.map((item) => (
 				<PromotionForm
 					key={item.version}
@@ -125,6 +128,7 @@ function PromotionForm({
 	rules: Rules;
 	expertId: string;
 }) {
+	const tr = useDashboardText();
 	const save = useSave("promotions");
 	const pending = item?.action === "sponsorRequest";
 	const [action, set] = useState(
@@ -138,16 +142,16 @@ function PromotionForm({
 			{item && (
 				<>
 					<strong>
-						{item.name} · {formatPrice(item.price)} / {item.days} days
+						{item.name} · {formatPrice(item.price)} / {item.days} {tr("days")}
 					</strong>
 					<p>
 						{pending
-							? "Pending approval"
+							? tr("Pending approval")
 							: item.active
 								? "Approved through " + new Date(item.end).toLocaleString()
 								: item.action === "sponsorReject"
-									? "Declined"
-									: "Ended"}{" "}
+									? tr("Declined")
+									: tr("Ended")}{" "}
 						· {item.reason}
 					</p>
 				</>
@@ -171,28 +175,28 @@ function PromotionForm({
 				>
 					{admin && pending && (
 						<label>
-							Decision
+							{tr("Decision")}
 							<select
 								className={selectStyle}
 								value={action}
 								onChange={(e) => set(e.target.value)}
 							>
-								<option value="sponsorReject">Decline</option>
+								<option value="sponsorReject">{tr("Decline")}</option>
 								<option disabled={!rules.enabled} value="sponsorApprove">
-									Approve and start
+									{tr("Approve and start")}
 								</option>
 							</select>
 						</label>
 					)}
 					<Field
-						label={admin ? "Decision reason" : "Promotion request note"}
+						label={admin ? tr("Decision reason") : tr("Promotion request note")}
 						name="reason"
 						minLength={3}
 						maxLength={300}
 					/>
 					{action === "sponsorApprove" && !!item?.price && (
 						<Field
-							label="Verified simulated payment reference"
+							label={tr("Verified simulated payment reference")}
 							name="reference"
 							minLength={3}
 							maxLength={80}
@@ -203,9 +207,9 @@ function PromotionForm({
 						label={
 							admin
 								? pending
-									? "Record decision"
-									: "End promotion"
-								: "Request sponsored placement"
+									? tr("Record decision")
+									: tr("End promotion")
+								: tr("Request sponsored placement")
 						}
 					/>
 				</form>

@@ -30,7 +30,8 @@ import {
 } from "@/components/ui/table";
 import { WorkspaceHeading } from "@/components/workspace-heading";
 import { useAdminBookings } from "@/hooks/use-consultations";
-import { formatDate } from "@/lib/format";
+import { dashboardDate } from "@/lib/dashboard-date";
+import { useText as useDashboardText, useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/admin/finance")({
 	component: AdminFinanceRoute,
@@ -56,6 +57,8 @@ function AdminFinanceRoute() {
 }
 
 function AdminFinance() {
+	const locale = useLanguage();
+	const tr = useDashboardText();
 	const bookingsQuery = useAdminBookings();
 	const bookings = bookingsQuery.data?.bookings ?? [];
 	const now = new Date();
@@ -84,46 +87,53 @@ function AdminFinance() {
 			);
 		});
 		return {
-			label: date.toLocaleDateString(undefined, { month: "short" }),
+			label: dashboardDate(date, locale, { month: "short" }),
 			primary: bookingValue(items) / 100,
 		};
 	});
 	const stats = [
 		{
 			icon: CircleDollarSignIcon,
-			label: "Completed value",
+			label: tr("Completed value"),
 			value: money(bookingValue(completed)),
 		},
 		{
 			icon: CalendarClockIcon,
-			label: "Upcoming value",
+			label: tr("Upcoming value"),
 			value: money(bookingValue(upcoming)),
 		},
 		{
 			icon: RotateCcwIcon,
-			label: "Cancelled value",
+			label: tr("Cancelled value"),
 			value: money(bookingValue(cancelled)),
 		},
-		{ icon: BanknoteIcon, label: "Settled payouts", value: "Not connected" },
+		{
+			icon: BanknoteIcon,
+			label: tr("Settled payouts"),
+			value: "Not connected",
+		},
 	];
 
 	return (
 		<div className="flex flex-col gap-6">
 			<WorkspaceHeading
-				description="Review marketplace value from booking records and prepare for payment settlement."
-				eyebrow="Operations"
-				title="Finance"
+				description={tr(
+					"Review marketplace value from booking records and prepare for payment settlement.",
+				)}
+				eyebrow={tr("Operations")}
+				title={tr("Finance")}
 			/>
 			<Alert>
-				<AlertTitle>Listed session values</AlertTitle>
+				<AlertTitle>{tr("Listed session values")}</AlertTitle>
 				<AlertDescription>
-					Booking values below are real profile rates, but they do not represent
-					captured payments, fees, refunds, or expert payouts.
+					{tr(
+						"Booking values below are real profile rates, but they do not represent captured payments, fees, refunds, or expert payouts.",
+					)}
 				</AlertDescription>
 			</Alert>
 			{bookingsQuery.isError ? (
 				<Alert variant="destructive">
-					<AlertTitle>Unable to load finance data</AlertTitle>
+					<AlertTitle>{tr("Unable to load finance data")}</AlertTitle>
 					<AlertDescription>{bookingsQuery.error.message}</AlertDescription>
 				</Alert>
 			) : null}
@@ -148,20 +158,20 @@ function AdminFinance() {
 			</div>
 			<Card>
 				<CardHeader>
-					<CardTitle>Completed booking value</CardTitle>
+					<CardTitle>{tr("Completed booking value")}</CardTitle>
 					<CardDescription>
-						Listed session value over the last six months.
+						{tr("Listed session value over the last six months.")}
 					</CardDescription>
 				</CardHeader>
 				<CardContent>
-					<ActivityBarChart data={monthly} primaryLabel="USD value" />
+					<ActivityBarChart data={monthly} primaryLabel={tr("USD value")} />
 				</CardContent>
 			</Card>
 			<Card>
 				<CardHeader>
-					<CardTitle>Value ledger</CardTitle>
+					<CardTitle>{tr("Value ledger")}</CardTitle>
 					<CardDescription>
-						Every booking and the expert rate attached to it.
+						{tr("Every booking and the expert rate attached to it.")}
 					</CardDescription>
 				</CardHeader>
 				<CardContent>
@@ -172,11 +182,13 @@ function AdminFinance() {
 							<Table>
 								<TableHeader>
 									<TableRow>
-										<TableHead>Booking</TableHead>
-										<TableHead>Participants</TableHead>
-										<TableHead>Date</TableHead>
-										<TableHead>Status</TableHead>
-										<TableHead className="text-right">Listed value</TableHead>
+										<TableHead>{tr("Booking")}</TableHead>
+										<TableHead>{tr("Participants")}</TableHead>
+										<TableHead>{tr("Date")}</TableHead>
+										<TableHead>{tr("Status")}</TableHead>
+										<TableHead className="text-right">
+											{tr("Listed value")}
+										</TableHead>
 									</TableRow>
 								</TableHeader>
 								<TableBody>
@@ -188,10 +200,12 @@ function AdminFinance() {
 											<TableCell>
 												<p>{booking.client.displayName}</p>
 												<p className="text-muted-foreground text-xs">
-													with {booking.expert.displayName}
+													{tr("with")} {booking.expert.displayName}
 												</p>
 											</TableCell>
-											<TableCell>{formatDate(booking.startsAt)}</TableCell>
+											<TableCell>
+												{dashboardDate(booking.startsAt, locale)}
+											</TableCell>
 											<TableCell>
 												<Badge
 													variant={
@@ -200,7 +214,7 @@ function AdminFinance() {
 															: "outline"
 													}
 												>
-													{booking.status}
+													{tr(booking.status)}
 												</Badge>
 											</TableCell>
 											<TableCell className="text-right">

@@ -1,8 +1,10 @@
 import { type Offering, servicesSchema } from "@repo/contracts/marketplace";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useText as useDashboardText } from "@/lib/language";
 import { Field, panel, Save, selectStyle, useSave } from "./shared";
 export function ServiceEditor({ initial }: { initial: Offering[] }) {
+	const tr = useDashboardText();
 	const [items, set] = useState(initial);
 	const action = useSave("services", "PUT");
 	const parsed = servicesSchema.safeParse(items);
@@ -20,11 +22,11 @@ export function ServiceEditor({ initial }: { initial: Offering[] }) {
 			}}
 		>
 			<header>
-				<h2 className="text-lg font-semibold">Consultation services</h2>
+				<h2 className="text-lg font-semibold">{tr("Consultation services")}</h2>
 				<p className="text-muted-foreground text-sm">
-					Offer up to ten services. Only slots matching a service duration
-					appear to clients. With no services, your profile rate applies to all
-					slots.
+					{tr(
+						"Offer up to ten services. Only slots matching a service duration appear to clients. With no services, your profile rate applies to all slots.",
+					)}
 				</p>
 			</header>
 			{items.map((item, i) => (
@@ -32,14 +34,16 @@ export function ServiceEditor({ initial }: { initial: Offering[] }) {
 					className="grid min-w-0 items-end gap-3 border-t pt-3 md:grid-cols-2 xl:grid-cols-[2fr_1fr_1fr_1fr_auto]"
 					key={"service-" + i}
 				>
-					<legend className="text-sm font-medium">Service {i + 1}</legend>
+					<legend className="text-sm font-medium">
+						{tr("Service")} {i + 1}
+					</legend>
 					<Field
-						label="Service name"
+						label={tr("Service name")}
 						value={item.name}
 						onChange={(e) => update(i, { name: e.target.value })}
 					/>
 					<label className="text-sm">
-						Format
+						{tr("Format")}
 						<select
 							className={selectStyle}
 							value={item.format}
@@ -53,7 +57,7 @@ export function ServiceEditor({ initial }: { initial: Offering[] }) {
 						</select>
 					</label>
 					<Field
-						label="Minutes"
+						label={tr("Minutes")}
 						type="number"
 						min={10}
 						max={240}
@@ -61,7 +65,7 @@ export function ServiceEditor({ initial }: { initial: Offering[] }) {
 						onChange={(e) => update(i, { minutes: e.target.valueAsNumber })}
 					/>
 					<Field
-						label="Price (USD)"
+						label={tr("Price (USD)")}
 						type="number"
 						min={0}
 						max={10000}
@@ -78,7 +82,7 @@ export function ServiceEditor({ initial }: { initial: Offering[] }) {
 						variant="ghost"
 						onClick={() => set(items.filter((_, index) => index !== i))}
 					>
-						Remove
+						{tr("Remove")}
 					</Button>
 				</fieldset>
 			))}
@@ -94,7 +98,7 @@ export function ServiceEditor({ initial }: { initial: Offering[] }) {
 					])
 				}
 			>
-				Add service
+				{tr("Add service")}
 			</Button>
 			{!parsed.success && <p role="alert">{parsed.error.issues[0]?.message}</p>}
 			<Save
@@ -102,7 +106,7 @@ export function ServiceEditor({ initial }: { initial: Offering[] }) {
 				disabled={
 					!parsed.success || JSON.stringify(items) === JSON.stringify(initial)
 				}
-				label="Save services"
+				label={tr("Save services")}
 			/>
 		</form>
 	);

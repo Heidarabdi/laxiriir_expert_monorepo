@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { ExpertStatus } from "@repo/contracts/auth";
 import type { NotificationType } from "@repo/contracts/engagements";
 import { and, asc, desc, eq, isNull, or } from "drizzle-orm";
+import { reminders } from "../alerts.ts";
 import { user } from "../db/auth-schema.ts";
 import { experts } from "../db/consultation-schema.ts";
 import { notifications, savedExperts } from "../db/engagement-schema.ts";
@@ -165,11 +166,15 @@ export class EngagementService {
 	}
 
 	async listNotifications(userId: string) {
-		const rows = await this.database
+		const active = await reminders(this.database, userId);
+		const all = await this.database
 			.select()
 			.from(notifications)
 			.where(eq(notifications.userId, userId))
 			.orderBy(desc(notifications.createdAt));
+		const rows = all.filter(
+			(row) => !row.id.startsWith("reminder:") || active.has(row.id),
+		);
 		return {
 			notifications: rows.map(serializeNotification),
 			unreadCount: rows.filter((notification) => !notification.readAt).length,

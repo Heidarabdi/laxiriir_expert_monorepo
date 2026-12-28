@@ -5,11 +5,11 @@ import {
 	UserRoundPlusIcon,
 	UsersIcon,
 } from "lucide-react";
-
 import {
 	ActivityBarChart,
 	StatusDonutChart,
 } from "@/components/dashboard-charts";
+import { BookingReport } from "@/components/marketplace/reports";
 import { PageShell } from "@/components/page-shell";
 import { ProtectedPage } from "@/components/protected-page";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -25,6 +25,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { WorkspaceHeading } from "@/components/workspace-heading";
 import { useAdminExperts, useAdminUsers } from "@/hooks/use-auth";
 import { useAdminBookings } from "@/hooks/use-consultations";
+import { dashboardDate } from "@/lib/dashboard-date";
+import { useText as useDashboardText, useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/admin/analytics")({
 	component: AdminAnalyticsRoute,
@@ -42,6 +44,8 @@ function AdminAnalyticsRoute() {
 }
 
 function AdminAnalytics() {
+	const locale = useLanguage();
+	const tr = useDashboardText();
 	const usersQuery = useAdminUsers();
 	const expertsQuery = useAdminExperts();
 	const bookingsQuery = useAdminBookings();
@@ -72,23 +76,23 @@ function AdminAnalytics() {
 			);
 		};
 		return {
-			label: date.toLocaleDateString(undefined, { month: "short" }),
+			label: dashboardDate(date, locale, { month: "short" }),
 			primary: users.filter((user) => sameMonth(user.createdAt)).length,
 			secondary: bookings.filter((booking) => sameMonth(booking.createdAt))
 				.length,
 		};
 	});
 	const stats = [
-		{ icon: UsersIcon, label: "Users", value: users.length },
+		{ icon: UsersIcon, label: tr("Users"), value: users.length },
 		{
 			icon: UserRoundPlusIcon,
-			label: "Approved experts",
+			label: tr("Approved experts"),
 			value: approved.length,
 		},
-		{ icon: CalendarCheckIcon, label: "Bookings", value: bookings.length },
+		{ icon: CalendarCheckIcon, label: tr("Bookings"), value: bookings.length },
 		{
 			icon: ChartNoAxesCombinedIcon,
-			label: "Cancellation rate",
+			label: tr("Cancellation rate"),
 			value:
 				bookings.length === 0
 					? "0%"
@@ -99,13 +103,15 @@ function AdminAnalytics() {
 	return (
 		<div className="flex flex-col gap-6">
 			<WorkspaceHeading
-				description="Measure account growth, marketplace activity, and booking outcomes from live platform records."
-				eyebrow="Intelligence"
-				title="Analytics"
+				description={tr(
+					"Measure account growth, marketplace activity, and booking outcomes from live platform records.",
+				)}
+				eyebrow={tr("Intelligence")}
+				title={tr("Analytics")}
 			/>
 			{error ? (
 				<Alert variant="destructive">
-					<AlertTitle>Unable to load analytics</AlertTitle>
+					<AlertTitle>{tr("Unable to load analytics")}</AlertTitle>
 					<AlertDescription>{error.message}</AlertDescription>
 				</Alert>
 			) : null}
@@ -117,41 +123,44 @@ function AdminAnalytics() {
 							<CardTitle className="text-3xl tabular-nums">
 								{loading ? <Skeleton className="h-9 w-14" /> : value}
 							</CardTitle>
-							<CardAction className="rounded-lg bg-accent p-3 text-accent-foreground">
+							<CardAction className="bg-accent text-accent-foreground rounded-lg p-3">
 								<Icon />
 							</CardAction>
 						</CardHeader>
 					</Card>
 				))}
 			</div>
+			{!loading && !bookingsQuery.error && (
+				<BookingReport bookings={bookings} />
+			)}
 			<div className="grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(20rem,1fr)]">
 				<Card>
 					<CardHeader>
-						<CardTitle>Marketplace activity</CardTitle>
+						<CardTitle>{tr("Marketplace activity")}</CardTitle>
 						<CardDescription>
-							New users and bookings created during the last six months.
+							{tr("New users and bookings created during the last six months.")}
 						</CardDescription>
 					</CardHeader>
 					<CardContent>
 						<ActivityBarChart
 							data={monthly}
-							primaryLabel="New users"
-							secondaryLabel="Bookings"
+							primaryLabel={tr("New users")}
+							secondaryLabel={tr("Bookings")}
 						/>
 					</CardContent>
 				</Card>
 				<Card>
 					<CardHeader>
-						<CardTitle>Booking outcomes</CardTitle>
+						<CardTitle>{tr("Booking outcomes")}</CardTitle>
 						<CardDescription>
-							Current confirmed and cancelled booking mix.
+							{tr("Current confirmed and cancelled booking mix.")}
 						</CardDescription>
 					</CardHeader>
 					<CardContent>
 						<StatusDonutChart
 							data={[
-								{ label: "Confirmed", value: confirmed.length },
-								{ label: "Cancelled", value: cancelled.length },
+								{ label: tr("Confirmed"), value: confirmed.length },
+								{ label: tr("Cancelled"), value: cancelled.length },
 							]}
 						/>
 					</CardContent>

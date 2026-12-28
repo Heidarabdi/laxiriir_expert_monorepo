@@ -6,7 +6,9 @@ import {
 } from "@repo/contracts/marketplace";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useText as useDashboardText } from "@/lib/language";
 import { CommunicationSettings } from "./communication-settings";
+import { DashboardSettings } from "./dashboard";
 import { FinanceSettings } from "./finance";
 import { PromotionSettings, Promotions } from "./promotions";
 import { Field, panel, Save, useResource, useSave } from "./shared";
@@ -27,6 +29,7 @@ const labels = {
 	holdHours: "Earnings hold (hours)",
 };
 export function PlatformSettings() {
+	const tr = useDashboardText();
 	const { data, error } = useResource<Settings>("settings");
 	return data ? (
 		<>
@@ -34,10 +37,11 @@ export function PlatformSettings() {
 			<Promotions />
 		</>
 	) : (
-		<p>{error?.message ?? "Loading marketplace settings…"}</p>
+		<p>{error?.message ?? tr("Loading marketplace settings…")}</p>
 	);
 }
 function Editor({ revision, policy, history, turnReady }: Settings) {
+	const tr = useDashboardText();
 	const [draft, set] = useState({
 		...policy,
 		finance: policy.finance ?? defaults,
@@ -62,17 +66,19 @@ function Editor({ revision, policy, history, turnReady }: Settings) {
 			}}
 		>
 			<header>
-				<h2 className="text-xl font-semibold">Marketplace settings</h2>
+				<h2 className="text-xl font-semibold">{tr("Marketplace settings")}</h2>
 				<p className="text-muted-foreground text-sm">
-					Version {revision} · Changes apply to new bookings. Manual review
-					only. No money moves in this preview.
+					{tr("Version")} {revision}{" "}
+					{tr(
+						"· Changes apply to new bookings. Manual review only. No money moves in this preview.",
+					)}
 				</p>
 			</header>
 			<div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
 				{(Object.keys(labels) as (keyof typeof labels)[]).map((key) => (
 					<Field
 						key={key}
-						label={labels[key]}
+						label={tr(labels[key])}
 						type="number"
 						min={0}
 						value={Number.isNaN(draft[key]) ? "" : draft[key]}
@@ -80,6 +86,10 @@ function Editor({ revision, policy, history, turnReady }: Settings) {
 					/>
 				))}
 			</div>
+			<DashboardSettings
+				rules={draft.dashboard}
+				change={(dashboard) => set({ ...draft, dashboard })}
+			/>
 			<CommunicationSettings
 				rules={draft.communication}
 				ready={turnReady}
@@ -94,10 +104,11 @@ function Editor({ revision, policy, history, turnReady }: Settings) {
 				onChange={(finance) => set({ ...draft, finance })}
 			/>
 			<div>
-				<h3 className="font-semibold">Expert categories</h3>
+				<h3 className="font-semibold">{tr("Expert categories")}</h3>
 				<p className="text-muted-foreground text-sm">
-					Pausing a category hides its experts and stops new applications and
-					bookings.
+					{tr(
+						"Pausing a category hides its experts and stops new applications and bookings.",
+					)}
 				</p>
 			</div>
 			{draft.categories.map((category, i) => (
@@ -109,13 +120,13 @@ function Editor({ revision, policy, history, turnReady }: Settings) {
 						<strong className="text-sm">{category.name}</strong>
 					) : (
 						<Field
-							label="Category name"
+							label={tr("Category name")}
 							value={category.name}
 							onChange={(e) => update(i, { name: e.target.value })}
 						/>
 					)}
 					<Field
-						label="Verification requirement"
+						label={tr("Verification requirement")}
 						value={category.requirement}
 						onChange={(e) => update(i, { requirement: e.target.value })}
 					/>
@@ -125,7 +136,7 @@ function Editor({ revision, policy, history, turnReady }: Settings) {
 							checked={category.active}
 							onChange={(e) => update(i, { active: e.target.checked })}
 						/>
-						Active
+						{tr("Active")}
 					</label>
 				</div>
 			))}
@@ -143,29 +154,30 @@ function Editor({ revision, policy, history, turnReady }: Settings) {
 						})
 					}
 				>
-					Add category
+					{tr("Add category")}
 				</Button>
 				<Button type="button" variant="ghost" onClick={() => set(policy)}>
-					Discard edits
+					{tr("Discard edits")}
 				</Button>
 			</div>
 			{!result.success && <p role="alert">{result.error.issues[0]?.message}</p>}
 			<Save
 				action={save}
-				label="Save marketplace settings"
+				label={tr("Save marketplace settings")}
 				disabled={!result.success || !changed}
 			/>
 			<details>
 				<summary className="cursor-pointer text-sm font-medium">
-					Recent changes
+					{tr("Recent changes")}
 				</summary>
-				{history.length === 0 && <p>Using launch defaults.</p>}
+				{history.length === 0 && <p>{tr("Using launch defaults.")}</p>}
 				{history.map((item) => (
 					<p key={item.revision} className="mt-2 text-sm">
-						Version {item.revision} · {item.actor} ·{" "}
+						{tr("Version")} {item.revision} · {item.actor} ·{" "}
 						{new Date(item.createdAt).toLocaleString()} ·{" "}
-						{item.policy.categories.filter((c) => c.active).length} active
-						categories · {item.policy.commission}% commission
+						{item.policy.categories.filter((c) => c.active).length}{" "}
+						{tr("active categories ·")} {item.policy.commission}
+						{tr("% commission")}
 					</p>
 				))}
 			</details>

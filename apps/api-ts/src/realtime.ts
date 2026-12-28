@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import type { FastifyPluginAsync, FastifyRequest } from "fastify";
 import type { WebSocket } from "ws";
 import { z } from "zod";
+
 import type { AppOptions } from "./app-options.ts";
 import { bookings } from "./db/consultation-schema.ts";
 import { financeEntries } from "./db/finance-schema.ts";
@@ -52,6 +53,66 @@ export const realtime: FastifyPluginAsync<AppOptions> = async (
 	{ auth, database: db, config },
 ) => {
 	if (!db || !auth || config.PUBLIC_PREVIEW) return;
+	const identities = new WeakMap<FastifyRequest, string>();
+	async function subscriber(req: FastifyRequest) {
+		if (
+			!req.headers.origin ||
+			!config.TRUSTED_ORIGINS.includes(req.headers.origin) ||
+			!db
+		)
+			return;
+		const session = await auth?.api.getSession({
+			headers: fromNodeHeaders(req.headers),
+		});
+		if (
+			!session ||
+			(!session.user.emailVerified && config.NODE_ENV !== "development")
+		)
+			return;
+		if (!(await currentPolicy(db)).policy.dashboard.liveAlerts) return;
+		return session.user.id;
+	}
+	server.get(
+		"/api/v1/notifications/live",
+		{
+			websocket: true,
+			preValidation: async (req, reply) => {
+				const id = await subscriber(req);
+				if (!id) return reply.code(403).send();
+				identities.set(req, id);
+			},
+		},
+		(socket, req) => {
+			const id = identities.get(req);
+			if (!id) return socket.close(1008);
+			const wake = () => {
+				if (socket.readyState === 1 && !socket.bufferedAmount)
+					socket.send("refresh");
+			};
+			const off = server.alerts.subscribe(id, wake);
+			let alive = true;
+			socket.on("pong", () => {
+				alive = true;
+			});
+			socket.on("error", () => socket.terminate());
+			socket.on("message", () => socket.close(1008));
+			const timer = setInterval(() => {
+				if (!alive) return socket.terminate();
+				alive = false;
+				socket.ping();
+				void subscriber(req)
+					.then((current) => {
+						if (current !== id) socket.close(1008);
+					})
+					.catch(() => socket.close(1011));
+			}, 30000);
+			socket.once("close", () => {
+				off();
+				clearInterval(timer);
+			});
+			wake();
+		},
+	);
 	const params = z.object({ id: z.string().min(1).max(150) });
 	async function authorize(request: FastifyRequest, id: string) {
 		if (

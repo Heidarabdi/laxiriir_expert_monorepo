@@ -1,4 +1,6 @@
+import { dashboardSomali } from "./dashboard-so";
 export const somali: Record<string, string> = {
+	...dashboardSomali,
 	"A little perspective goes a long way.":
 		"Aragti cusub ayaa wax badan beddeli karta.",
 	"Good advice.": "Talo wanaagsan.",

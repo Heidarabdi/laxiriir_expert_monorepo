@@ -3,11 +3,18 @@ import { somali } from "./somali";
 
 const key = "laxiriir-language";
 let fallback = "en";
+let preference: string | undefined;
+export function applyDefaultLanguage(language: "so" | "en") {
+	if (fallback === language) return;
+	fallback = language;
+	window.dispatchEvent(new Event(key));
+}
 function read() {
 	try {
-		return localStorage.getItem(key) === "so" ? "so" : "en";
+		const saved = localStorage.getItem(key);
+		return saved === "so" || saved === "en" ? saved : fallback;
 	} catch {
-		return fallback;
+		return preference ?? fallback;
 	}
 }
 function subscribe(listener: () => void) {
@@ -21,12 +28,10 @@ function subscribe(listener: () => void) {
 export function useLanguage() {
 	return useSyncExternalStore(subscribe, read, () => "en");
 }
+const original = (s: string) => s;
+const translated = (s: string) => (Object.hasOwn(somali, s) ? somali[s] : s);
 export function useText() {
-	const language = useLanguage();
-	return (source: string) =>
-		language === "so" && Object.hasOwn(somali, source)
-			? somali[source]
-			: source;
+	return useLanguage() === "so" ? translated : original;
 }
 export function LanguageSwitch() {
 	const language = useLanguage();
@@ -36,9 +41,9 @@ export function LanguageSwitch() {
 			className="bg-background h-10 max-w-28 cursor-pointer rounded-lg border px-2 text-sm font-medium"
 			value={language}
 			onChange={(e) => {
-				fallback = e.target.value;
+				preference = e.target.value;
 				try {
-					localStorage.setItem(key, fallback);
+					localStorage.setItem(key, preference);
 				} catch {
 					/* Private browsing may disable persistence. */
 				}

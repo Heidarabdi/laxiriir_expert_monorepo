@@ -636,3 +636,14 @@
 .public-shell .revised-expert-row{min-width:0}
 .public-shell .revised-expert-row a{white-space:normal}
 }
+
+.dashboard-content { overflow-wrap: anywhere; }
+.dashboard-content :is([data-slot="card"], [data-slot="card-content"], [data-slot="card-header"], [data-slot="table-container"]) { min-width: 0; }
+@media (max-width: 639px) {
+.dashboard-content [data-slot="table-container"] { max-width: calc(100vw - 4.5rem); overscroll-behavior-inline: contain; }
+.dashboard-content :is(button:not([role="switch"]),select,input:not([type="checkbox"],[type="radio"]),[data-slot="button"]) { min-height: 44px; }
+.dashboard-content [data-slot="button"]:not([data-size^="icon"]) { white-space:normal; height:auto; padding-block: .6rem; }
+.dashboard-content :is(textarea,input,select) {font-size: 1rem;}
+.dashboard-content [data-slot="card-header"] { grid-template-columns: minmax(0,1fr); }
+.dashboard-content [data-slot="card-action"] { grid-column: 1; grid-row: auto; justify-self: start; }
+}

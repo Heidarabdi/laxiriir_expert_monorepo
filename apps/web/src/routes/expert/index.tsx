@@ -6,7 +6,6 @@ import {
 	HistoryIcon,
 	TrendingUpIcon,
 } from "lucide-react";
-
 import { ActivityBarChart } from "@/components/dashboard-charts";
 import { PageShell } from "@/components/page-shell";
 import { ProtectedPage } from "@/components/protected-page";
@@ -35,7 +34,9 @@ import {
 	useExpertDashboardSummary,
 	useExperts,
 } from "@/hooks/use-consultations";
-import { formatDate, formatTimeRange } from "@/lib/format";
+import { dashboardDate } from "@/lib/dashboard-date";
+import { formatTimeRange } from "@/lib/format";
+import { useText as useDashboardText, useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/expert/")({
 	component: ExpertDashboardRoute,
@@ -53,6 +54,8 @@ function ExpertDashboardRoute() {
 }
 
 function ExpertDashboard() {
+	const locale = useLanguage();
+	const tr = useDashboardText();
 	const { data: user } = useCurrentUser();
 	const summaryQuery = useExpertDashboardSummary();
 	const upcomingQuery = useExpertBookings("upcoming");
@@ -81,7 +84,7 @@ function ExpertDashboard() {
 			);
 		};
 		return {
-			label: date.toLocaleDateString(undefined, { month: "short" }),
+			label: dashboardDate(date, locale, { month: "short" }),
 			primary: past.filter(
 				(booking) =>
 					booking.status === "confirmed" && inMonth(booking.startsAt),
@@ -94,27 +97,27 @@ function ExpertDashboard() {
 	});
 	const stats = [
 		{
-			description: "Confirmed consultations ahead",
+			description: tr("Confirmed consultations ahead"),
 			icon: CalendarCheckIcon,
-			label: "Upcoming sessions",
+			label: tr("Upcoming sessions"),
 			value: summary?.upcomingBookings ?? 0,
 		},
 		{
-			description: "Completed and cancelled history",
+			description: tr("Completed and cancelled history"),
 			icon: HistoryIcon,
-			label: "Past sessions",
+			label: tr("Past sessions"),
 			value: summary?.pastBookings ?? 0,
 		},
 		{
-			description: "Times clients can reserve now",
+			description: tr("Times clients can reserve now"),
 			icon: ClockIcon,
-			label: "Open slots",
+			label: tr("Open slots"),
 			value: summary?.openAvailability ?? 0,
 		},
 		{
-			description: "Value of confirmed upcoming work",
+			description: tr("Value of confirmed upcoming work"),
 			icon: DollarSignIcon,
-			label: "Projected revenue",
+			label: tr("Projected revenue"),
 			value: new Intl.NumberFormat(undefined, {
 				currency: "USD",
 				maximumFractionDigits: 0,
@@ -126,13 +129,15 @@ function ExpertDashboard() {
 	return (
 		<div className="flex flex-col gap-6">
 			<WorkspaceHeading
-				description="Track your consultations and manage the availability clients can book."
-				eyebrow="Expert workspace"
-				title={`Welcome, ${user?.displayName ?? "Expert"}`}
+				description={tr(
+					"Track your consultations and manage the availability clients can book.",
+				)}
+				eyebrow={tr("Expert workspace")}
+				title={`${tr("Welcome")}, ${user?.displayName ?? tr("Expert")}`}
 			/>
 			{summaryQuery.isError ? (
 				<Alert variant="destructive">
-					<AlertTitle>Unable to load dashboard</AlertTitle>
+					<AlertTitle>{tr("Unable to load dashboard")}</AlertTitle>
 					<AlertDescription>{summaryQuery.error.message}</AlertDescription>
 				</Alert>
 			) : null}
@@ -161,9 +166,9 @@ function ExpertDashboard() {
 			<div className="grid gap-6 xl:grid-cols-[minmax(0,1.7fr)_minmax(18rem,1fr)]">
 				<Card>
 					<CardHeader>
-						<CardTitle>Session performance</CardTitle>
+						<CardTitle>{tr("Session performance")}</CardTitle>
 						<CardDescription>
-							Completed and cancelled consultations over six months.
+							{tr("Completed and cancelled consultations over six months.")}
 						</CardDescription>
 						<CardAction className="bg-accent text-accent-foreground rounded-lg p-3">
 							<TrendingUpIcon />
@@ -172,22 +177,24 @@ function ExpertDashboard() {
 					<CardContent>
 						<ActivityBarChart
 							data={activity}
-							primaryLabel="Completed"
-							secondaryLabel="Cancelled"
+							primaryLabel={tr("Completed")}
+							secondaryLabel={tr("Cancelled")}
 						/>
 					</CardContent>
 				</Card>
 				<Card>
 					<CardHeader>
-						<CardTitle>Schedule health</CardTitle>
+						<CardTitle>{tr("Schedule health")}</CardTitle>
 						<CardDescription>
-							A quick read on demand and open capacity.
+							{tr("A quick read on demand and open capacity.")}
 						</CardDescription>
 					</CardHeader>
 					<CardContent className="flex flex-col gap-5">
 						<div>
 							<div className="mb-2 flex items-center justify-between text-sm">
-								<span className="text-muted-foreground">Booked capacity</span>
+								<span className="text-muted-foreground">
+									{tr("Booked capacity")}
+								</span>
 								<span className="font-semibold tabular-nums">
 									{upcoming.length + (summary?.openAvailability ?? 0) === 0
 										? "0%"
@@ -195,7 +202,7 @@ function ExpertDashboard() {
 								</span>
 							</div>
 							<progress
-								aria-label="Booked capacity"
+								aria-label={tr("Booked capacity")}
 								className="bg-muted accent-primary h-2 w-full overflow-hidden rounded-full"
 								max={Math.max(
 									1,
@@ -206,33 +213,33 @@ function ExpertDashboard() {
 						</div>
 						<div className="grid grid-cols-2 gap-3">
 							<div className="bg-muted rounded-xl p-4">
-								<p className="text-muted-foreground text-xs">Booked</p>
+								<p className="text-muted-foreground text-xs">{tr("Booked")}</p>
 								<p className="mt-1 text-2xl font-semibold tabular-nums">
 									{upcoming.length}
 								</p>
 							</div>
 							<div className="bg-muted rounded-xl p-4">
-								<p className="text-muted-foreground text-xs">Open</p>
+								<p className="text-muted-foreground text-xs">{tr("Open")}</p>
 								<p className="mt-1 text-2xl font-semibold tabular-nums">
 									{summary?.openAvailability ?? 0}
 								</p>
 							</div>
 						</div>
 						<Button asChild variant="outline">
-							<Link to="/expert/calendar">Manage availability</Link>
+							<Link to="/expert/calendar">{tr("Manage availability")}</Link>
 						</Button>
 					</CardContent>
 				</Card>
 			</div>
 			<Card>
 				<CardHeader>
-					<CardTitle>Next consultation</CardTitle>
+					<CardTitle>{tr("Next consultation")}</CardTitle>
 					<CardDescription>
-						Your nearest confirmed client session.
+						{tr("Your nearest confirmed client session.")}
 					</CardDescription>
 					<CardAction>
 						<Button asChild size="sm" variant="outline">
-							<Link to="/expert/sessions">View all sessions</Link>
+							<Link to="/expert/sessions">{tr("View all sessions")}</Link>
 						</Button>
 					</CardAction>
 				</CardHeader>
@@ -244,13 +251,13 @@ function ExpertDashboard() {
 								<EmptyMedia variant="icon">
 									<CalendarCheckIcon />
 								</EmptyMedia>
-								<EmptyTitle>No upcoming consultations</EmptyTitle>
+								<EmptyTitle>{tr("No upcoming consultations")}</EmptyTitle>
 								<EmptyDescription>
-									Your next confirmed client booking will appear here.
+									{tr("Your next confirmed client booking will appear here.")}
 								</EmptyDescription>
 							</EmptyHeader>
 							<Button asChild variant="outline">
-								<Link to="/expert/calendar">Review availability</Link>
+								<Link to="/expert/calendar">{tr("Review availability")}</Link>
 							</Button>
 						</Empty>
 					) : null}
@@ -261,18 +268,19 @@ function ExpertDashboard() {
 									{new Date(summary.nextBooking.startsAt).getDate()}
 								</span>
 								<span className="mt-1 text-[0.65rem] tracking-wide uppercase">
-									{new Date(summary.nextBooking.startsAt).toLocaleDateString(
-										undefined,
-										{ month: "short" },
-									)}
+									{dashboardDate(summary.nextBooking.startsAt, locale, {
+										month: "short",
+									})}
 								</span>
 							</div>
 							<div className="flex min-w-0 flex-col gap-1">
 								<p className="font-heading truncate text-base font-semibold">
-									{summary.nextBooking.client.displayName ?? "Client"}
+									{summary.nextBooking.client.displayName ?? tr("Client")}
 								</p>
 								<p className="text-muted-foreground text-sm">
-									{formatDate(summary.nextBooking.startsAt, "full")}
+									{dashboardDate(summary.nextBooking.startsAt, locale, {
+										dateStyle: "full",
+									})}
 								</p>
 							</div>
 							<div className="flex items-center gap-2 text-sm font-medium sm:justify-self-end">
