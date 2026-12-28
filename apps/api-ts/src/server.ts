@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import autoload from "@fastify/autoload";
 import websocket from "@fastify/websocket";
 import Fastify, { LogController } from "fastify";
+import { AlertHub } from "./alerts.ts";
 import type { AppOptions } from "./app-options.js";
 import { LiveRooms, realtime } from "./realtime.ts";
 
@@ -76,6 +77,7 @@ export function buildServer({
 		request.log.info(context, message);
 	});
 
+	server.decorate("alerts", new AlertHub());
 	server.decorate("liveRooms", new LiveRooms());
 	server.register(websocket, {
 		options: { maxPayload: 96000, perMessageDeflate: false },

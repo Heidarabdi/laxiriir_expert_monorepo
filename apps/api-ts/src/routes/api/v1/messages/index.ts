@@ -16,7 +16,7 @@ import {
 
 const messageRoutes: FastifyPluginAsyncZod = async (fastify) => {
 	if (!fastify.database || !("requireSession" in fastify)) return;
-	const workspace = new WorkspaceService(fastify.database);
+	const workspace = new WorkspaceService(fastify.database, fastify.alerts);
 
 	async function participant(
 		request: Parameters<typeof fastify.requireSession>[0],

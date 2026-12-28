@@ -322,7 +322,7 @@ it("reviews applications, blocks bypasses and locks booking prices and policy", 
 			address.replace("http:", "ws:") + "/api/v1/notifications/live",
 			{ headers: { cookie: expert.cookie, origin: "http://localhost:3000" } },
 		);
-		await once(alerts, "message");
+		await once(alerts, "message", { signal: AbortSignal.timeout(5000) });
 		const one = await connect(client.cookie);
 		const two = await connect(expert.cookie);
 		try {
@@ -343,7 +343,9 @@ it("reviews applications, blocks bypasses and locks booking prices and policy", 
 				body: "Room update",
 				clientMessageId: crypto.randomUUID(),
 			};
-			const refresh = once(alerts, "message");
+			const refresh = once(alerts, "message", {
+				signal: AbortSignal.timeout(5000),
+			});
 			const msg = await client.send("messages/" + second, "POST", draft);
 			expect(msg.statusCode, msg.body).toBe(201);
 			expect(await delivered).toBe(true);

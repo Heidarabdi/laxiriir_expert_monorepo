@@ -1,4 +1,11 @@
 export const dashboardSomali: Record<string, string> = {
+	Welcome: "Ku soo dhawoow",
+	"Your counterpart confirmed the consultation.":
+		"Qofka kale ayaa xaqiijiyey la-tashiga.",
+	"Both participants confirmed completion.":
+		"Labada qofba waxay xaqiijiyeen in kulanku dhammaaday.",
+	"A verified consultation received a review.":
+		"La-tashi la xaqiijiyey ayaa helay faallo.",
 	"Commission (%)": "Saamiga adeegga (%)",
 	"Change cutoff (hours)": "Waqtiga kama dambaysta ah ee beddelka (saacado)",
 	"Late refund (%)": "Celinta marka la daaho (%)",

@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import type { FastifyPluginAsync, FastifyRequest } from "fastify";
 import type { WebSocket } from "ws";
 import { z } from "zod";
-import { subscribe } from "./alerts.ts";
+
 import type { AppOptions } from "./app-options.ts";
 import { bookings } from "./db/consultation-schema.ts";
 import { financeEntries } from "./db/finance-schema.ts";
@@ -89,7 +89,7 @@ export const realtime: FastifyPluginAsync<AppOptions> = async (
 				if (socket.readyState === 1 && !socket.bufferedAmount)
 					socket.send("refresh");
 			};
-			const off = subscribe(db, id, wake);
+			const off = server.alerts.subscribe(id, wake);
 			let alive = true;
 			socket.on("pong", () => {
 				alive = true;

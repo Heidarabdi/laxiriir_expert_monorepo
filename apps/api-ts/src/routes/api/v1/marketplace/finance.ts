@@ -8,7 +8,7 @@ import {
 } from "@repo/contracts/finance";
 import { and, asc, eq, gt, sql } from "drizzle-orm";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
-import { changed } from "../../../../alerts.ts";
+
 import {
 	availabilitySlots,
 	bookings,
@@ -276,7 +276,7 @@ const finance: FastifyPluginAsyncZod = async (server) => {
 				}
 				return { id: posted.id };
 			});
-			changed(db, ...notify);
+			server.alerts.changed(...notify);
 			return result;
 		},
 	);

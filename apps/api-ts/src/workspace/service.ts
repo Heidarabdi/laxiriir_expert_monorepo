@@ -5,7 +5,6 @@ import type {
 	SupportCaseStatus,
 } from "@repo/contracts/workspace";
 import { and, asc, desc, eq, inArray, isNull, ne } from "drizzle-orm";
-import { changed } from "../alerts.ts";
 
 import { user } from "../db/auth-schema.ts";
 import { bookings, experts } from "../db/consultation-schema.ts";
@@ -64,7 +63,9 @@ function serializeSupportCase(row: {
 export class WorkspaceService {
 	private readonly database: AppDatabase;
 
-	constructor(database: AppDatabase) {
+	private readonly alerts?: import("../alerts.ts").AlertHub;
+	constructor(database: AppDatabase, alerts?: import("../alerts.ts").AlertHub) {
+		this.alerts = alerts;
 		this.database = database;
 	}
 
@@ -217,8 +218,7 @@ export class WorkspaceService {
 			});
 			return inserted;
 		});
-		changed(
-			this.database,
+		this.alerts?.changed(
 			role === "client" ? row.expert.id : row.booking.clientUserId,
 		);
 		return serializeMessage(message);

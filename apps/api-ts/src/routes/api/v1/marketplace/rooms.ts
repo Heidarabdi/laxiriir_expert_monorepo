@@ -9,7 +9,7 @@ import {
 import { asc, eq } from "drizzle-orm";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
-import { changed } from "../../../../alerts.ts";
+
 import { bookings } from "../../../../db/consultation-schema.ts";
 import { notifications } from "../../../../db/engagement-schema.ts";
 import { financeEntries } from "../../../../db/finance-schema.ts";
@@ -223,7 +223,7 @@ const rooms: FastifyPluginAsyncZod = async (server) => {
 					reviewed: !!room.review,
 				} satisfies RoomView;
 			});
-			changed(db, ...notify);
+			server.alerts.changed(...notify);
 			return result;
 		},
 	);

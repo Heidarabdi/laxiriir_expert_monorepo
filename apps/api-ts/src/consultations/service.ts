@@ -20,7 +20,6 @@ import {
 	ne,
 	or,
 } from "drizzle-orm";
-import { changed } from "../alerts.ts";
 import { user } from "../db/auth-schema.ts";
 import {
 	availabilitySlots,
@@ -558,7 +557,7 @@ export class ConsultationService {
 		selected?: Offering,
 		expectedRevision?: number,
 	) {
-		const result = await this.database.transaction(async (transaction) => {
+		return this.database.transaction(async (transaction) => {
 			const [candidate] = await transaction
 				.select({ expertId: availabilitySlots.expertId })
 				.from(availabilitySlots)
@@ -669,8 +668,6 @@ export class ConsultationService {
 
 			return serializeBooking(booking, expert);
 		});
-		changed(this.database, clientUserId, result.expert.id);
-		return result;
 	}
 
 	async listClientBookings(clientUserId: string) {
@@ -763,7 +760,7 @@ export class ConsultationService {
 		bookingId: string,
 		now = new Date(),
 	) {
-		const result = await this.database.transaction(async (transaction) => {
+		return this.database.transaction(async (transaction) => {
 			const [candidate] = await transaction
 				.select({ expertId: bookings.expertId })
 				.from(bookings)
@@ -858,8 +855,6 @@ export class ConsultationService {
 
 			return serializeBooking(cancelled, expert);
 		});
-		changed(this.database, clientUserId, result.expert.id);
-		return result;
 	}
 
 	async rescheduleBooking(
@@ -868,7 +863,7 @@ export class ConsultationService {
 		availabilitySlotId: number,
 		now = new Date(),
 	) {
-		const result = await this.database.transaction(async (transaction) => {
+		return this.database.transaction(async (transaction) => {
 			const [candidate] = await transaction
 				.select({ expertId: bookings.expertId })
 				.from(bookings)
@@ -1004,8 +999,6 @@ export class ConsultationService {
 
 			return serializeBooking(rescheduled, expert);
 		});
-		changed(this.database, clientUserId, result.expert.id);
-		return result;
 	}
 
 	private assertBookingChangeAllowed(

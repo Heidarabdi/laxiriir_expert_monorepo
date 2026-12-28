@@ -131,7 +131,7 @@ function ExpertDashboard() {
 					"Track your consultations and manage the availability clients can book.",
 				)}
 				eyebrow={tr("Expert workspace")}
-				title={`Welcome, ${user?.displayName ?? tr("Expert")}`}
+				title={`${tr("Welcome")}, ${user?.displayName ?? tr("Expert")}`}
 			/>
 			{summaryQuery.isError ? (
 				<Alert variant="destructive">

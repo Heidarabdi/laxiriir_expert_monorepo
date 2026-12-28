@@ -46,6 +46,45 @@ export function NotificationsWorkspace({
 	const tr = useDashboardText();
 	const language = useLanguage();
 	const translate = useText();
+	function detail(message: string) {
+		if (language !== "so") return message;
+		const date = (iso: string) =>
+			new Date(iso).toLocaleString(language, {
+				dateStyle: "medium",
+				timeStyle: "short",
+			});
+		return translate(message)
+			.replace(
+				/^Your session with (.+) is scheduled for (\d{4}-.+Z)\.$/,
+				(_, name, time) =>
+					"Kulankaaga " + name + " waxaa loo qorsheeyey " + date(time),
+			)
+			.replace(
+				/^Your session with (.+) was moved to (\d{4}-.+Z)\.$/,
+				(_, name, time) =>
+					"Kulankaaga " + name + " waxaa loo wareejiyey " + date(time),
+			)
+			.replace(
+				/^Your session with (.+) was cancelled\.$/,
+				"Kulankaaga $1 waa la joojiyey.",
+			)
+			.replace(
+				/^A client booked your (\d{4}-.+Z) session\.$/,
+				(_, time) => "Macmiil ayaa qabsaday kulanka " + date(time),
+			)
+			.replace(
+				/^A client cancelled the (\d{4}-.+Z) session\.$/,
+				(_, time) => "Macmiil ayaa joojiyey kulanka " + date(time),
+			)
+			.replace(
+				/^A client moved their session to (\d{4}-.+Z)\.$/,
+				(_, time) => "Macmiil ayaa kulanka u wareejiyey " + date(time),
+			)
+			.replace(
+				/^(.+) sent a message about your consultation\.$/,
+				"$1 ayaa farriin kaaga soo diray la-tashiga.",
+			);
+	}
 	const notificationsQuery = useNotifications();
 	const markReadMutation = useMarkNotificationRead();
 	const markAllMutation = useMarkAllNotificationsRead();
@@ -137,7 +176,7 @@ export function NotificationsWorkspace({
 												dateStyle: "full",
 												timeStyle: "short",
 											})
-										: translate(notification.message)}
+										: detail(notification.message)}
 								</p>
 								<div className="flex shrink-0 gap-2">
 									{notification.href ? (

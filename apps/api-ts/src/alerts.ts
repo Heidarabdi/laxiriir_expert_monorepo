@@ -5,22 +5,28 @@ import type { AppDatabase } from "./db/postgres.ts";
 import { userPreferences } from "./db/workspace-schema.ts";
 import { currentPolicy } from "./marketplace.ts";
 
-const listeners = new WeakMap<AppDatabase, Map<string, Set<() => void>>>();
-export function subscribe(db: AppDatabase, id: string, notify: () => void) {
-	const users = listeners.get(db) ?? new Map<string, Set<() => void>>();
-	listeners.set(db, users);
-	const callbacks = users.get(id) ?? new Set<() => void>();
-	users.set(id, callbacks);
-	callbacks.add(notify);
-	return () => {
-		callbacks.delete(notify);
-		if (!callbacks.size) users.delete(id);
-	};
+declare module "fastify" {
+	interface FastifyInstance {
+		alerts: AlertHub;
+	}
 }
-// Call only after the transaction commits. No private data travels over the socket.
-export function changed(db: AppDatabase, ...ids: string[]) {
-	for (const id of new Set(ids))
-		for (const notify of listeners.get(db)?.get(id) ?? []) notify();
+export class AlertHub {
+	private users = new Map<string, Set<() => void>>();
+	subscribe(id: string, notify: () => void) {
+		const users = this.users;
+		const callbacks = users.get(id) ?? new Set<() => void>();
+		users.set(id, callbacks);
+		callbacks.add(notify);
+		return () => {
+			callbacks.delete(notify);
+			if (!callbacks.size) users.delete(id);
+		};
+	}
+	// Call only after the transaction commits. No private data travels over the socket.
+	changed(...ids: string[]) {
+		for (const id of new Set(ids))
+			for (const notify of this.users.get(id) ?? []) notify();
+	}
 }
 export async function reminders(db: AppDatabase, id: string, now = new Date()) {
 	const { dashboard } = (await currentPolicy(db)).policy;
