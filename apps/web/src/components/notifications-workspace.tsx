@@ -168,7 +168,7 @@ export function NotificationsWorkspace({
 									</Badge>
 								</CardAction>
 							</CardHeader>
-							<CardContent className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+							<CardContent className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
 								<p className="text-muted-foreground max-w-3xl text-sm">
 									{notification.id.startsWith("reminder:")
 										? dashboardDate(notification.message, language, {
@@ -177,7 +177,7 @@ export function NotificationsWorkspace({
 											})
 										: detail(notification.message)}
 								</p>
-								<div className="flex shrink-0 gap-2">
+								<div className="flex max-w-full flex-wrap gap-2 max-sm:[&>*]:flex-auto">
 									{notification.href ? (
 										<Button asChild size="sm" variant="outline">
 											<a href={notification.href}>{tr("View details")}</a>

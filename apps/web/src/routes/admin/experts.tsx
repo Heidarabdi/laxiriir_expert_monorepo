@@ -98,9 +98,9 @@ function ModerationButton({
 	const tr = useDashboardText();
 	const mutation = useModerateExpert();
 	const labels = {
-		approve: "Restore",
-		reject: "Reject",
-		suspend: "Suspend",
+		approve: tr("Restore"),
+		reject: tr("Reject"),
+		suspend: tr("Suspend"),
 	} as const;
 	const icons = {
 		approve: UserRoundCheckIcon,
@@ -112,9 +112,7 @@ function ModerationButton({
 	async function moderate() {
 		try {
 			await mutation.mutateAsync({ action, expertId: expert.identityUserId });
-			toast.success(
-				`${expert.displayName}: ${labels[action].toLowerCase()} completed.`,
-			);
+			toast.success(`${expert.displayName} · ${tr("Expert access updated.")}`);
 		} catch (error) {
 			toast.error(
 				error instanceof Error ? error.message : tr("Unable to update expert."),
@@ -237,7 +235,7 @@ function ExpertModeration() {
 					</Tabs>
 					{expertsQuery.isPending ? <Skeleton className="h-64" /> : null}
 					{!expertsQuery.isPending && filteredExperts.length > 0 ? (
-						<Table>
+						<Table className="record-table">
 							<TableHeader>
 								<TableRow>
 									<TableHead>{tr("Expert")}</TableHead>
@@ -249,7 +247,7 @@ function ExpertModeration() {
 							<TableBody>
 								{filteredExperts.map((expert) => (
 									<TableRow key={expert.identityUserId}>
-										<TableCell>
+										<TableCell mobileLabel={tr("Expert")}>
 											<div className="flex items-center gap-3">
 												<Avatar>
 													<AvatarFallback>
@@ -264,15 +262,22 @@ function ExpertModeration() {
 												</div>
 											</div>
 										</TableCell>
-										<TableCell>
+										<TableCell mobileLabel={tr("Joined")}>
 											{dashboardDate(expert.createdAt, locale)}
 										</TableCell>
-										<TableCell>
+										<TableCell mobileLabel={tr("Status")}>
 											<Badge variant={statusVariant[expert.expertStatus]}>
-												{expert.expertStatus.replace("_", " ")}
+												{tr(
+													{
+														approved: "Approved",
+														pending_review: "Pending review",
+														rejected: "Rejected",
+														suspended: "Suspended",
+													}[expert.expertStatus],
+												)}
 											</Badge>
 										</TableCell>
-										<TableCell>
+										<TableCell mobileLabel={tr("Actions")}>
 											<div className="flex justify-end gap-2">
 												{expert.expertStatus === "suspended" ? (
 													<ModerationButton action="approve" expert={expert} />

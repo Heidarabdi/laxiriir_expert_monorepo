@@ -141,7 +141,7 @@ export function WeekPicker({
 					</Button>
 				</div>
 			</div>
-			<div className="grid grid-cols-7 gap-1">
+			<div className="grid min-w-0 grid-cols-7 gap-1">
 				{days.map((day) => {
 					const key = day.toDateString();
 					const group = slots.filter(
@@ -156,7 +156,7 @@ export function WeekPicker({
 							type="button"
 							aria-pressed={selected === key}
 							aria-label={dashboardDate(day, lang, { dateStyle: "full" })}
-							className="hover:bg-muted aria-pressed:bg-primary aria-pressed:text-primary-foreground grid justify-items-center gap-1 rounded-lg border py-3 text-xs"
+							className="hover:bg-muted aria-pressed:bg-primary aria-pressed:text-primary-foreground grid min-h-16 min-w-0 justify-items-center gap-1 rounded-lg border py-3 text-[0.6875rem] tabular-nums sm:text-xs"
 							onClick={() => select(selected === key ? "" : key)}
 						>
 							<span>{dashboardDate(day, lang, { weekday: "short" })}</span>

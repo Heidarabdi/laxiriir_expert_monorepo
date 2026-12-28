@@ -300,7 +300,7 @@ function ExpertCalendar() {
 					{availabilityQuery.isPending ? <Skeleton className="h-48" /> : null}
 					{!availabilityQuery.isPending && slots.length > 0 ? (
 						<div className="overflow-x-auto">
-							<Table>
+							<Table className="record-table">
 								<TableHeader>
 									<TableRow>
 										<TableHead>{tr("Date")}</TableHead>
@@ -312,18 +312,18 @@ function ExpertCalendar() {
 								<TableBody>
 									{slots.map((slot) => (
 										<TableRow key={slot.id}>
-											<TableCell>
+											<TableCell mobileLabel={tr("Date")}>
 												{dashboardDate(slot.startsAt, locale)}
 											</TableCell>
-											<TableCell>
+											<TableCell mobileLabel={tr("Time")}>
 												{formatTime(slot.startsAt)} – {formatTime(slot.endsAt)}
 											</TableCell>
-											<TableCell>
+											<TableCell mobileLabel={tr("Status")}>
 												<Badge variant={slot.booked ? "default" : "secondary"}>
 													{slot.booked ? tr("Booked") : tr("Open")}
 												</Badge>
 											</TableCell>
-											<TableCell>
+											<TableCell mobileLabel={tr("Action")}>
 												{slot.booked ? (
 													<span className="text-muted-foreground text-xs">
 														{tr("Reserved")}

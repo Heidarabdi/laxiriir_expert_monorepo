@@ -381,9 +381,9 @@ export function PageShell({ children }: { children: React.ReactNode }) {
 				<SidebarRail />
 			</Sidebar>
 
-			<SidebarInset>
-				<header className="bg-background/90 flex h-16 shrink-0 items-center gap-2 border-b px-3 backdrop-blur-sm sm:px-6">
-					<SidebarTrigger className="-ml-1" />
+			<SidebarInset className="min-w-0">
+				<header className="bg-background/90 flex min-h-16 shrink-0 items-center gap-2 border-b px-3 backdrop-blur-sm sm:px-6">
+					<SidebarTrigger className="-ml-1 max-md:size-11" />
 					<Separator className="mr-2 h-4!" orientation="vertical" />
 					<p className="min-w-0 flex-1 truncate text-sm font-medium">
 						{t(currentLabel)}
@@ -393,8 +393,9 @@ export function PageShell({ children }: { children: React.ReactNode }) {
 				</header>
 				<div
 					className={
-						"dashboard-content flex min-w-0 flex-1 flex-col" +
-						(compact ? "p-3 [&>div]:gap-3" : "p-4 sm:p-5 lg:p-8")
+						compact
+							? "dashboard-content flex min-w-0 flex-1 flex-col p-3 [&>div]:gap-3"
+							: "dashboard-content flex min-w-0 flex-1 flex-col p-4 sm:p-5 lg:p-8"
 					}
 				>
 					{children}

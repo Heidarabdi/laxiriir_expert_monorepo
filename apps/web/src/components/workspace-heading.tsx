@@ -10,19 +10,23 @@ export function WorkspaceHeading({
 	title: string;
 }) {
 	return (
-		<header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-			<div className="flex flex-col gap-1">
-				<p className="font-semibold text-primary text-xs uppercase">
+		<header className="flex min-w-0 flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+			<div className="flex min-w-0 flex-col gap-1.5 sm:flex-1 sm:basis-72">
+				<p className="text-primary text-xs font-semibold tracking-widest uppercase">
 					{eyebrow}
 				</p>
-				<h1 className="text-balance font-heading font-semibold text-3xl">
+				<h1 className="font-heading text-2xl leading-tight font-semibold tracking-tight text-balance sm:text-3xl">
 					{title}
 				</h1>
-				<p className="text-pretty text-muted-foreground text-sm">
+				<p className="text-muted-foreground max-w-prose text-sm leading-relaxed text-pretty">
 					{description}
 				</p>
 			</div>
-			{actions ? <div className="shrink-0">{actions}</div> : null}
+			{actions ? (
+				<div className="flex max-w-full flex-wrap items-center gap-2 max-sm:[&>*]:w-full">
+					{actions}
+				</div>
+			) : null}
 		</header>
 	);
 }

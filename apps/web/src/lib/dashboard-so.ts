@@ -1,4 +1,7 @@
 export const dashboardSomali: Record<string, string> = {
+	Restore: "Soo celi",
+	Suspend: "Haki",
+	"Expert access updated.": "Gelitaanka khabiirka waa la cusboonaysiiyey.",
 	"Your expert shared a session summary.":
 		"Khabiirkaaga ayaa kula wadaagay soo koobidda kulanka.",
 	"Key points and agreed next steps":

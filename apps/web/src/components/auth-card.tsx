@@ -27,9 +27,9 @@ export function AuthCard({
 }: AuthCardProps) {
 	const t = useText();
 	return (
-		<main className="auth-canvas flex min-h-svh items-center justify-center p-4 py-10">
+		<main className="auth-canvas flex min-h-svh items-center justify-center px-3 py-6 sm:p-10">
 			<div className={cn("w-full max-w-[440px]", className)}>
-				<Card className="bg-surface gap-6 py-9 shadow-xl [--card-spacing:--spacing(9)]">
+				<Card className="bg-surface gap-5 py-6 shadow-lg [--card-spacing:--spacing(5)] sm:gap-6 sm:py-9 sm:[--card-spacing:--spacing(9)]">
 					<CardHeader className="items-center justify-items-center gap-2 text-center">
 						<Link
 							aria-label={t("Laxiriir Expert home")}

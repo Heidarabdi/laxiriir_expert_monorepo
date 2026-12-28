@@ -179,7 +179,7 @@ function ExpertEarnings() {
 						<Skeleton className="h-64" />
 					) : (
 						<div className="overflow-x-auto">
-							<Table>
+							<Table className="record-table">
 								<TableHeader>
 									<TableRow>
 										<TableHead>{tr("Client")}</TableHead>
@@ -193,13 +193,13 @@ function ExpertEarnings() {
 								<TableBody>
 									{history.map((booking) => (
 										<TableRow key={booking.id}>
-											<TableCell>
+											<TableCell mobileLabel={tr("Client")}>
 												{booking.client.displayName ?? tr("Client")}
 											</TableCell>
-											<TableCell>
+											<TableCell mobileLabel={tr("Date")}>
 												{dashboardDate(booking.startsAt, locale)}
 											</TableCell>
-											<TableCell>
+											<TableCell mobileLabel={tr("Status")}>
 												<Badge
 													variant={
 														booking.status === "confirmed"
@@ -212,7 +212,10 @@ function ExpertEarnings() {
 														: tr("Cancelled")}
 												</Badge>
 											</TableCell>
-											<TableCell className="text-right">
+											<TableCell
+												mobileLabel={tr("Listed value")}
+												className="text-right"
+											>
 												{booking.status === "confirmed"
 													? money(booking.terms?.service.priceCents ?? rate)
 													: money(0)}

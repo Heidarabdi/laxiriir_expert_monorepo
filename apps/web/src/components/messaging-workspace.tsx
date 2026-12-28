@@ -141,15 +141,15 @@ export function MessagingWorkspace({ description }: { description: string }) {
 				</Empty>
 			) : null}
 			{conversations.length > 0 ? (
-				<div className="grid min-h-[38rem] gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
-					<Card className="overflow-hidden">
+				<div className="grid min-w-0 grid-cols-1 gap-4 lg:h-[clamp(34rem,72dvh,56rem)] lg:grid-cols-[minmax(14rem,30%)_minmax(0,1fr)]">
+					<Card className="min-h-0 overflow-hidden">
 						<CardHeader>
 							<CardTitle>{tr("Consultations")}</CardTitle>
 							<CardDescription>
 								{conversations.length} {tr("conversations")}
 							</CardDescription>
 						</CardHeader>
-						<CardContent className="flex flex-col gap-2 p-2 pt-0">
+						<CardContent className="flex min-h-0 flex-col gap-2 overflow-y-auto p-2 pt-0 max-lg:max-h-[30dvh] [&>button]:shrink-0">
 							{conversations.map((conversation) => (
 								<Button
 									className={cn(
@@ -191,7 +191,7 @@ export function MessagingWorkspace({ description }: { description: string }) {
 							))}
 						</CardContent>
 					</Card>
-					<Card className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden">
+					<Card className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden max-lg:h-[clamp(26rem,72dvh,40rem)]">
 						{conversationQuery.data ? (
 							<CardHeader className="border-b">
 								<CardTitle>

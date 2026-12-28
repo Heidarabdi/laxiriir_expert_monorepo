@@ -92,7 +92,7 @@ function Chat({
 			<div
 				ref={log}
 				role="log"
-				className="bg-muted grid h-52 content-start gap-3 overflow-y-auto rounded-xl p-3"
+				className="bg-muted grid h-[clamp(13rem,34dvh,24rem)] grid-cols-1 content-start gap-3 overflow-y-auto overscroll-contain rounded-xl p-3"
 			>
 				{!count && (
 					<p className="text-sm">
@@ -319,7 +319,7 @@ export function ConsultationRoom({ id }: { id: string }) {
 					</p>
 					{joined ? (
 						<>
-							<div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+							<div className="grid min-w-0 grid-cols-1 items-start gap-5 xl:has-[>div:nth-child(2)]:grid-cols-2">
 								{view.communication.media && view.format !== "Live chat" && (
 									<Call
 										side={view.side}

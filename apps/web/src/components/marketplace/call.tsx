@@ -310,13 +310,13 @@ export function Call({
 								playsInline
 								muted
 								autoPlay
-								className="absolute top-3 right-3 w-1/4 rounded-lg"
+								className="pointer-events-none absolute top-2 right-2 w-1/4 rounded-lg shadow-lg ring-1 ring-white/30"
 							>
 								<track kind="captions" />
 							</video>
 						)}
 					</div>
-					<div className="flex flex-wrap gap-2">
+					<div className="flex flex-wrap gap-2 max-sm:[&>button]:flex-auto">
 						<Button
 							variant="outline"
 							onClick={() => {

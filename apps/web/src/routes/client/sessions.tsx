@@ -184,7 +184,7 @@ export function ClientSessions() {
 					);
 					return (
 						<Card key={booking.id}>
-							<CardHeader className="flex-row items-start justify-between">
+							<CardHeader className="flex flex-wrap items-start justify-between gap-3">
 								<div className="flex items-center gap-3">
 									<Avatar>
 										<AvatarImage
@@ -227,7 +227,7 @@ export function ClientSessions() {
 								</Button>
 							</CardContent>
 							{changeable ? (
-								<CardFooter className="gap-2">
+								<CardFooter className="flex-wrap gap-2 max-sm:[&>*]:w-full">
 									<Button
 										disabled={
 											!!booking.terms &&
