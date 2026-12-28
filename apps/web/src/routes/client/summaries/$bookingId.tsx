@@ -1,3 +1,5 @@
+import type { RoomView } from "@repo/contracts/room";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
 	ArrowLeftIcon,
@@ -5,6 +7,7 @@ import {
 	ClockIcon,
 	FileTextIcon,
 } from "lucide-react";
+import { request } from "@/components/marketplace/shared";
 import { PageShell } from "@/components/page-shell";
 import { ProtectedPage } from "@/components/protected-page";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -19,6 +22,7 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { WorkspaceHeading } from "@/components/workspace-heading";
+import { useCurrentUser } from "@/hooks/use-auth";
 import { useClientBookings } from "@/hooks/use-consultations";
 import { dashboardDate } from "@/lib/dashboard-date";
 import { formatTimeRange } from "@/lib/format";
@@ -43,10 +47,26 @@ function SessionSummary() {
 	const locale = useLanguage();
 	const tr = useDashboardText();
 	const { bookingId } = Route.useParams();
+	const { data: user } = useCurrentUser();
 	const bookingsQuery = useClientBookings();
 	const booking = bookingsQuery.data?.bookings.find(
 		(item) => item.id === bookingId,
 	);
+	const summaryQuery = useQuery({
+		queryKey: ["session-summary", user?.userId, bookingId],
+		enabled: !!user && !!booking,
+		queryFn: async () => {
+			const status = await request<RoomView>(
+				"rooms/" + encodeURIComponent(bookingId),
+				"POST",
+				{ action: "status" },
+			);
+			return status.summary ?? null;
+		},
+		gcTime: 0,
+		retry: false,
+	});
+	const summary = summaryQuery.data;
 	return (
 		<div className="flex flex-col gap-6">
 			<div>
@@ -71,7 +91,7 @@ function SessionSummary() {
 				</Alert>
 			) : null}
 			{bookingsQuery.isPending ? <Skeleton className="h-96" /> : null}
-			{!bookingsQuery.isPending && !booking ? (
+			{bookingsQuery.isSuccess && !booking ? (
 				<Alert variant="destructive">
 					<AlertTitle>{tr("Booking not found")}</AlertTitle>
 					<AlertDescription>
@@ -127,16 +147,48 @@ function SessionSummary() {
 							<CardTitle className="flex items-center gap-2">
 								<FileTextIcon /> {tr("Expert notes")}
 							</CardTitle>
-							<CardDescription>
-								{tr(
-									"Shared notes and takeaways will appear here when the notes workflow is connected.",
-								)}
-							</CardDescription>
 						</CardHeader>
 						<CardContent>
-							<p className="bg-muted text-muted-foreground rounded-xl p-4 text-sm">
-								{tr("No expert summary has been shared for this session.")}
-							</p>
+							{summaryQuery.isPending ? (
+								<Skeleton className="h-20" />
+							) : summaryQuery.isError ? (
+								<p role="alert">
+									{tr("Unable to load summary")}{" "}
+									<Button
+										variant="outline"
+										onClick={() => void summaryQuery.refetch()}
+									>
+										{tr("Refresh")}
+									</Button>
+								</p>
+							) : summary ? (
+								<div className="grid gap-3">
+									<time
+										className="text-muted-foreground text-sm"
+										dateTime={new Date(summary.sharedAt).toISOString()}
+									>
+										{dashboardDate(new Date(summary.sharedAt), locale, {
+											dateStyle: "medium",
+											timeStyle: "short",
+										})}
+									</time>
+									<p className="break-words whitespace-pre-wrap">
+										{summary.text}
+									</p>
+								</div>
+							) : (
+								<div className="grid gap-3">
+									<p>
+										{tr("No expert summary has been shared for this session.")}
+									</p>
+									<Button
+										variant="outline"
+										onClick={() => void summaryQuery.refetch()}
+									>
+										{tr("Refresh")}
+									</Button>
+								</div>
+							)}
 						</CardContent>
 					</Card>
 				</div>
