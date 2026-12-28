@@ -179,7 +179,7 @@ function AdminFinance() {
 						<Skeleton className="h-64" />
 					) : (
 						<div className="overflow-x-auto">
-							<Table>
+							<Table className="record-table">
 								<TableHeader>
 									<TableRow>
 										<TableHead>{tr("Booking")}</TableHead>
@@ -194,19 +194,22 @@ function AdminFinance() {
 								<TableBody>
 									{bookings.map((booking) => (
 										<TableRow key={booking.id}>
-											<TableCell className="font-mono text-xs">
+											<TableCell
+												mobileLabel={tr("Booking")}
+												className="font-mono text-xs"
+											>
 												{booking.id.slice(0, 8)}
 											</TableCell>
-											<TableCell>
+											<TableCell mobileLabel={tr("Participants")}>
 												<p>{booking.client.displayName}</p>
 												<p className="text-muted-foreground text-xs">
 													{tr("with")} {booking.expert.displayName}
 												</p>
 											</TableCell>
-											<TableCell>
+											<TableCell mobileLabel={tr("Date")}>
 												{dashboardDate(booking.startsAt, locale)}
 											</TableCell>
-											<TableCell>
+											<TableCell mobileLabel={tr("Status")}>
 												<Badge
 													variant={
 														booking.status === "confirmed"
@@ -217,7 +220,10 @@ function AdminFinance() {
 													{tr(booking.status)}
 												</Badge>
 											</TableCell>
-											<TableCell className="text-right">
+											<TableCell
+												mobileLabel={tr("Listed value")}
+												className="text-right"
+											>
 												{money(booking.expert.hourlyRateCents)}
 											</TableCell>
 										</TableRow>

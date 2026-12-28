@@ -177,7 +177,7 @@ function NewBookingPage() {
 					</AlertDescription>
 				</Alert>
 			) : null}
-			<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(360px,0.8fr)]">
+			<div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(360px,0.8fr)]">
 				<Card>
 					<CardHeader>
 						<div className="flex items-center gap-4">
@@ -210,9 +210,10 @@ function NewBookingPage() {
 									{expert.services.map((item) => (
 										<label
 											key={item.name}
-											className="rounded-lg border p-3 text-sm has-[:disabled]:opacity-50"
+											className="has-checked:border-primary has-checked:bg-primary/5 has-focus-visible:ring-ring cursor-pointer rounded-xl border p-3 text-sm leading-relaxed transition-colors has-focus-visible:ring-2 has-disabled:cursor-not-allowed has-disabled:opacity-50"
 										>
 											<input
+												className="accent-primary mr-1 size-4 align-middle"
 												type="radio"
 												name="service"
 												disabled={!matches.includes(item)}
@@ -272,7 +273,7 @@ function NewBookingPage() {
 						) : null}
 						{slots.length > 0 ? (
 							<ToggleGroup
-								className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1"
+								className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-1"
 								onValueChange={(value) =>
 									void navigate({
 										from: Route.fullPath,
@@ -287,12 +288,12 @@ function NewBookingPage() {
 							>
 								{slots.map((slot) => (
 									<ToggleGroupItem
-										className="h-auto justify-start py-3 text-left"
+										className="h-auto min-w-0 justify-start py-3 text-left"
 										key={slot.id}
 										value={String(slot.id)}
 									>
 										<CalendarDaysIcon />
-										<span className="flex flex-col items-start">
+										<span className="flex min-w-0 flex-col items-start text-left whitespace-normal">
 											<span>
 												{dashboardDate(slot.startsAt, locale, {
 													dateStyle: "full",

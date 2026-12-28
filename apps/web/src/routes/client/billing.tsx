@@ -138,7 +138,7 @@ function ClientBilling() {
 						<Skeleton className="h-64" />
 					) : (
 						<div className="overflow-x-auto">
-							<Table>
+							<Table className="record-table">
 								<TableHeader>
 									<TableRow>
 										<TableHead>{tr("Expert")}</TableHead>
@@ -152,7 +152,7 @@ function ClientBilling() {
 								<TableBody>
 									{bookings.map((booking) => (
 										<TableRow key={booking.id}>
-											<TableCell>
+											<TableCell mobileLabel={tr("Expert")}>
 												<p className="font-medium">
 													{booking.expert.displayName}
 												</p>
@@ -160,10 +160,10 @@ function ClientBilling() {
 													{booking.expert.title}
 												</p>
 											</TableCell>
-											<TableCell>
+											<TableCell mobileLabel={tr("Date")}>
 												{dashboardDate(booking.startsAt, locale)}
 											</TableCell>
-											<TableCell>
+											<TableCell mobileLabel={tr("Status")}>
 												<Badge
 													variant={
 														booking.status === "confirmed"
@@ -174,7 +174,10 @@ function ClientBilling() {
 													{tr(booking.status)}
 												</Badge>
 											</TableCell>
-											<TableCell className="text-right">
+											<TableCell
+												mobileLabel={tr("Listed value")}
+												className="text-right"
+											>
 												{booking.status === "confirmed"
 													? money(booking.expert.hourlyRateCents)
 													: money(0)}

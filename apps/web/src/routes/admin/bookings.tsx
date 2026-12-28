@@ -186,7 +186,7 @@ function AdminBookings() {
 						<Skeleton className="h-72" />
 					) : (
 						<div className="overflow-x-auto">
-							<Table>
+							<Table className="record-table">
 								<TableHeader>
 									<TableRow>
 										<TableHead>{tr("Client")}</TableHead>
@@ -200,7 +200,7 @@ function AdminBookings() {
 								<TableBody>
 									{filtered.map((booking) => (
 										<TableRow key={booking.id}>
-											<TableCell>
+											<TableCell mobileLabel={tr("Client")}>
 												<p className="font-medium">
 													{booking.client.displayName}
 												</p>
@@ -208,7 +208,7 @@ function AdminBookings() {
 													{booking.client.email}
 												</p>
 											</TableCell>
-											<TableCell>
+											<TableCell mobileLabel={tr("Expert")}>
 												<div className="flex items-center gap-2">
 													<Avatar className="size-8">
 														<AvatarImage
@@ -222,13 +222,13 @@ function AdminBookings() {
 													<span>{booking.expert.displayName}</span>
 												</div>
 											</TableCell>
-											<TableCell>
+											<TableCell mobileLabel={tr("Session")}>
 												<p>{dashboardDate(booking.startsAt, locale)}</p>
 												<p className="text-muted-foreground text-xs">
 													{formatTimeRange(booking.startsAt, booking.endsAt)}
 												</p>
 											</TableCell>
-											<TableCell>
+											<TableCell mobileLabel={tr("Status")}>
 												<Badge
 													variant={
 														booking.status === "confirmed"
@@ -239,10 +239,13 @@ function AdminBookings() {
 													{tr(booking.status)}
 												</Badge>
 											</TableCell>
-											<TableCell>
+											<TableCell mobileLabel={tr("Value")}>
 												${booking.expert.hourlyRateCents / 100}
 											</TableCell>
-											<TableCell className="text-right">
+											<TableCell
+												mobileLabel={tr("Action")}
+												className="text-right"
+											>
 												<Button
 													onClick={() => setSelected(booking)}
 													size="sm"

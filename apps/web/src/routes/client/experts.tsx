@@ -193,7 +193,10 @@ function ClientExperts() {
 					onValueChange={(value) => setSort(value as typeof sort)}
 					value={sort}
 				>
-					<SelectTrigger aria-label={tr("Sort experts")} className="w-44">
+					<SelectTrigger
+						aria-label={tr("Sort experts")}
+						className="w-full sm:w-48"
+					>
 						<SelectValue />
 					</SelectTrigger>
 					<SelectContent>
@@ -209,7 +212,7 @@ function ClientExperts() {
 					</SelectContent>
 				</Select>
 			</div>
-			<div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+			<div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
 				{expertsQuery.isPending
 					? [1, 2, 3].map((item) => <Skeleton className="h-72" key={item} />)
 					: null}

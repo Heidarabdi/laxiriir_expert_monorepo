@@ -157,7 +157,7 @@ function AdminUsers() {
 						<Skeleton className="h-72" />
 					) : (
 						<div className="overflow-x-auto">
-							<Table>
+							<Table className="record-table">
 								<TableHeader>
 									<TableRow>
 										<TableHead>{tr("User")}</TableHead>
@@ -172,7 +172,7 @@ function AdminUsers() {
 								<TableBody>
 									{filtered.map((user) => (
 										<TableRow key={user.id}>
-											<TableCell>
+											<TableCell mobileLabel={tr("User")}>
 												<div className="flex items-center gap-3">
 													<Avatar>
 														<AvatarFallback>
@@ -187,12 +187,12 @@ function AdminUsers() {
 													</div>
 												</div>
 											</TableCell>
-											<TableCell>
+											<TableCell mobileLabel={tr("Role")}>
 												<Badge className="capitalize" variant="secondary">
 													{tr(user.primaryRole)}
 												</Badge>
 											</TableCell>
-											<TableCell>
+											<TableCell mobileLabel={tr("Email status")}>
 												<Badge
 													variant={user.emailVerified ? "default" : "outline"}
 												>
@@ -201,10 +201,13 @@ function AdminUsers() {
 														: tr("Unverified")}
 												</Badge>
 											</TableCell>
-											<TableCell>
+											<TableCell mobileLabel={tr("Joined")}>
 												{dashboardDate(user.createdAt, locale)}
 											</TableCell>
-											<TableCell className="text-muted-foreground max-w-40 truncate text-right font-mono text-xs">
+											<TableCell
+												mobileLabel={tr("Account ID")}
+												className="text-muted-foreground max-w-40 truncate text-right font-mono text-xs"
+											>
 												{user.id}
 											</TableCell>
 										</TableRow>
