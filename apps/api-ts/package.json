@@ -23,7 +23,7 @@
 		"@fastify/swagger": "^9.10.0",
 		"@fastify/swagger-ui": "^6.1.5",
 		"@repo/contracts": "workspace:*",
-		"better-auth": "1.7.31",
+		"better-auth": "1.7.32",
 		"close-with-grace": "^2.5.0",
 		"dotenv": "catalog:",
 		"drizzle-orm": "^0.45.4",
@@ -35,7 +35,7 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "catalog:",
-		"@electric-sql/pglite": "^0.6.3",
+		"@electric-sql/pglite": "^0.6.4",
 		"@repo/typescript-config": "workspace:^",
 		"@types/node": "catalog:",
 		"@types/pg": "^8.20.0",
