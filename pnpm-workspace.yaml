@@ -35,6 +35,10 @@ allowBuilds:
   workerd: true
 
 overrides:
+  "node-forge@<1.7.0": 1.7.0
+  "ws@>=8.0.0 <8.23.4": 8.23.4
+  "js-yaml@>=3.0.0 <3.15.3": 3.15.3
+  "js-yaml@>=4.0.0 <4.3.3": 4.3.3
   "es-toolkit@<1.53.1": 1.53.1
   "cf@1.2.0>miniflare": 5.20261217.0
   "cf@1.2.0>@cloudflare/runtime-types": 1.0.7
