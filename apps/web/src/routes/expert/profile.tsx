@@ -8,7 +8,9 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
+import { ProfileProgress } from "@/components/marketplace/planning";
+import { Promotions } from "@/components/marketplace/promotions";
+import { ServiceEditor } from "@/components/marketplace/services";
 import { PageShell } from "@/components/page-shell";
 import { ProtectedPage } from "@/components/protected-page";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -39,6 +41,7 @@ import {
 	useExpertProfile,
 	useUpdateExpertProfile,
 } from "@/hooks/use-consultations";
+import { useText as useDashboardText } from "@/lib/language";
 
 export const Route = createFileRoute("/expert/profile")({
 	component: ExpertProfileRoute,
@@ -65,6 +68,7 @@ function ExpertProfileRoute() {
 }
 
 function ExpertProfile() {
+	const tr = useDashboardText();
 	const profileQuery = useExpertProfile();
 	const updateMutation = useUpdateExpertProfile();
 	const [dialogOpen, setDialogOpen] = useState(false);
@@ -89,10 +93,12 @@ function ExpertProfile() {
 		try {
 			await updateMutation.mutateAsync(form);
 			setDialogOpen(false);
-			toast.success("Profile updated.");
+			toast.success(tr("Profile updated."));
 		} catch (error) {
 			toast.error(
-				error instanceof Error ? error.message : "Unable to update profile.",
+				error instanceof Error
+					? error.message
+					: tr("Unable to update profile."),
 			);
 		}
 	}
@@ -101,18 +107,20 @@ function ExpertProfile() {
 		<div className="flex flex-col gap-6">
 			<div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
 				<WorkspaceHeading
-					description="Manage the professional details clients use when deciding to book."
-					eyebrow="Public presence"
-					title="Expert profile"
+					description={tr(
+						"Manage the professional details clients use when deciding to book.",
+					)}
+					eyebrow={tr("Public presence")}
+					title={tr("Expert profile")}
 				/>
 				<Button disabled={!profile} onClick={openEditor}>
 					<PencilIcon data-icon="inline-start" />
-					Edit profile
+					{tr("Edit profile")}
 				</Button>
 			</div>
 			{profileQuery.isError ? (
 				<Alert variant="destructive">
-					<AlertTitle>Unable to load profile</AlertTitle>
+					<AlertTitle>{tr("Unable to load profile")}</AlertTitle>
 					<AlertDescription>{profileQuery.error.message}</AlertDescription>
 				</Alert>
 			) : null}
@@ -122,7 +130,7 @@ function ExpertProfile() {
 					<Card>
 						<CardContent className="flex flex-col gap-8 p-6 sm:p-8">
 							<div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-								<Avatar className="size-24 border-4 border-background shadow-md">
+								<Avatar className="border-background size-24 border-4 shadow-md">
 									<AvatarImage
 										alt={profile.displayName}
 										src={profile.avatarUrl}
@@ -133,22 +141,24 @@ function ExpertProfile() {
 								</Avatar>
 								<div className="min-w-0 flex-1">
 									<div className="flex flex-wrap items-center gap-2">
-										<h2 className="font-heading font-semibold text-2xl">
+										<h2 className="font-heading text-2xl font-semibold">
 											{profile.displayName}
 										</h2>
 										<Badge className="gap-1" variant="secondary">
-											<BadgeCheckIcon /> Verified
+											<BadgeCheckIcon /> {tr("Verified")}
 										</Badge>
 									</div>
-									<p className="mt-1 text-muted-foreground">{profile.title}</p>
+									<p className="text-muted-foreground mt-1">{profile.title}</p>
 									<Badge className="mt-3" variant="outline">
 										{profile.category}
 									</Badge>
 								</div>
 							</div>
 							<div>
-								<h3 className="font-heading font-semibold text-lg">About</h3>
-								<p className="mt-3 max-w-3xl text-muted-foreground leading-7">
+								<h3 className="font-heading text-lg font-semibold">
+									{tr("About")}
+								</h3>
+								<p className="text-muted-foreground mt-3 max-w-3xl leading-7">
 									{profile.bio}
 								</p>
 							</div>
@@ -157,22 +167,22 @@ function ExpertProfile() {
 					<div className="flex flex-col gap-6">
 						<Card>
 							<CardHeader>
-								<CardDescription>Current session rate</CardDescription>
+								<CardDescription>{tr("Current session rate")}</CardDescription>
 								<CardTitle className="text-3xl">
 									${(profile.hourlyRateCents / 100).toLocaleString()}
 								</CardTitle>
 							</CardHeader>
 							<CardContent className="text-muted-foreground text-sm">
-								Shown publicly for each one-hour consultation.
+								{tr("Shown publicly for each one-hour consultation.")}
 							</CardContent>
 						</Card>
 						<Card>
 							<CardHeader>
 								<CardTitle className="flex items-center gap-2 text-base">
-									<StarIcon className="text-primary" /> Profile quality
+									<StarIcon className="text-primary" /> {tr("Profile quality")}
 								</CardTitle>
 								<CardDescription>
-									Your public profile has all required booking details.
+									{tr("Your public profile has all required booking details.")}
 								</CardDescription>
 							</CardHeader>
 						</Card>
@@ -182,17 +192,22 @@ function ExpertProfile() {
 			<Dialog onOpenChange={setDialogOpen} open={dialogOpen}>
 				<DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
 					<DialogHeader>
-						<DialogTitle>Edit expert profile</DialogTitle>
+						<DialogTitle>{tr("Edit expert profile")}</DialogTitle>
 						<DialogDescription>
-							Changes are published to the expert directory as soon as you save.
+							{tr(
+								"Changes are published to the expert directory as soon as you save.",
+							)}
 						</DialogDescription>
 					</DialogHeader>
 					<form className="flex flex-col gap-6" onSubmit={saveProfile}>
 						<FieldGroup className="grid sm:grid-cols-2">
 							<Field>
-								<FieldLabel htmlFor="display-name">Display name</FieldLabel>
+								<FieldLabel htmlFor="display-name">
+									{tr("Display name")}
+								</FieldLabel>
 								<Input
 									id="display-name"
+									readOnly={profile?.credentialsChecked}
 									minLength={2}
 									onChange={(event) =>
 										setForm((value) => ({
@@ -206,7 +221,7 @@ function ExpertProfile() {
 							</Field>
 							<Field>
 								<FieldLabel htmlFor="profile-title">
-									Professional title
+									{tr("Professional title")}
 								</FieldLabel>
 								<Input
 									id="profile-title"
@@ -222,9 +237,10 @@ function ExpertProfile() {
 								/>
 							</Field>
 							<Field>
-								<FieldLabel htmlFor="category">Specialty</FieldLabel>
+								<FieldLabel htmlFor="category">{tr("Specialty")}</FieldLabel>
 								<Input
 									id="category"
+									readOnly
 									minLength={2}
 									onChange={(event) =>
 										setForm((value) => ({
@@ -238,7 +254,7 @@ function ExpertProfile() {
 							</Field>
 							<Field>
 								<FieldLabel htmlFor="hourly-rate">
-									Session rate (USD)
+									{tr("Session rate (USD)")}
 								</FieldLabel>
 								<Input
 									id="hourly-rate"
@@ -258,7 +274,9 @@ function ExpertProfile() {
 							</Field>
 						</FieldGroup>
 						<Field>
-							<FieldLabel htmlFor="avatar-url">Profile image URL</FieldLabel>
+							<FieldLabel htmlFor="avatar-url">
+								{tr("Profile image URL")}
+							</FieldLabel>
 							<Input
 								id="avatar-url"
 								onChange={(event) =>
@@ -273,7 +291,9 @@ function ExpertProfile() {
 							/>
 						</Field>
 						<Field>
-							<FieldLabel htmlFor="bio">Professional biography</FieldLabel>
+							<FieldLabel htmlFor="bio">
+								{tr("Professional biography")}
+							</FieldLabel>
 							<Textarea
 								id="bio"
 								minLength={40}
@@ -291,16 +311,24 @@ function ExpertProfile() {
 								type="button"
 								variant="outline"
 							>
-								Cancel
+								{tr("Cancel")}
 							</Button>
 							<Button disabled={updateMutation.isPending} type="submit">
 								<UserRoundIcon data-icon="inline-start" />
-								{updateMutation.isPending ? "Saving…" : "Save profile"}
+								{updateMutation.isPending ? tr("Saving…") : tr("Save profile")}
 							</Button>
 						</DialogFooter>
 					</form>
 				</DialogContent>
 			</Dialog>
+			{profile && <ProfileProgress profile={profile} />}
+			<Promotions />
+			{profile && (
+				<ServiceEditor
+					key={JSON.stringify(profile.services)}
+					initial={profile.services ?? []}
+				/>
+			)}
 		</div>
 	);
 }

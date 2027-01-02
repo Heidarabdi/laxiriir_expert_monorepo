@@ -5,7 +5,6 @@ import {
 	RotateCcwIcon,
 	WalletCardsIcon,
 } from "lucide-react";
-
 import {
 	ActivityBarChart,
 	StatusDonutChart,
@@ -24,6 +23,8 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { WorkspaceHeading } from "@/components/workspace-heading";
 import { useClientBookings } from "@/hooks/use-consultations";
+import { dashboardDate } from "@/lib/dashboard-date";
+import { useText as useDashboardText, useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/client/insights")({
 	component: ClientInsightsRoute,
@@ -41,6 +42,8 @@ function ClientInsightsRoute() {
 }
 
 function ClientInsights() {
+	const locale = useLanguage();
+	const tr = useDashboardText();
 	const bookingsQuery = useClientBookings();
 	const bookings = bookingsQuery.data?.bookings ?? [];
 	const now = new Date();
@@ -71,7 +74,7 @@ function ClientInsights() {
 			);
 		};
 		return {
-			label: date.toLocaleDateString(undefined, { month: "short" }),
+			label: dashboardDate(date, locale, { month: "short" }),
 			primary: completed.filter((booking) => inMonth(booking.startsAt)).length,
 			secondary: cancelled.filter((booking) => inMonth(booking.startsAt))
 				.length,
@@ -85,12 +88,16 @@ function ClientInsights() {
 		}, {}),
 	).map(([label, value]) => ({ label, value }));
 	const stats = [
-		{ icon: CalendarCheckIcon, label: "Completed", value: completed.length },
-		{ icon: Clock3Icon, label: "Upcoming", value: upcoming.length },
-		{ icon: RotateCcwIcon, label: "Cancelled", value: cancelled.length },
+		{
+			icon: CalendarCheckIcon,
+			label: tr("Completed"),
+			value: completed.length,
+		},
+		{ icon: Clock3Icon, label: tr("Upcoming"), value: upcoming.length },
+		{ icon: RotateCcwIcon, label: tr("Cancelled"), value: cancelled.length },
 		{
 			icon: WalletCardsIcon,
-			label: "Completed value",
+			label: tr("Completed value"),
 			value: new Intl.NumberFormat(undefined, {
 				currency: "USD",
 				maximumFractionDigits: 0,
@@ -102,13 +109,15 @@ function ClientInsights() {
 	return (
 		<div className="flex flex-col gap-6">
 			<WorkspaceHeading
-				description="Understand your consultation history, spending, and the expertise you use most."
-				eyebrow="Analytics"
-				title="Insights"
+				description={tr(
+					"Understand your consultation history, spending, and the expertise you use most.",
+				)}
+				eyebrow={tr("Analytics")}
+				title={tr("Insights")}
 			/>
 			{bookingsQuery.isError ? (
 				<Alert variant="destructive">
-					<AlertTitle>Unable to load insights</AlertTitle>
+					<AlertTitle>{tr("Unable to load insights")}</AlertTitle>
 					<AlertDescription>{bookingsQuery.error.message}</AlertDescription>
 				</Alert>
 			) : null}
@@ -124,7 +133,7 @@ function ClientInsights() {
 									value
 								)}
 							</CardTitle>
-							<CardAction className="rounded-lg bg-accent p-3 text-accent-foreground">
+							<CardAction className="bg-accent text-accent-foreground rounded-lg p-3">
 								<Icon />
 							</CardAction>
 						</CardHeader>
@@ -134,33 +143,34 @@ function ClientInsights() {
 			<div className="grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(20rem,1fr)]">
 				<Card>
 					<CardHeader>
-						<CardTitle>Session history</CardTitle>
+						<CardTitle>{tr("Session history")}</CardTitle>
 						<CardDescription>
-							Completed and cancelled sessions by month.
+							{tr("Completed and cancelled sessions by month.")}
 						</CardDescription>
 					</CardHeader>
 					<CardContent>
 						<ActivityBarChart
 							data={monthlyActivity}
-							primaryLabel="Completed"
-							secondaryLabel="Cancelled"
+							primaryLabel={tr("Completed")}
+							secondaryLabel={tr("Cancelled")}
 						/>
 					</CardContent>
 				</Card>
 				<Card>
 					<CardHeader>
-						<CardTitle>Expertise mix</CardTitle>
+						<CardTitle>{tr("Expertise mix")}</CardTitle>
 						<CardDescription>
-							Completed sessions grouped by specialty.
+							{tr("Completed sessions grouped by specialty.")}
 						</CardDescription>
 					</CardHeader>
 					<CardContent>
 						{categories.length > 0 ? (
 							<StatusDonutChart data={categories} />
 						) : (
-							<p className="flex h-64 items-center justify-center text-center text-muted-foreground text-sm">
-								Your expertise mix will appear after your first completed
-								session.
+							<p className="text-muted-foreground flex h-64 items-center justify-center text-center text-sm">
+								{tr(
+									"Your expertise mix will appear after your first completed session.",
+								)}
 							</p>
 						)}
 					</CardContent>

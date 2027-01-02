@@ -19,6 +19,7 @@ if (
 // Explicit development policy grants test accounts access without email delivery.
 const config = readApiConfig({
 	NODE_ENV: "development",
+	MANUAL_EXPERT_REVIEW: "true",
 	BETTER_AUTH_SECRET: process.env.SANDBOX_SECRET,
 	BETTER_AUTH_URL: origin,
 	TRUSTED_ORIGINS: [origin, previewOrigin].join(","),

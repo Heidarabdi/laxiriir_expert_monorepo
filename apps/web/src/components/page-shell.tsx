@@ -16,16 +16,15 @@ import {
 	MonitorIcon,
 	MoonIcon,
 	SearchIcon,
+	SettingsIcon,
 	ShieldCheckIcon,
 	SunIcon,
 	SunMoonIcon,
-	SettingsIcon,
 	UserRoundIcon,
 	UsersIcon,
 	WaypointsIcon,
 } from "lucide-react";
 import { useTheme } from "next-themes";
-
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
 	DropdownMenu,
@@ -60,6 +59,8 @@ import {
 } from "@/components/ui/sidebar";
 import { Spinner } from "@/components/ui/spinner";
 import { useCurrentUser, useSignOut } from "@/hooks/use-auth";
+import { LanguageSwitch, useText } from "@/lib/language";
+import { InboxBell, useDashboard } from "./marketplace/dashboard";
 
 interface NavigationItem {
 	icon: typeof LayoutDashboardIcon;
@@ -191,6 +192,8 @@ function isCurrentPath(pathname: string, target: string) {
 }
 
 export function PageShell({ children }: { children: React.ReactNode }) {
+	const t = useText();
+	const { compact } = useDashboard();
 	const navigate = useNavigate();
 	const { setTheme, theme } = useTheme();
 	const pathname = useRouterState({
@@ -231,15 +234,15 @@ export function PageShell({ children }: { children: React.ReactNode }) {
 						<SidebarMenuItem>
 							<SidebarMenuButton asChild size="lg" tooltip="Laxiriir Expert">
 								<Link to="/">
-									<span className="flex aspect-square size-10 items-center justify-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground shadow-xs">
+									<span className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-10 items-center justify-center rounded-xl shadow-xs">
 										<WaypointsIcon />
 									</span>
 									<span className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
 										<span className="truncate font-semibold">
 											Laxiriir Expert
 										</span>
-										<span className="truncate text-sidebar-foreground/60 text-xs capitalize">
-											{user?.primaryRole ?? "Consultations"} workspace
+										<span className="text-sidebar-foreground/60 truncate text-xs capitalize">
+											{user?.primaryRole ?? "Consultations"} {t("workspace")}
 										</span>
 									</span>
 								</Link>
@@ -252,7 +255,7 @@ export function PageShell({ children }: { children: React.ReactNode }) {
 					{groups.map((group) => (
 						<SidebarGroup
 							className="px-3 py-2 group-data-[collapsible=icon]:p-2"
-							key={group.label}
+							key={t(group.label)}
 						>
 							<SidebarGroupLabel>{group.label}</SidebarGroupLabel>
 							<SidebarGroupContent>
@@ -264,11 +267,11 @@ export function PageShell({ children }: { children: React.ReactNode }) {
 												<SidebarMenuButton
 													asChild
 													isActive={isCurrentPath(pathname, item.to)}
-													tooltip={item.label}
+													tooltip={t(item.label)}
 												>
 													<Link to={item.to}>
 														<Icon />
-														<span>{item.label}</span>
+														<span>{t(item.label)}</span>
 													</Link>
 												</SidebarMenuButton>
 											</SidebarMenuItem>
@@ -310,8 +313,8 @@ export function PageShell({ children }: { children: React.ReactNode }) {
 									sideOffset={4}
 								>
 									<DropdownMenuLabel className="font-normal">
-										<p className="font-medium text-sm">{user?.displayName}</p>
-										<p className="truncate text-muted-foreground text-xs">
+										<p className="text-sm font-medium">{user?.displayName}</p>
+										<p className="text-muted-foreground truncate text-xs">
 											{user?.email}
 										</p>
 									</DropdownMenuLabel>
@@ -321,7 +324,7 @@ export function PageShell({ children }: { children: React.ReactNode }) {
 											<DropdownMenuItem asChild>
 												<Link to={profilePath}>
 													<UserRoundIcon />
-													Profile
+													{t("Profile")}
 												</Link>
 											</DropdownMenuItem>
 										) : null}
@@ -329,14 +332,14 @@ export function PageShell({ children }: { children: React.ReactNode }) {
 											<DropdownMenuItem asChild>
 												<Link to={settingsPath}>
 													<SettingsIcon />
-													Settings
+													{t("Settings")}
 												</Link>
 											</DropdownMenuItem>
 										) : null}
 										<DropdownMenuSub>
 											<DropdownMenuSubTrigger>
 												<SunMoonIcon />
-												Appearance
+												{t("Appearance")}
 											</DropdownMenuSubTrigger>
 											<DropdownMenuSubContent>
 												<DropdownMenuRadioGroup
@@ -345,15 +348,15 @@ export function PageShell({ children }: { children: React.ReactNode }) {
 												>
 													<DropdownMenuRadioItem value="light">
 														<SunIcon />
-														Light
+														{t("Light")}
 													</DropdownMenuRadioItem>
 													<DropdownMenuRadioItem value="dark">
 														<MoonIcon />
-														Dark
+														{t("Dark")}
 													</DropdownMenuRadioItem>
 													<DropdownMenuRadioItem value="system">
 														<MonitorIcon />
-														System
+														{t("System")}
 													</DropdownMenuRadioItem>
 												</DropdownMenuRadioGroup>
 											</DropdownMenuSubContent>
@@ -367,7 +370,7 @@ export function PageShell({ children }: { children: React.ReactNode }) {
 											variant="destructive"
 										>
 											{signOutMutation.isPending ? <Spinner /> : <LogOutIcon />}
-											Sign out
+											{t("Sign out")}
 										</DropdownMenuItem>
 									</DropdownMenuGroup>
 								</DropdownMenuContent>
@@ -378,13 +381,25 @@ export function PageShell({ children }: { children: React.ReactNode }) {
 				<SidebarRail />
 			</Sidebar>
 
-			<SidebarInset>
-				<header className="flex h-16 shrink-0 items-center gap-2 border-b bg-background/90 px-6 backdrop-blur-sm">
-					<SidebarTrigger className="-ml-1" />
+			<SidebarInset className="min-w-0">
+				<header className="bg-background/90 flex min-h-16 shrink-0 items-center gap-2 border-b px-3 backdrop-blur-sm sm:px-6">
+					<SidebarTrigger className="-ml-1 max-md:size-11" />
 					<Separator className="mr-2 h-4!" orientation="vertical" />
-					<p className="font-medium text-sm">{currentLabel}</p>
+					<p className="min-w-0 flex-1 truncate text-sm font-medium">
+						{t(currentLabel)}
+					</p>
+					{user && <InboxBell key={user.userId} role={user.primaryRole} />}
+					<LanguageSwitch />
 				</header>
-				<div className="flex flex-1 flex-col p-5 pt-7 lg:p-8">{children}</div>
+				<div
+					className={
+						compact
+							? "dashboard-content flex min-w-0 flex-1 flex-col p-3 [&>div]:gap-3"
+							: "dashboard-content flex min-w-0 flex-1 flex-col p-4 sm:p-5 lg:p-8"
+					}
+				>
+					{children}
+				</div>
 			</SidebarInset>
 		</SidebarProvider>
 	);

@@ -10,7 +10,7 @@ import {
 	ShieldCheckIcon,
 } from "lucide-react";
 import { toast } from "sonner";
-
+import { Sponsored } from "@/components/marketplace/promotions";
 import { PublicShell } from "@/components/public-shell";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -47,6 +47,7 @@ import {
 	formatTimeRange,
 	messageFrom,
 } from "@/lib/format";
+import { useText } from "@/lib/language";
 
 export const Route = createFileRoute("/experts/$id")({
 	component: ExpertProfilePage,
@@ -77,13 +78,14 @@ const consultationHighlights = [
 	},
 	{
 		icon: ClockIcon,
-		title: "24-hour flexibility",
+		title: "Booking changes",
 		description:
-			"Confirmed bookings can be rescheduled to another open slot or cancelled up to 24 hours before start.",
+			"Check your booking for its change deadline and remaining reschedules.",
 	},
 ] as const;
 
 function ExpertProfilePage() {
+	const t = useText();
 	const { id } = Route.useParams();
 	const expertsQuery = useExperts();
 	const availabilityQuery = useExpertAvailability(id);
@@ -122,7 +124,7 @@ function ExpertProfilePage() {
 					<Button asChild className="-ml-3 w-fit" variant="ghost">
 						<Link to="/experts">
 							<ArrowLeftIcon data-icon="inline-start" />
-							Back to directory
+							{t("Back to directory")}
 						</Link>
 					</Button>
 				</div>
@@ -133,20 +135,21 @@ function ExpertProfilePage() {
 						<Skeleton className="h-80 rounded-xl" />
 					</div>
 				) : !expert ? (
-					<Empty className="border bg-card py-16">
+					<Empty className="bg-card border py-16">
 						<EmptyHeader>
 							<EmptyMedia variant="icon">
 								<CalendarDaysIcon />
 							</EmptyMedia>
-							<EmptyTitle>Expert profile not found</EmptyTitle>
+							<EmptyTitle>{t("Expert profile not found")}</EmptyTitle>
 							<EmptyDescription>
-								This specialist profile may have been moved or is not currently
-								accepting public bookings.
+								{t(
+									"This specialist profile may have been moved or is not currently accepting public bookings.",
+								)}
 							</EmptyDescription>
 						</EmptyHeader>
 						<EmptyContent>
 							<Button asChild variant="outline">
-								<Link to="/experts">Browse expert directory</Link>
+								<Link to="/experts">{t("Browse expert directory")}</Link>
 							</Button>
 						</EmptyContent>
 					</Empty>
@@ -171,7 +174,7 @@ function ExpertProfilePage() {
 												) : (
 													<BookmarkIcon data-icon="inline-start" />
 												)}
-												{isSaved ? "Saved" : "Save expert"}
+												{isSaved ? t("Saved") : t("Save expert")}
 											</Button>
 										</CardAction>
 									) : null}
@@ -183,18 +186,21 @@ function ExpertProfilePage() {
 												className="object-cover"
 												src={expert.avatarUrl}
 											/>
-											<AvatarFallback className="rounded-2xl bg-accent font-medium text-2xl text-accent-foreground">
+											<AvatarFallback className="bg-accent text-accent-foreground rounded-2xl text-2xl font-medium">
 												{expert.displayName.slice(0, 2).toUpperCase()}
 											</AvatarFallback>
 										</Avatar>
 										<div className="min-w-0">
 											<div className="flex flex-wrap items-center gap-2">
-												<Badge variant="secondary">{expert.category}</Badge>
+												<Badge variant="secondary">
+													{t(expert.category)}{" "}
+													<Sponsored until={expert.sponsoredUntil} />
+												</Badge>
 											</div>
-											<h1 className="mt-2 font-semibold text-3xl tracking-tight sm:text-4xl">
+											<h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
 												{expert.displayName}
 											</h1>
-											<p className="mt-1 font-medium text-base text-primary">
+											<p className="text-primary mt-1 text-base font-medium">
 												{expert.title}
 											</p>
 										</div>
@@ -204,12 +210,56 @@ function ExpertProfilePage() {
 								<CardContent className="flex flex-col gap-6">
 									<Separator />
 									<div>
-										<h2 className="font-semibold text-base tracking-tight">
-											About {expert.displayName}
+										<h2 className="text-base font-semibold tracking-tight">
+											{t("About")}
+											{expert.displayName}
 										</h2>
-										<p className="mt-3 whitespace-pre-line text-pretty text-muted-foreground leading-relaxed">
+										<p className="text-muted-foreground mt-3 leading-relaxed text-pretty whitespace-pre-line">
 											{expert.bio}
 										</p>
+										<p className="my-3">
+											{[expert.languages, expert.location]
+												.filter(Boolean)
+												.join(" · ")}
+										</p>
+										{expert.credentialsChecked && (
+											<Badge>{t("Identity and credentials reviewed")}</Badge>
+										)}
+										{expert.reviews?.length ? (
+											<section className="grid gap-3 py-4">
+												<h3 className="font-semibold">
+													Verified consultations ·{" "}
+													{(
+														expert.reviews.reduce(
+															(sum, r) => sum + r.stars,
+															0,
+														) / expert.reviews.length
+													).toFixed(1)}{" "}
+													/ 5 ({expert.reviews.length})
+												</h3>
+												{expert.reviews.slice(0, 5).map((r) => (
+													<blockquote
+														key={r.at}
+														className="rounded-xl border p-4 break-words"
+													>
+														<strong>{r.stars} / 5</strong>
+														<p>{r.comment}</p>
+													</blockquote>
+												))}
+											</section>
+										) : null}
+										{expert.services?.map((item) => (
+											<div
+												className="mt-3 rounded-xl border p-4"
+												key={item.name}
+											>
+												<strong>{item.name}</strong>
+												<p>
+													{t(item.format)} · {item.minutes} {t("min ·")}{" "}
+													{formatPrice(item.priceCents)}
+												</p>
+											</div>
+										))}
 									</div>
 								</CardContent>
 							</Card>
@@ -217,10 +267,12 @@ function ExpertProfilePage() {
 							<Card className="border bg-[var(--revised-section)] shadow-none">
 								<CardHeader>
 									<CardTitle className="text-lg">
-										What comes with every consultation
+										{t("What comes with every consultation")}
 									</CardTitle>
 									<CardDescription>
-										Clear expectations from booking through your conversation.
+										{t(
+											"Clear expectations from booking through your conversation.",
+										)}
 									</CardDescription>
 								</CardHeader>
 								<CardContent className="grid gap-5 sm:grid-cols-3">
@@ -228,12 +280,14 @@ function ExpertProfilePage() {
 										const Icon = item.icon;
 										return (
 											<div className="flex flex-col gap-2" key={item.title}>
-												<span className="flex size-9 items-center justify-center rounded-lg border bg-background text-primary">
+												<span className="bg-background text-primary flex size-9 items-center justify-center rounded-lg border">
 													<Icon className="size-4" />
 												</span>
-												<h3 className="font-semibold text-sm">{item.title}</h3>
+												<h3 className="text-sm font-semibold">
+													{t(item.title)}
+												</h3>
 												<p className="text-muted-foreground text-xs leading-relaxed">
-													{item.description}
+													{t(item.description)}
 												</p>
 											</div>
 										);
@@ -246,24 +300,26 @@ function ExpertProfilePage() {
 							<CardHeader className="border-b pb-5">
 								<div className="flex items-baseline justify-between gap-4">
 									<div>
-										<p className="text-muted-foreground text-xs uppercase tracking-wider">
-											Listed rate
+										<p className="text-muted-foreground text-xs tracking-wider uppercase">
+											{t("Listed rate")}
 										</p>
 										<CardTitle className="mt-1 text-2xl tabular-nums">
+											{expert.services?.length ? t("From ") : ""}
 											{formatPrice(expert.hourlyRateCents)}
-											<span className="ml-1 font-normal text-muted-foreground text-sm">
-												/ session
+											<span className="text-muted-foreground ml-1 text-sm font-normal">
+												{t("/ session")}
 											</span>
 										</CardTitle>
 									</div>
 									<Badge variant="outline">
 										{slots.length}{" "}
-										{slots.length === 1 ? "open slot" : "open slots"}
+										{slots.length === 1 ? t("open slot") : t("open slots")}
 									</Badge>
 								</div>
 								<CardDescription className="mt-2">
-									Times are shown in your local timezone. Select a time below to
-									continue.
+									{t(
+										"Times are shown in your local timezone. Select a time below to continue.",
+									)}
 								</CardDescription>
 							</CardHeader>
 
@@ -281,11 +337,12 @@ function ExpertProfilePage() {
 												<CalendarDaysIcon />
 											</EmptyMedia>
 											<EmptyTitle className="text-base">
-												No open times right now
+												{t("No open times right now")}
 											</EmptyTitle>
 											<EmptyDescription className="text-xs">
-												Save this profile or check back soon for newly published
-												availability.
+												{t(
+													"Save this profile or check back soon for newly published availability.",
+												)}
 											</EmptyDescription>
 										</EmptyHeader>
 									</Empty>
@@ -304,17 +361,17 @@ function ExpertProfilePage() {
 													to="/client/bookings/new/$expertId"
 												>
 													<span className="flex items-center gap-3">
-														<CalendarDaysIcon className="shrink-0 text-primary" />
+														<CalendarDaysIcon className="text-primary shrink-0" />
 														<span className="flex flex-col">
-															<span className="font-medium text-sm">
+															<span className="text-sm font-medium">
 																{formatDate(slot.startsAt, "full")}
 															</span>
-															<span className="font-normal text-muted-foreground text-xs">
+															<span className="text-muted-foreground text-xs font-normal">
 																{formatTimeRange(slot.startsAt, slot.endsAt)}
 															</span>
 														</span>
 													</span>
-													<ArrowRightIcon className="shrink-0 text-muted-foreground" />
+													<ArrowRightIcon className="text-muted-foreground shrink-0" />
 												</Link>
 											) : (
 												<Link
@@ -322,17 +379,17 @@ function ExpertProfilePage() {
 													disabled={import.meta.env.MODE === "workers"}
 												>
 													<span className="flex items-center gap-3">
-														<CalendarDaysIcon className="shrink-0 text-primary" />
+														<CalendarDaysIcon className="text-primary shrink-0" />
 														<span className="flex flex-col">
-															<span className="font-medium text-sm">
+															<span className="text-sm font-medium">
 																{formatDate(slot.startsAt, "full")}
 															</span>
-															<span className="font-normal text-muted-foreground text-xs">
+															<span className="text-muted-foreground text-xs font-normal">
 																{formatTimeRange(slot.startsAt, slot.endsAt)}
 															</span>
 														</span>
 													</span>
-													<ArrowRightIcon className="shrink-0 text-muted-foreground" />
+													<ArrowRightIcon className="text-muted-foreground shrink-0" />
 												</Link>
 											)}
 										</Button>
@@ -349,14 +406,14 @@ function ExpertProfilePage() {
 												search={{ slotId: slots[0]?.id }}
 												to="/client/bookings/new/$expertId"
 											>
-												Continue to booking
+												{t("Continue to booking")}
 												<ArrowRightIcon data-icon="inline-end" />
 											</Link>
 										</Button>
 									) : !user ? (
 										<Button asChild className="w-full">
 											<Link to="/login">
-												Sign in to book a session
+												{t("Sign in to book a session")}
 												<ArrowRightIcon data-icon="inline-end" />
 											</Link>
 										</Button>

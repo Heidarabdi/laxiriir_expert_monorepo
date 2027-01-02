@@ -1,6 +1,9 @@
+import type { Policy } from "@repo/contracts/marketplace";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeftIcon, CalendarDaysIcon, CheckIcon } from "lucide-react";
-
+import { useState } from "react";
+import { Sponsored } from "@/components/marketplace/promotions";
+import { useResource } from "@/components/marketplace/shared";
 import { PageShell } from "@/components/page-shell";
 import { ProtectedPage } from "@/components/protected-page";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -32,12 +35,13 @@ import {
 	useExperts,
 } from "@/hooks/use-consultations";
 import { bookingSlots } from "@/lib/booking-slots";
+import { dashboardDate } from "@/lib/dashboard-date";
+import { formatPrice, formatTimeRange, messageFrom } from "@/lib/format";
 import {
-	formatDate,
-	formatPrice,
-	formatTimeRange,
-	messageFrom,
-} from "@/lib/format";
+	useText as useDashboardText,
+	useLanguage,
+	useText,
+} from "@/lib/language";
 
 export const Route = createFileRoute("/client/bookings/new/$expertId")({
 	validateSearch: (search: Record<string, unknown>): { slotId?: number } => {
@@ -65,6 +69,9 @@ function NewBookingRoute() {
 }
 
 function NewBookingPage() {
+	const locale = useLanguage();
+	const tr = useDashboardText();
+	const t = useText();
 	const { expertId } = Route.useParams();
 	const { slotId } = Route.useSearch();
 	const navigate = useNavigate();
@@ -81,13 +88,29 @@ function NewBookingPage() {
 		expertId,
 		slotId,
 	);
+	const [choice, choose] = useState("");
+	const matches =
+		expert?.services?.filter(
+			(item) =>
+				selected &&
+				Date.parse(selected.endsAt) - Date.parse(selected.startsAt) ===
+					item.minutes * 60000,
+		) ?? [];
+	const service = matches.find((item) => item.name === choice) ?? matches[0];
+	const termsQuery = useResource<{ terms: Policy; revision: number }>("terms");
+	const terms = termsQuery.data?.terms;
 	const canConfirm =
+		terms &&
+		(!expert?.services?.length || service) &&
 		selected &&
 		availabilityQuery.isSuccess &&
 		!availabilityQuery.isFetching &&
 		!bookingMutation.isPending;
 	const error =
-		expertsQuery.error ?? availabilityQuery.error ?? bookingMutation.error;
+		termsQuery.error ??
+		expertsQuery.error ??
+		availabilityQuery.error ??
+		bookingMutation.error;
 
 	async function confirmBooking() {
 		if (!canConfirm || !selected) return;
@@ -97,6 +120,8 @@ function NewBookingPage() {
 		}
 		const response = await bookingMutation.mutateAsync({
 			availabilitySlotId: selected.id,
+			policyRevision: termsQuery.data?.revision,
+			service,
 		});
 		await navigate({
 			params: { bookingId: response.booking.id },
@@ -110,19 +135,19 @@ function NewBookingPage() {
 
 	if (!expert) {
 		return (
-			<Empty className="min-h-96 border bg-card">
+			<Empty className="bg-card min-h-96 border">
 				<EmptyHeader>
 					<EmptyMedia variant="icon">
 						<CalendarDaysIcon />
 					</EmptyMedia>
-					<EmptyTitle>Expert not found</EmptyTitle>
+					<EmptyTitle>{t("Expert not found")}</EmptyTitle>
 					<EmptyDescription>
-						This expert is no longer available for booking.
+						{t("This expert is no longer available for booking.")}
 					</EmptyDescription>
 				</EmptyHeader>
 				<EmptyContent>
 					<Button asChild variant="outline">
-						<Link to="/client/experts">Browse experts</Link>
+						<Link to="/client/experts">{t("Browse experts")}</Link>
 					</Button>
 				</EmptyContent>
 			</Empty>
@@ -134,23 +159,25 @@ function NewBookingPage() {
 			<Button asChild className="w-fit" variant="ghost">
 				<Link to="/client/experts">
 					<ArrowLeftIcon data-icon="inline-start" />
-					Back to experts
+					{t("Back to experts")}
 				</Link>
 			</Button>
 			<WorkspaceHeading
-				description="Choose an available time and confirm the session details."
-				eyebrow="New booking"
-				title={`Book ${expert.displayName}`}
+				description={t(
+					"Choose an available time and confirm the session details.",
+				)}
+				eyebrow={t("New booking")}
+				title={`${t("Book")} ${expert.displayName}`}
 			/>
 			{error ? (
 				<Alert variant="destructive">
-					<AlertTitle>Unable to create this booking</AlertTitle>
+					<AlertTitle>{t("Unable to create this booking")}</AlertTitle>
 					<AlertDescription>
-						{messageFrom(error, "Please try again.")}
+						{messageFrom(error, tr("Please try again."))}
 					</AlertDescription>
 				</Alert>
 			) : null}
-			<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(360px,0.8fr)]">
+			<div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(360px,0.8fr)]">
 				<Card>
 					<CardHeader>
 						<div className="flex items-center gap-4">
@@ -168,23 +195,51 @@ function NewBookingPage() {
 					</CardHeader>
 					<CardContent className="flex flex-col gap-4">
 						<Badge className="w-fit" variant="secondary">
-							{expert.category}
+							{t(expert.category)} <Sponsored until={expert.sponsoredUntil} />
 						</Badge>
-						<p className="text-pretty text-muted-foreground">{expert.bio}</p>
+						<p className="text-muted-foreground text-pretty">{expert.bio}</p>
 						<div>
-							<p className="font-semibold text-lg">
-								{formatPrice(expert.hourlyRateCents)}
+							<p className="text-lg font-semibold">
+								{expert.services?.length && !service
+									? t("Choose a time")
+									: formatPrice(service?.priceCents ?? expert.hourlyRateCents)}
 							</p>
-							<p className="text-muted-foreground text-sm">per session</p>
+							{expert.services?.length ? (
+								<fieldset className="grid gap-2">
+									<legend>{t("Choose a service")}</legend>
+									{expert.services.map((item) => (
+										<label
+											key={item.name}
+											className="has-checked:border-primary has-checked:bg-primary/5 has-focus-visible:ring-ring cursor-pointer rounded-xl border p-3 text-sm leading-relaxed transition-colors has-focus-visible:ring-2 has-disabled:cursor-not-allowed has-disabled:opacity-50"
+										>
+											<input
+												className="accent-primary mr-1 size-4 align-middle"
+												type="radio"
+												name="service"
+												disabled={!matches.includes(item)}
+												checked={service === item}
+												onChange={() => choose(item.name)}
+											/>{" "}
+											{item.name} · {t(item.format)} · {item.minutes}{" "}
+											{t("min ·")} {formatPrice(item.priceCents)}
+										</label>
+									))}
+									<p className="text-sm">
+										{t("Select a time with the same duration as your service.")}
+									</p>
+								</fieldset>
+							) : (
+								<p>{t("per session")}</p>
+							)}
 						</div>
 					</CardContent>
 				</Card>
 
 				<Card>
 					<CardHeader>
-						<CardTitle>Available times</CardTitle>
+						<CardTitle>{t("Available times")}</CardTitle>
 						<CardDescription>
-							Times are shown in your local timezone.
+							{t("Times are shown in your local timezone.")}
 						</CardDescription>
 					</CardHeader>
 					<CardContent className="flex flex-col gap-5">
@@ -193,8 +248,8 @@ function NewBookingPage() {
 						availabilityQuery.isSuccess &&
 						!availabilityQuery.isFetching ? (
 							<p className="text-muted-foreground text-sm" role="status">
-								That time is no longer available.
-								{slots.length > 0 ? " Choose another time." : null}
+								{t("That time is no longer available.")}
+								{slots.length > 0 ? t(" Choose another time.") : null}
 							</p>
 						) : null}
 						{availabilityQuery.isPending ? (
@@ -209,16 +264,16 @@ function NewBookingPage() {
 									<EmptyMedia variant="icon">
 										<CalendarDaysIcon />
 									</EmptyMedia>
-									<EmptyTitle>No open times</EmptyTitle>
+									<EmptyTitle>{t("No open times")}</EmptyTitle>
 									<EmptyDescription>
-										This expert has not published upcoming availability.
+										{t("This expert has not published upcoming availability.")}
 									</EmptyDescription>
 								</EmptyHeader>
 							</Empty>
 						) : null}
 						{slots.length > 0 ? (
 							<ToggleGroup
-								className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1"
+								className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-1"
 								onValueChange={(value) =>
 									void navigate({
 										from: Route.fullPath,
@@ -233,14 +288,18 @@ function NewBookingPage() {
 							>
 								{slots.map((slot) => (
 									<ToggleGroupItem
-										className="h-auto justify-start py-3 text-left"
+										className="h-auto min-w-0 justify-start py-3 text-left"
 										key={slot.id}
 										value={String(slot.id)}
 									>
 										<CalendarDaysIcon />
-										<span className="flex flex-col items-start">
-											<span>{formatDate(slot.startsAt, "full")}</span>
-											<span className="font-normal text-xs opacity-80">
+										<span className="flex min-w-0 flex-col items-start text-left whitespace-normal">
+											<span>
+												{dashboardDate(slot.startsAt, locale, {
+													dateStyle: "full",
+												})}
+											</span>
+											<span className="text-xs font-normal opacity-80">
 												{formatTimeRange(slot.startsAt, slot.endsAt)}
 											</span>
 										</span>
@@ -248,6 +307,19 @@ function NewBookingPage() {
 								))}
 							</ToggleGroup>
 						) : null}
+						{terms && (
+							<p className="text-muted-foreground text-sm">
+								{t("Simulated payments · Cancel at least")}{" "}
+								{terms.cancellationHours} {t("hours ahead for a")}{" "}
+								{terms.finance.earlyRefund}
+								{t("% refund, or later before start for")} {terms.lateRefund}
+								{t("%. Expert cancellation refund")}{" "}
+								{terms.finance.expertRefund}
+								{t("%. Up to")} {terms.reschedules}{" "}
+								{t("reschedules. Disputes close")} {terms.disputeHours}{" "}
+								{t("hours after the session.")}
+							</p>
+						)}
 						<Button
 							disabled={!canConfirm}
 							onClick={() => void confirmBooking()}
@@ -257,7 +329,7 @@ function NewBookingPage() {
 							) : (
 								<CheckIcon data-icon="inline-start" />
 							)}
-							Confirm booking
+							{t("Confirm booking")}
 						</Button>
 					</CardContent>
 				</Card>

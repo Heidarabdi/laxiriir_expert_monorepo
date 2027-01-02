@@ -15,7 +15,9 @@ const savedExpertRoutes: FastifyPluginAsyncZod = async (fastify) => {
 	if (!fastify.database || !("requireSession" in fastify)) return;
 
 	const engagements = new EngagementService(fastify.database, {
-		allowPendingExperts: fastify.config.NODE_ENV === "development",
+		allowPendingExperts:
+			fastify.config.NODE_ENV === "development" &&
+			!fastify.config.MANUAL_EXPERT_REVIEW,
 	});
 
 	fastify.get(

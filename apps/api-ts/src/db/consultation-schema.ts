@@ -1,3 +1,5 @@
+import type { BookingTerms, Offering } from "@repo/contracts/marketplace";
+import type { RecordData } from "@repo/contracts/room";
 import { relations, sql } from "drizzle-orm";
 import {
 	bigint,
@@ -6,6 +8,7 @@ import {
 	check,
 	index,
 	integer,
+	jsonb,
 	pgTable,
 	text,
 	timestamp,
@@ -16,6 +19,10 @@ export const experts = pgTable(
 	"experts",
 	{
 		active: boolean("active").default(true).notNull(),
+		services: jsonb("services").$type<Offering[]>().default([]).notNull(),
+		credentialsChecked: boolean("credentials_checked").default(false).notNull(),
+		languages: text("languages"),
+		location: text("location"),
 		id: text("id").primaryKey(),
 		displayName: text("display_name").notNull(),
 		title: text("title").notNull(),
@@ -73,6 +80,9 @@ export const bookings = pgTable(
 	{
 		id: text("id").primaryKey(),
 		clientUserId: text("client_user_id").notNull(),
+		room: jsonb("room").$type<RecordData>(),
+		terms: jsonb("terms").$type<BookingTerms>(),
+		reschedules: integer("reschedules").default(0).notNull(),
 		expertId: text("expert_id")
 			.notNull()
 			.references(() => experts.id),
@@ -88,10 +98,7 @@ export const bookings = pgTable(
 	},
 	(table) => [
 		check("booking_time_order", sql`${table.endsAt} > ${table.startsAt}`),
-		index("bookings_client_start_idx").on(
-			table.clientUserId,
-			table.startsAt,
-		),
+		index("bookings_client_start_idx").on(table.clientUserId, table.startsAt),
 		uniqueIndex("bookings_confirmed_availability_slot_unique")
 			.on(table.availabilitySlotId)
 			.where(sql`${table.status} = 'confirmed'`),

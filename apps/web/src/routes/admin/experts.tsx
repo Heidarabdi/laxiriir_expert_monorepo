@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
+import { ReviewQueue } from "@/components/marketplace/applications";
 import { PageShell } from "@/components/page-shell";
 import { ProtectedPage } from "@/components/protected-page";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -60,7 +60,8 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { WorkspaceHeading } from "@/components/workspace-heading";
 import { useAdminExperts, useModerateExpert } from "@/hooks/use-auth";
-import { formatDate } from "@/lib/format";
+import { dashboardDate } from "@/lib/dashboard-date";
+import { useText as useDashboardText, useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/admin/experts")({
 	component: AdminExpertsRoute,
@@ -80,6 +81,7 @@ function AdminExpertsRoute() {
 	return (
 		<ProtectedPage roles={["admin"]}>
 			<PageShell>
+				<ReviewQueue />
 				<ExpertModeration />
 			</PageShell>
 		</ProtectedPage>
@@ -93,11 +95,12 @@ function ModerationButton({
 	action: ExpertStatusAction;
 	expert: AdminExpertSummary;
 }) {
+	const tr = useDashboardText();
 	const mutation = useModerateExpert();
 	const labels = {
-		approve: "Approve",
-		reject: "Reject",
-		suspend: "Suspend",
+		approve: tr("Restore"),
+		reject: tr("Reject"),
+		suspend: tr("Suspend"),
 	} as const;
 	const icons = {
 		approve: UserRoundCheckIcon,
@@ -109,12 +112,10 @@ function ModerationButton({
 	async function moderate() {
 		try {
 			await mutation.mutateAsync({ action, expertId: expert.identityUserId });
-			toast.success(
-				`${expert.displayName}: ${labels[action].toLowerCase()} completed.`,
-			);
+			toast.success(`${expert.displayName} · ${tr("Expert access updated.")}`);
 		} catch (error) {
 			toast.error(
-				error instanceof Error ? error.message : "Unable to update expert.",
+				error instanceof Error ? error.message : tr("Unable to update expert."),
 			);
 		}
 	}
@@ -136,13 +137,13 @@ function ModerationButton({
 						{labels[action]} {expert.displayName}?
 					</AlertDialogTitle>
 					<AlertDialogDescription>
-						This updates the expert’s platform access immediately.
+						{tr("This updates the expert’s platform access immediately.")}
 					</AlertDialogDescription>
 				</AlertDialogHeader>
 				<AlertDialogFooter>
-					<AlertDialogCancel>Cancel</AlertDialogCancel>
+					<AlertDialogCancel>{tr("Cancel")}</AlertDialogCancel>
 					<AlertDialogAction onClick={() => void moderate()}>
-						Confirm {labels[action].toLowerCase()}
+						{tr("Confirm")} {labels[action].toLowerCase()}
 					</AlertDialogAction>
 				</AlertDialogFooter>
 			</AlertDialogContent>
@@ -151,6 +152,8 @@ function ModerationButton({
 }
 
 function ExpertModeration() {
+	const locale = useLanguage();
+	const tr = useDashboardText();
 	const expertsQuery = useAdminExperts();
 	const experts = expertsQuery.data?.experts ?? [];
 	const [search, setSearch] = useState("");
@@ -172,21 +175,23 @@ function ExpertModeration() {
 	return (
 		<div className="flex flex-col gap-6">
 			<WorkspaceHeading
-				description="Search every expert identity, review applications, and control marketplace access."
-				eyebrow="Trust and safety"
-				title="Expert review"
+				description={tr(
+					"Search every expert identity, review applications, and control marketplace access.",
+				)}
+				eyebrow={tr("Trust and safety")}
+				title={tr("Expert review")}
 			/>
 			{expertsQuery.isError ? (
 				<Alert variant="destructive">
-					<AlertTitle>Unable to load experts</AlertTitle>
+					<AlertTitle>{tr("Unable to load experts")}</AlertTitle>
 					<AlertDescription>{expertsQuery.error.message}</AlertDescription>
 				</Alert>
 			) : null}
 			<Card>
 				<CardHeader>
-					<CardTitle>Expert accounts</CardTitle>
+					<CardTitle>{tr("Expert accounts")}</CardTitle>
 					<CardDescription>
-						Approve applications or restrict existing expert access.
+						{tr("Approve applications or restrict existing expert access.")}
 					</CardDescription>
 				</CardHeader>
 				<CardContent className="flex flex-col gap-5">
@@ -195,9 +200,9 @@ function ExpertModeration() {
 							<SearchIcon />
 						</InputGroupAddon>
 						<InputGroupInput
-							aria-label="Search experts"
+							aria-label={tr("Search experts")}
 							onChange={(event) => setSearch(event.target.value)}
-							placeholder="Search by name or email…"
+							placeholder={tr("Search by name or email…")}
 							value={search}
 						/>
 					</InputGroup>
@@ -206,36 +211,43 @@ function ExpertModeration() {
 						value={status}
 					>
 						<TabsList className="h-auto flex-wrap">
-							<TabsTrigger value="all">All ({count("all")})</TabsTrigger>
+							<TabsTrigger value="all">
+								{tr("All (")}
+								{count("all")})
+							</TabsTrigger>
 							<TabsTrigger value="pending_review">
-								Pending ({count("pending_review")})
+								{tr("Pending (")}
+								{count("pending_review")})
 							</TabsTrigger>
 							<TabsTrigger value="approved">
-								Approved ({count("approved")})
+								{tr("Approved (")}
+								{count("approved")})
 							</TabsTrigger>
 							<TabsTrigger value="rejected">
-								Rejected ({count("rejected")})
+								{tr("Rejected (")}
+								{count("rejected")})
 							</TabsTrigger>
 							<TabsTrigger value="suspended">
-								Suspended ({count("suspended")})
+								{tr("Suspended (")}
+								{count("suspended")})
 							</TabsTrigger>
 						</TabsList>
 					</Tabs>
 					{expertsQuery.isPending ? <Skeleton className="h-64" /> : null}
 					{!expertsQuery.isPending && filteredExperts.length > 0 ? (
-						<Table>
+						<Table className="record-table">
 							<TableHeader>
 								<TableRow>
-									<TableHead>Expert</TableHead>
-									<TableHead>Joined</TableHead>
-									<TableHead>Status</TableHead>
-									<TableHead className="text-right">Actions</TableHead>
+									<TableHead>{tr("Expert")}</TableHead>
+									<TableHead>{tr("Joined")}</TableHead>
+									<TableHead>{tr("Status")}</TableHead>
+									<TableHead className="text-right">{tr("Actions")}</TableHead>
 								</TableRow>
 							</TableHeader>
 							<TableBody>
 								{filteredExperts.map((expert) => (
 									<TableRow key={expert.identityUserId}>
-										<TableCell>
+										<TableCell mobileLabel={tr("Expert")}>
 											<div className="flex items-center gap-3">
 												<Avatar>
 													<AvatarFallback>
@@ -250,20 +262,27 @@ function ExpertModeration() {
 												</div>
 											</div>
 										</TableCell>
-										<TableCell>{formatDate(expert.createdAt)}</TableCell>
-										<TableCell>
+										<TableCell mobileLabel={tr("Joined")}>
+											{dashboardDate(expert.createdAt, locale)}
+										</TableCell>
+										<TableCell mobileLabel={tr("Status")}>
 											<Badge variant={statusVariant[expert.expertStatus]}>
-												{expert.expertStatus.replace("_", " ")}
+												{tr(
+													{
+														approved: "Approved",
+														pending_review: "Pending review",
+														rejected: "Rejected",
+														suspended: "Suspended",
+													}[expert.expertStatus],
+												)}
 											</Badge>
 										</TableCell>
-										<TableCell>
+										<TableCell mobileLabel={tr("Actions")}>
 											<div className="flex justify-end gap-2">
-												{expert.expertStatus !== "approved" ? (
+												{expert.expertStatus === "suspended" ? (
 													<ModerationButton action="approve" expert={expert} />
 												) : null}
-												{expert.expertStatus === "pending_review" ? (
-													<ModerationButton action="reject" expert={expert} />
-												) : null}
+
 												{expert.expertStatus === "approved" ? (
 													<ModerationButton action="suspend" expert={expert} />
 												) : null}
@@ -280,9 +299,9 @@ function ExpertModeration() {
 								<EmptyMedia variant="icon">
 									<ShieldCheckIcon />
 								</EmptyMedia>
-								<EmptyTitle>No matching experts</EmptyTitle>
+								<EmptyTitle>{tr("No matching experts")}</EmptyTitle>
 								<EmptyDescription>
-									Try another name, email, or review status.
+									{tr("Try another name, email, or review status.")}
 								</EmptyDescription>
 							</EmptyHeader>
 						</Empty>

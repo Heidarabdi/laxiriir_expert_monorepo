@@ -4,7 +4,9 @@ This document captures the intended production setup for Laxiriir Expert. It is 
 
 ## Goal
 
-Ship a video-first consultation platform with:
+Follow the [product decisions](docs/PRODUCT_DECISIONS.md) for the initial Somali market, expert verification, consultation formats and pricing. Launch with a configurable 10% commission on completed consultations and optional sponsored placements. Keep subscriptions disabled initially.
+
+The platform needs:
 
 - reliable booking and scheduling
 - secure payments
@@ -192,11 +194,11 @@ Later review conditions:
 
 ## Payment Strategy
 
-Recommended first step:
+Start with [manual payment and withdrawal reviews](docs/PRODUCT_DECISIONS.md). An admin approves or rejects each client payment and each expert withdrawal request separately. Record transfers independently from approvals. Apply the [admin-configurable cancellation and dispute rules](docs/PRODUCT_DECISIONS.md#cancellations-refunds-and-disputes). Admins manually process the client's choice of original-method refund or wallet credit.
 
-- use a provider with strong subscription, one-time payment, and webhook support
+Add provider confirmation and scheduled payouts later, each controlled by its own disabled-by-default setting. Use the same transaction history and duplicate-payment safeguards across manual and automatic processing.
 
-The payment system must support:
+Future provider capabilities to evaluate include:
 
 - full payment at booking
 - deposit workflows

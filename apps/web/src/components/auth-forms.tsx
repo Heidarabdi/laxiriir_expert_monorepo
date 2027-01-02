@@ -11,7 +11,6 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -33,6 +32,7 @@ import {
 	verifyEmailToken,
 } from "@/lib/api";
 import { getAuthRedirectPath } from "@/lib/auth";
+import { useText } from "@/lib/language";
 
 function messageFrom(error: unknown, fallback: string) {
 	return error instanceof Error && error.message ? error.message : fallback;
@@ -50,6 +50,7 @@ function GitHubMark() {
 }
 
 export function LoginForm() {
+	const t = useText();
 	const navigate = useNavigate();
 	const mutation = useSignIn();
 	const form = useForm({
@@ -92,7 +93,7 @@ export function LoginForm() {
 				<form.Field name="email">
 					{(field) => (
 						<Field>
-							<FieldLabel htmlFor={field.name}>Email address</FieldLabel>
+							<FieldLabel htmlFor={field.name}>{t("Email address")}</FieldLabel>
 							<Input
 								autoComplete="email"
 								className="h-10"
@@ -111,13 +112,13 @@ export function LoginForm() {
 					{(field) => (
 						<Field>
 							<div className="flex items-center justify-between gap-4">
-								<FieldLabel htmlFor={field.name}>Password</FieldLabel>
+								<FieldLabel htmlFor={field.name}>{t("Password")}</FieldLabel>
 								{import.meta.env.MODE !== "sandbox" && (
 									<Link
 										className="text-primary text-xs hover:underline"
 										to="/forgot-password"
 									>
-										Forgot password?
+										{t("Forgot password?")}
 									</Link>
 								)}
 							</div>
@@ -145,7 +146,7 @@ export function LoginForm() {
 					type="submit"
 				>
 					{mutation.isPending ? <Spinner data-icon="inline-start" /> : null}
-					Sign In
+					{t("Sign In")}
 				</Button>
 			</FieldGroup>
 		</form>
@@ -153,6 +154,7 @@ export function LoginForm() {
 }
 
 export function RegisterForm() {
+	const t = useText();
 	const navigate = useNavigate();
 	const mutation = useSignUp();
 	const form = useForm({
@@ -202,13 +204,13 @@ export function RegisterForm() {
 								>
 									<span className="flex w-full items-center gap-1.5 font-semibold">
 										<UserIcon />
-										Client
+										{t("Client")}
 										{field.state.value === "client" ? (
 											<CheckIcon className="ml-auto" />
 										) : null}
 									</span>
 									<span className="text-muted-foreground text-xs">
-										Book consultations &amp; get advice
+										{t("Book consultations & get advice")}
 									</span>
 								</ToggleGroupItem>
 								<ToggleGroupItem
@@ -217,13 +219,13 @@ export function RegisterForm() {
 								>
 									<span className="flex w-full items-center gap-1.5 font-semibold">
 										<BriefcaseBusinessIcon />
-										Verified Expert
+										{t("Verified Expert")}
 										{field.state.value === "expert" ? (
 											<CheckIcon className="ml-auto" />
 										) : null}
 									</span>
 									<span className="text-muted-foreground text-xs">
-										Offer sessions &amp; earn fees
+										{t("Offer sessions & earn fees")}
 									</span>
 								</ToggleGroupItem>
 							</ToggleGroup>
@@ -233,7 +235,7 @@ export function RegisterForm() {
 				<form.Field name="name">
 					{(field) => (
 						<Field>
-							<FieldLabel htmlFor={field.name}>Full name</FieldLabel>
+							<FieldLabel htmlFor={field.name}>{t("Full name")}</FieldLabel>
 							<Input
 								autoComplete="name"
 								className="h-10"
@@ -249,7 +251,7 @@ export function RegisterForm() {
 				<form.Field name="email">
 					{(field) => (
 						<Field>
-							<FieldLabel htmlFor={field.name}>Email address</FieldLabel>
+							<FieldLabel htmlFor={field.name}>{t("Email address")}</FieldLabel>
 							<Input
 								autoComplete="email"
 								className="h-10"
@@ -270,7 +272,9 @@ export function RegisterForm() {
 				<form.Field name="password">
 					{(field) => (
 						<Field>
-							<FieldLabel htmlFor={field.name}>Create Password</FieldLabel>
+							<FieldLabel htmlFor={field.name}>
+								{t("Create Password")}
+							</FieldLabel>
 							<Input
 								autoComplete="new-password"
 								className="h-10"
@@ -296,10 +300,10 @@ export function RegisterForm() {
 								required
 							/>
 							<FieldLabel
-								className="font-normal text-muted-foreground text-xs"
+								className="text-muted-foreground text-xs font-normal"
 								htmlFor={field.name}
 							>
-								I agree to the Terms of Service and Privacy Policy
+								{t("I agree to the Terms of Service and Privacy Policy")}
 							</FieldLabel>
 						</Field>
 					)}
@@ -315,7 +319,7 @@ export function RegisterForm() {
 					type="submit"
 				>
 					{mutation.isPending ? <Spinner data-icon="inline-start" /> : null}
-					Create Account
+					{t("Create Account")}
 				</Button>
 			</FieldGroup>
 		</form>
@@ -323,6 +327,7 @@ export function RegisterForm() {
 }
 
 export function ForgotPasswordForm() {
+	const t = useText();
 	const [message, setMessage] = useState("");
 	const [error, setError] = useState("");
 	const [pending, setPending] = useState(false);
@@ -353,7 +358,7 @@ export function ForgotPasswordForm() {
 				<form.Field name="email">
 					{(field) => (
 						<Field>
-							<FieldLabel htmlFor={field.name}>Email address</FieldLabel>
+							<FieldLabel htmlFor={field.name}>{t("Email address")}</FieldLabel>
 							<Input
 								id={field.name}
 								onChange={(event) => field.handleChange(event.target.value)}
@@ -368,12 +373,13 @@ export function ForgotPasswordForm() {
 				{message ? (
 					<Alert>
 						<MailIcon />
-						<AlertTitle>Email sent</AlertTitle>
+						<AlertTitle>{t("Email sent")}</AlertTitle>
 						<AlertDescription>{message}</AlertDescription>
 					</Alert>
 				) : null}
 				<Button disabled={pending} type="submit">
-					{pending ? <Spinner data-icon="inline-start" /> : null}Send reset link
+					{pending ? <Spinner data-icon="inline-start" /> : null}
+					{t("Send reset link")}
 				</Button>
 			</FieldGroup>
 		</form>
@@ -381,6 +387,7 @@ export function ForgotPasswordForm() {
 }
 
 export function ResetPasswordForm({ token }: { token: string }) {
+	const t = useText();
 	const navigate = useNavigate();
 	const [error, setError] = useState("");
 	const [pending, setPending] = useState(false);
@@ -411,7 +418,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
 				<form.Field name="password">
 					{(field) => (
 						<Field>
-							<FieldLabel htmlFor={field.name}>New password</FieldLabel>
+							<FieldLabel htmlFor={field.name}>{t("New password")}</FieldLabel>
 							<Input
 								id={field.name}
 								minLength={8}
@@ -425,7 +432,8 @@ export function ResetPasswordForm({ token }: { token: string }) {
 				</form.Field>
 				{error ? <FieldError>{error}</FieldError> : null}
 				<Button disabled={pending || !token} type="submit">
-					{pending ? <Spinner data-icon="inline-start" /> : null}Save password
+					{pending ? <Spinner data-icon="inline-start" /> : null}
+					{t("Save password")}
 				</Button>
 			</FieldGroup>
 		</form>
@@ -439,6 +447,7 @@ export function VerifyEmailPanel({
 	email: string;
 	token: string;
 }) {
+	const t = useText();
 	const navigate = useNavigate();
 	const [state, setState] = useState<"idle" | "pending" | "success" | "error">(
 		token ? "pending" : "idle",
@@ -488,7 +497,7 @@ export function VerifyEmailPanel({
 				onClick={resend}
 				variant="outline"
 			>
-				Resend verification email
+				{t("Resend verification email")}
 			</Button>
 		</div>
 	);

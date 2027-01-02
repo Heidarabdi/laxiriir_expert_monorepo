@@ -1,8 +1,12 @@
 import type { ExpertBookingScope } from "@repo/contracts/consultations";
-import { createFileRoute } from "@tanstack/react-router";
+import {
+	createFileRoute,
+	Link,
+	Outlet,
+	useChildMatches,
+} from "@tanstack/react-router";
 import { CalendarCheckIcon, ClockIcon } from "lucide-react";
 import { useState } from "react";
-
 import { PageShell } from "@/components/page-shell";
 import { ProtectedPage } from "@/components/protected-page";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -30,7 +34,9 @@ import {
 	useExpertBookings,
 	useExpertDashboardSummary,
 } from "@/hooks/use-consultations";
-import { formatDate, formatTimeRange } from "@/lib/format";
+import { dashboardDate } from "@/lib/dashboard-date";
+import { formatTimeRange } from "@/lib/format";
+import { useText as useDashboardText, useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/expert/sessions")({
 	component: ExpertSessionsRoute,
@@ -38,6 +44,8 @@ export const Route = createFileRoute("/expert/sessions")({
 });
 
 function ExpertSessionsRoute() {
+	const children = useChildMatches();
+	if (children.length) return <Outlet />;
 	return (
 		<ProtectedPage requireApprovedExpert roles={["expert"]}>
 			<PageShell>
@@ -48,6 +56,8 @@ function ExpertSessionsRoute() {
 }
 
 function ExpertSessions() {
+	const locale = useLanguage();
+	const tr = useDashboardText();
 	const [scope, setScope] = useState<ExpertBookingScope>("upcoming");
 	const bookingsQuery = useExpertBookings(scope);
 	const summaryQuery = useExpertDashboardSummary();
@@ -56,9 +66,11 @@ function ExpertSessions() {
 	return (
 		<div className="flex flex-col gap-6">
 			<WorkspaceHeading
-				description="See confirmed upcoming consultations and your completed or cancelled history."
-				eyebrow="Expert workspace"
-				title="Sessions"
+				description={tr(
+					"See confirmed upcoming consultations and your completed or cancelled history.",
+				)}
+				eyebrow={tr("Expert workspace")}
+				title={tr("Sessions")}
 			/>
 			<Tabs
 				onValueChange={(value) =>
@@ -68,16 +80,18 @@ function ExpertSessions() {
 			>
 				<TabsList>
 					<TabsTrigger value="upcoming">
-						Upcoming ({summaryQuery.data?.upcomingBookings ?? 0})
+						{tr("Upcoming (")}
+						{summaryQuery.data?.upcomingBookings ?? 0})
 					</TabsTrigger>
 					<TabsTrigger value="past">
-						Past ({summaryQuery.data?.pastBookings ?? 0})
+						{tr("Past (")}
+						{summaryQuery.data?.pastBookings ?? 0})
 					</TabsTrigger>
 				</TabsList>
 			</Tabs>
 			{bookingsQuery.isError ? (
 				<Alert variant="destructive">
-					<AlertTitle>Unable to load sessions</AlertTitle>
+					<AlertTitle>{tr("Unable to load sessions")}</AlertTitle>
 					<AlertDescription>{bookingsQuery.error.message}</AlertDescription>
 				</Alert>
 			) : null}
@@ -89,16 +103,18 @@ function ExpertSessions() {
 					</>
 				) : null}
 				{!bookingsQuery.isPending && bookings.length === 0 ? (
-					<Empty className="min-h-72 border bg-card shadow-sm">
+					<Empty className="bg-card min-h-72 border shadow-sm">
 						<EmptyHeader>
 							<EmptyMedia variant="icon">
 								<CalendarCheckIcon />
 							</EmptyMedia>
-							<EmptyTitle>No {scope} sessions</EmptyTitle>
+							<EmptyTitle>
+								{tr("No")} {scope} {tr("sessions")}
+							</EmptyTitle>
 							<EmptyDescription>
 								{scope === "upcoming"
-									? "Confirmed client bookings will appear here."
-									: "Completed and cancelled sessions will appear here."}
+									? tr("Confirmed client bookings will appear here.")
+									: tr("Completed and cancelled sessions will appear here.")}
 							</EmptyDescription>
 						</EmptyHeader>
 					</Empty>
@@ -109,15 +125,23 @@ function ExpertSessions() {
 							<CardTitle className="flex items-center gap-3">
 								<Avatar>
 									<AvatarFallback>
-										{(booking.client.displayName ?? "Client")
+										{(booking.client.displayName ?? tr("Client"))
 											.slice(0, 2)
 											.toUpperCase()}
 									</AvatarFallback>
 								</Avatar>
-								<span>{booking.client.displayName ?? "Client"}</span>
+								<span>{booking.client.displayName ?? tr("Client")}</span>
 							</CardTitle>
 							<CardDescription>
-								Consultation with a confirmed client
+								{booking.terms ? (
+									<>
+										{booking.terms.service.name} ·{" "}
+										{booking.terms.service.minutes} {tr("min ·")}{" "}
+										{booking.terms.service.format}
+									</>
+								) : (
+									"Consultation with a confirmed client"
+								)}
 							</CardDescription>
 							<CardAction>
 								<Badge
@@ -126,33 +150,42 @@ function ExpertSessions() {
 									}
 								>
 									{booking.status === "cancelled"
-										? "Cancelled"
+										? tr("Cancelled")
 										: scope === "past"
-											? "Completed"
-											: "Confirmed"}
+											? tr("Ended")
+											: tr("Confirmed")}
 								</Badge>
 							</CardAction>
 						</CardHeader>
 						<CardContent>
-							<div className="grid gap-3 rounded-xl border bg-muted/40 p-4 sm:grid-cols-[1fr_auto] sm:items-center">
+							<div className="bg-muted/40 grid gap-3 rounded-xl border p-4 sm:grid-cols-[1fr_auto] sm:items-center">
 								<div className="flex items-center gap-3">
-									<div className="rounded-lg bg-accent p-2.5 text-accent-foreground">
+									<div className="bg-accent text-accent-foreground rounded-lg p-2.5">
 										<CalendarCheckIcon />
 									</div>
 									<div className="flex flex-col gap-0.5">
 										<p className="font-medium">
-											{formatDate(booking.startsAt, "full")}
+											{dashboardDate(booking.startsAt, locale, {
+												dateStyle: "full",
+											})}
 										</p>
 										<p className="text-muted-foreground text-xs">
-											Your local timezone
+											{tr("Your local timezone")}
 										</p>
 									</div>
 								</div>
-								<p className="flex items-center gap-2 font-medium text-sm">
+								<p className="flex items-center gap-2 text-sm font-medium">
 									<ClockIcon className="text-primary" />
 									{formatTimeRange(booking.startsAt, booking.endsAt)}
 								</p>
 							</div>
+							<Link
+								className="text-primary mt-3 inline-block underline"
+								to="/expert/sessions/$sessionId"
+								params={{ sessionId: booking.id }}
+							>
+								{tr("Session details")}
+							</Link>
 						</CardContent>
 					</Card>
 				))}

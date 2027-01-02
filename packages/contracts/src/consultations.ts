@@ -1,9 +1,18 @@
+import { serviceSchema, servicesSchema } from "@repo/contracts/marketplace";
 import { z } from "zod";
 
 export const bookingStatusSchema = z.enum(["cancelled", "confirmed"]);
 export type BookingStatus = z.infer<typeof bookingStatusSchema>;
 
 export const expertSchema = z.object({
+	sponsoredUntil: z.number().optional(),
+	reviews: z
+		.array(z.object({ stars: z.number(), comment: z.string(), at: z.number() }))
+		.optional(),
+	services: servicesSchema.optional(),
+	credentialsChecked: z.boolean().optional(),
+	languages: z.string().nullish(),
+	location: z.string().nullish(),
 	avatarUrl: z.string().url(),
 	bio: z.string(),
 	category: z.string(),
@@ -40,6 +49,25 @@ export const availabilitySlotSchema = z.object({
 export type AvailabilitySlot = z.infer<typeof availabilitySlotSchema>;
 
 export const bookingSchema = z.object({
+	terms: z
+		.object({
+			revision: z.number(),
+			service: serviceSchema.extend({
+				minutes: z.number().positive(),
+				priceCents: z.number().int().nonnegative(),
+			}),
+			policy: z.object({
+				cancellationHours: z.number(),
+				reschedules: z.number(),
+				commission: z.number(),
+				lateRefund: z.number(),
+				disputeHours: z.number(),
+				holdHours: z.number(),
+				graceMinutes: z.number(),
+			}),
+		})
+		.nullish(),
+	reschedules: z.number().optional(),
 	availabilitySlotId: z.number().int().positive(),
 	clientUserId: z.string(),
 	createdAt: z.string().datetime(),
@@ -106,6 +134,7 @@ export const expertBookingQuerySchema = z.object({
 });
 
 export const expertBookingSchema = z.object({
+	terms: bookingSchema.shape.terms,
 	availabilitySlotId: z.number().int().positive(),
 	client: z.object({
 		displayName: z.string().nullable(),
@@ -137,6 +166,8 @@ export type ExpertDashboardSummary = z.infer<
 >;
 
 export const createBookingInputSchema = z.object({
+	policyRevision: z.number().int().nonnegative().optional(),
+	service: serviceSchema.optional(),
 	availabilitySlotId: z.number().int().positive(),
 });
 export type CreateBookingInput = z.infer<typeof createBookingInputSchema>;

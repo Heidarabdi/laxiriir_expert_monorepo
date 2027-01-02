@@ -1,8 +1,12 @@
 # Project Handoff
 
-Last reviewed: 2026-08-31
+> Follow the [MVP finish plan](PRODUCT_DECISIONS.md#mvp-finish-plan) for #31–33. Older milestones below are historical and do not expand launch scope.
+
+Start with [Product decisions](PRODUCT_DECISIONS.md) for the six categories and payment rules. Admins review payments and withdrawals and manually process refunds to the client's chosen destination. Keep automatic payouts and live payment integrations off until a later phase.
 
 ## Current status
+
+The marketplace preview includes admin policy settings, category controls, synthetic expert review and priced consultation services. New bookings store the service and policy version. The dev preview includes simulated payments, payouts, refunds and disputes through migration 0013. The consultation branch adds migration 0014. See the [room decisions and test gaps](PRODUCT_DECISIONS.md#consultation-room-decisions) before enabling live calls.
 
 The backend overhaul is complete. The repository now has one API implementation
 in `apps/api-ts`; the Go API and SuperTokens infrastructure were removed.
@@ -156,12 +160,17 @@ The detailed post-migration execution order and production release gate live in
 ### Later product work
 
 - [ ] Ratings and reviews.
-- [ ] Consultation notes and history.
+- [ ] Finish the existing consultation summary in #31.
 - [ ] Payment settlement, refunds, payouts, and audit operations (admin booking, user, and analytics inspection are complete).
 - [ ] Complete the mobile client after the web workflows are stable.
 - [ ] Add optional AI-assisted matching and session summaries.
 
 ## Immediate next milestone
+
+- [ ] Define the expert application and private evidence review flow. Existing moderation covers approval, rejection and suspension. Add requests for information and resubmission.
+- [ ] Verify approval gates and badge accuracy across directory, profile and booking APIs using synthetic data.
+- [ ] Define expert services and admin pricing controls. Build manual payment and withdrawal review with simulated funds before integrating a provider. Keep subscriptions disabled.
+- [ ] Extend the current 24-hour booking cutoff with the [agreed cancellation, refund and dispute rules](PRODUCT_DECISIONS.md#cancellations-refunds-and-disputes). Test both refund destinations and the dispute hold before enabling withdrawals.
 
 The API and framework migrations are complete. UI implementation is now the
 active milestone; large product infrastructure stays paused until the existing

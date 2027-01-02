@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { BookmarkCheckIcon, BookmarkIcon, SearchIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-
+import { Sponsored } from "@/components/marketplace/promotions";
 import { PageShell } from "@/components/page-shell";
 import { ProtectedPage } from "@/components/protected-page";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -53,6 +53,7 @@ import {
 	useSaveExpert,
 } from "@/hooks/use-engagements";
 import { formatPrice, messageFrom } from "@/lib/format";
+import { useText as useDashboardText, useText } from "@/lib/language";
 
 export const Route = createFileRoute("/client/experts")({
 	component: ClientExpertsRoute,
@@ -70,6 +71,8 @@ function ClientExpertsRoute() {
 }
 
 function ClientExperts() {
+	const tr = useDashboardText();
+	const t = useText();
 	const expertsQuery = useExperts();
 	const savedExpertsQuery = useSavedExperts();
 	const saveExpertMutation = useSaveExpert();
@@ -89,9 +92,15 @@ function ClientExperts() {
 				category === "All" || expert.category === category;
 			const matchesQuery =
 				!normalizedQuery ||
-				[expert.displayName, expert.title, expert.category, expert.bio].some(
-					(value) => value.toLowerCase().includes(normalizedQuery),
-				);
+				[
+					expert.displayName,
+					expert.title,
+					expert.category,
+					expert.bio,
+					t(expert.category),
+					expert.languages ?? "",
+					expert.location ?? "",
+				].some((value) => value.toLowerCase().includes(normalizedQuery));
 			return matchesCategory && matchesQuery;
 		});
 		return [...matches].sort((left, right) => {
@@ -101,7 +110,7 @@ function ClientExperts() {
 				return right.hourlyRateCents - left.hourlyRateCents;
 			return left.displayName.localeCompare(right.displayName);
 		});
-	}, [category, experts, query, sort]);
+	}, [category, experts, query, sort, t]);
 	const error = expertsQuery.error;
 	const savedIds = useMemo(
 		() =>
@@ -117,14 +126,14 @@ function ClientExperts() {
 		try {
 			if (savedIds.has(expertId)) {
 				await removeSavedExpertMutation.mutateAsync(expertId);
-				toast.success("Expert removed from saved experts.");
+				toast.success(tr("Expert removed from saved experts."));
 			} else {
 				await saveExpertMutation.mutateAsync(expertId);
-				toast.success("Expert saved.");
+				toast.success(tr("Expert saved."));
 			}
 		} catch (mutationError) {
 			toast.error(
-				messageFrom(mutationError, "Unable to update saved experts."),
+				messageFrom(mutationError, tr("Unable to update saved experts.")),
 			);
 		}
 	}
@@ -132,15 +141,17 @@ function ClientExperts() {
 	return (
 		<div className="flex flex-col gap-6">
 			<WorkspaceHeading
-				description="Review verified expert profiles and reserve a real open time slot."
-				eyebrow="Expert directory"
-				title="Find your next expert"
+				description={tr(
+					"Review verified expert profiles and reserve a real open time slot.",
+				)}
+				eyebrow={tr("Expert directory")}
+				title={tr("Find your next expert")}
 			/>
 			{error ? (
 				<Alert variant="destructive">
-					<AlertTitle>Unable to complete that request</AlertTitle>
+					<AlertTitle>{tr("Unable to complete that request")}</AlertTitle>
 					<AlertDescription>
-						{messageFrom(error, "Please try again.")}
+						{messageFrom(error, tr("Please try again."))}
 					</AlertDescription>
 				</Alert>
 			) : null}
@@ -152,7 +163,7 @@ function ClientExperts() {
 						</InputGroupAddon>
 						<InputGroupInput
 							onChange={(event) => setQuery(event.target.value)}
-							placeholder="Search by specialty, name, or keyword…"
+							placeholder={t("Search by name, specialty, or question…")}
 							value={query}
 						/>
 					</InputGroup>
@@ -166,35 +177,42 @@ function ClientExperts() {
 						>
 							{categories.map((item) => (
 								<ToggleGroupItem key={item} value={item}>
-									{item}
+									{t(item)}
 								</ToggleGroupItem>
 							))}
 						</ToggleGroup>
 					</div>
 				</CardContent>
 			</Card>
-			<div className="flex items-center justify-between gap-4">
+			<div className="flex flex-wrap items-center justify-between gap-4">
 				<p className="text-muted-foreground text-sm">
-					{filtered.length} verified{" "}
-					{filtered.length === 1 ? "expert" : "experts"}
+					{filtered.length}{" "}
+					{t(filtered.length === 1 ? "approved expert" : "approved experts")}
 				</p>
 				<Select
 					onValueChange={(value) => setSort(value as typeof sort)}
 					value={sort}
 				>
-					<SelectTrigger aria-label="Sort experts" className="w-44">
+					<SelectTrigger
+						aria-label={tr("Sort experts")}
+						className="w-full sm:w-48"
+					>
 						<SelectValue />
 					</SelectTrigger>
 					<SelectContent>
 						<SelectGroup>
-							<SelectItem value="name">Name</SelectItem>
-							<SelectItem value="price-low">Price: low to high</SelectItem>
-							<SelectItem value="price-high">Price: high to low</SelectItem>
+							<SelectItem value="name">{t("Name")}</SelectItem>
+							<SelectItem value="price-low">
+								{t("Price: low to high")}
+							</SelectItem>
+							<SelectItem value="price-high">
+								{t("Price: high to low")}
+							</SelectItem>
 						</SelectGroup>
 					</SelectContent>
 				</Select>
 			</div>
-			<div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+			<div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
 				{expertsQuery.isPending
 					? [1, 2, 3].map((item) => <Skeleton className="h-72" key={item} />)
 					: null}
@@ -227,8 +245,8 @@ function ClientExperts() {
 									</TooltipTrigger>
 									<TooltipContent>
 										{savedIds.has(expert.id)
-											? "Remove saved expert"
-											: "Save expert"}
+											? tr("Remove saved expert")
+											: tr("Save expert")}
 									</TooltipContent>
 								</Tooltip>
 							</CardAction>
@@ -252,23 +270,26 @@ function ClientExperts() {
 						</CardHeader>
 						<CardContent className="flex flex-col gap-3">
 							<Badge className="w-fit" variant="secondary">
-								{expert.category}
+								{t(expert.category)} <Sponsored until={expert.sponsoredUntil} />
 							</Badge>
-							<p className="line-clamp-3 text-muted-foreground text-sm">
+							<p className="text-muted-foreground line-clamp-3 text-sm">
 								{expert.bio}
 							</p>
 						</CardContent>
 						<CardFooter className="justify-between gap-3 border-t-0 bg-transparent pt-0">
 							<div>
-								<p className="font-semibold text-primary">
+								<p className="text-primary font-semibold">
+									{expert.services?.length ? tr("From ") : ""}
 									{formatPrice(expert.hourlyRateCents)}
 								</p>
-								<p className="text-muted-foreground text-xs">per session</p>
+								<p className="text-muted-foreground text-xs">
+									{tr("per session")}
+								</p>
 							</div>
 							<div className="flex gap-2">
 								<Button asChild size="sm" variant="outline">
 									<Link params={{ id: expert.id }} to="/experts/$id">
-										View profile
+										{tr("View profile")}
 									</Link>
 								</Button>
 								<Button asChild size="sm">
@@ -276,7 +297,7 @@ function ClientExperts() {
 										params={{ expertId: expert.id }}
 										to="/client/bookings/new/$expertId"
 									>
-										Book a time
+										{tr("Book a time")}
 									</Link>
 								</Button>
 							</div>
@@ -290,9 +311,9 @@ function ClientExperts() {
 						<EmptyMedia variant="icon">
 							<SearchIcon />
 						</EmptyMedia>
-						<EmptyTitle>No matching experts</EmptyTitle>
+						<EmptyTitle>{tr("No matching experts")}</EmptyTitle>
 						<EmptyDescription>
-							Try another name, specialty, or category.
+							{tr("Try another name, specialty, or category.")}
 						</EmptyDescription>
 					</EmptyHeader>
 				</Empty>

@@ -1,25 +1,27 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AuthCard } from "@/components/auth-card";
 import { LoginForm } from "@/components/auth-forms";
+import { useText } from "@/lib/language";
 
 export const Route = createFileRoute("/login")({ component: LoginPage });
 
 function LoginPage() {
+	const t = useText();
 	return (
 		<AuthCard
-			description="Enter your credentials to access your account"
+			description={t("Enter your credentials to access your account")}
 			footer={
-				<p className="w-full text-center text-muted-foreground text-sm">
-					Don&apos;t have an account?{" "}
+				<p className="text-muted-foreground w-full text-center text-sm">
+					{t("Don't have an account?")}{" "}
 					<Link
-						className="font-medium text-primary hover:underline"
+						className="text-primary font-medium hover:underline"
 						to="/register"
 					>
-						Create an account
+						{t("Create an account")}
 					</Link>
 				</p>
 			}
-			title="Welcome back"
+			title={t("Welcome back")}
 		>
 			<LoginForm />
 		</AuthCard>

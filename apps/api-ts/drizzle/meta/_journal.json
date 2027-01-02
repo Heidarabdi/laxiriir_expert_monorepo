@@ -85,6 +85,27 @@
       "when": 1797938195977,
       "tag": "0011_auth_provider_identity",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798363036639,
+      "tag": "0012_marketplace",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798364767467,
+      "tag": "0013_finance",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798388528740,
+      "tag": "0014_rooms",
+      "breakpoints": true
     }
   ]
 }

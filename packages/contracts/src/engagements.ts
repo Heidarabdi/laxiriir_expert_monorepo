@@ -26,6 +26,8 @@ export const savedExpertParamsSchema = z.object({
 export const notificationTypeSchema = z.enum([
 	"booking_confirmed",
 	"booking_cancelled",
+	"finance",
+	"consultation",
 	"booking_rescheduled",
 	"account",
 ]);

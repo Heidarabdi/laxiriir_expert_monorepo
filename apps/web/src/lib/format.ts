@@ -21,7 +21,8 @@ export function formatTimeRange(start: string, end: string) {
 export function formatPrice(cents: number) {
 	return new Intl.NumberFormat(undefined, {
 		currency: "USD",
-		maximumFractionDigits: 0,
+		minimumFractionDigits: 0,
+		maximumFractionDigits: 2,
 		style: "currency",
 	}).format(cents / 100);
 }
@@ -30,9 +31,9 @@ export function messageFrom(error: unknown, fallback: string) {
 	return error instanceof Error && error.message ? error.message : fallback;
 }
 
-export function canChangeBooking(startsAt: string, status: string) {
+export function canChangeBooking(startsAt: string, status: string, hours = 24) {
 	return (
 		status === "confirmed" &&
-		new Date(startsAt).getTime() - Date.now() >= 24 * 60 * 60 * 1000
+		new Date(startsAt).getTime() - Date.now() >= hours * 60 * 60 * 1000
 	);
 }

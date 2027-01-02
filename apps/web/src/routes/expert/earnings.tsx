@@ -5,8 +5,8 @@ import {
 	Clock3Icon,
 	ReceiptTextIcon,
 } from "lucide-react";
-
 import { ActivityBarChart } from "@/components/dashboard-charts";
+import { Finance } from "@/components/marketplace/finance";
 import { PageShell } from "@/components/page-shell";
 import { ProtectedPage } from "@/components/protected-page";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -30,7 +30,8 @@ import {
 } from "@/components/ui/table";
 import { WorkspaceHeading } from "@/components/workspace-heading";
 import { useExpertBookings, useExpertProfile } from "@/hooks/use-consultations";
-import { formatDate } from "@/lib/format";
+import { dashboardDate } from "@/lib/dashboard-date";
+import { useText as useDashboardText, useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/expert/earnings")({
 	component: ExpertEarningsRoute,
@@ -48,12 +49,16 @@ function ExpertEarningsRoute() {
 }
 
 function ExpertEarnings() {
+	const locale = useLanguage();
+	const tr = useDashboardText();
 	const profileQuery = useExpertProfile();
 	const upcomingQuery = useExpertBookings("upcoming");
 	const pastQuery = useExpertBookings("past");
 	const rate = profileQuery.data?.expert.hourlyRateCents ?? 0;
 	const upcoming = upcomingQuery.data?.bookings ?? [];
 	const history = pastQuery.data?.bookings ?? [];
+	const gross = (rows: typeof history) =>
+		rows.reduce((sum, b) => sum + (b.terms?.service.priceCents ?? rate), 0);
 	const completed = history.filter((booking) => booking.status === "confirmed");
 	const cancelled = history.filter((booking) => booking.status === "cancelled");
 	const error = profileQuery.error ?? upcomingQuery.error ?? pastQuery.error;
@@ -62,7 +67,7 @@ function ExpertEarnings() {
 	const money = (cents: number) =>
 		new Intl.NumberFormat(undefined, {
 			currency: "USD",
-			maximumFractionDigits: 0,
+			maximumFractionDigits: 2,
 			style: "currency",
 		}).format(cents / 100);
 	const monthly = Array.from({ length: 6 }, (_, index) => {
@@ -75,48 +80,44 @@ function ExpertEarnings() {
 				sessionDate.getMonth() === date.getMonth() &&
 				sessionDate.getFullYear() === date.getFullYear()
 			);
-		}).length;
+		});
 		return {
-			label: date.toLocaleDateString(undefined, { month: "short" }),
-			primary: (sessions * rate) / 100,
+			label: dashboardDate(date, locale, { month: "short" }),
+			primary: gross(sessions) / 100,
 		};
 	});
 	const stats = [
 		{
 			icon: CircleDollarSignIcon,
-			label: "Completed value",
-			value: money(completed.length * rate),
+			label: tr("Completed value"),
+			value: money(gross(completed)),
 		},
 		{
 			icon: Clock3Icon,
-			label: "Upcoming value",
-			value: money(upcoming.length * rate),
+			label: tr("Upcoming value"),
+			value: money(gross(upcoming)),
 		},
 		{
 			icon: ReceiptTextIcon,
-			label: "Completed sessions",
+			label: tr("Completed sessions"),
 			value: completed.length,
 		},
-		{ icon: BanknoteIcon, label: "Session rate", value: money(rate) },
+		{ icon: BanknoteIcon, label: tr("Session rate"), value: money(rate) },
 	];
 
 	return (
 		<div className="flex flex-col gap-6">
 			<WorkspaceHeading
-				description="Track the listed value of completed and upcoming consultations from booking records."
-				eyebrow="Business"
-				title="Earnings"
+				description={tr(
+					"Track the listed value of completed and upcoming consultations from booking records.",
+				)}
+				eyebrow={tr("Business")}
+				title={tr("Earnings")}
 			/>
-			<Alert>
-				<AlertTitle>Payment settlement is not connected yet</AlertTitle>
-				<AlertDescription>
-					These figures use your profile rate and consultation history. They are
-					marketplace value, not a payout balance.
-				</AlertDescription>
-			</Alert>
+			<Finance audience="expert" />
 			{error ? (
 				<Alert variant="destructive">
-					<AlertTitle>Unable to load earnings</AlertTitle>
+					<AlertTitle>{tr("Unable to load earnings")}</AlertTitle>
 					<AlertDescription>{error.message}</AlertDescription>
 				</Alert>
 			) : null}
@@ -128,7 +129,7 @@ function ExpertEarnings() {
 							<CardTitle className="text-3xl tabular-nums">
 								{loading ? <Skeleton className="h-9 w-16" /> : value}
 							</CardTitle>
-							<CardAction className="rounded-lg bg-accent p-3 text-accent-foreground">
+							<CardAction className="bg-accent text-accent-foreground rounded-lg p-3">
 								<Icon />
 							</CardAction>
 						</CardHeader>
@@ -138,39 +139,39 @@ function ExpertEarnings() {
 			<div className="grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(22rem,1fr)]">
 				<Card>
 					<CardHeader>
-						<CardTitle>Completed value trend</CardTitle>
+						<CardTitle>{tr("Completed value trend")}</CardTitle>
 						<CardDescription>
-							Listed consultation value over the last six months.
+							{tr("Listed consultation value over the last six months.")}
 						</CardDescription>
 					</CardHeader>
 					<CardContent>
-						<ActivityBarChart data={monthly} primaryLabel="USD value" />
+						<ActivityBarChart data={monthly} primaryLabel={tr("USD value")} />
 					</CardContent>
 				</Card>
 				<Card>
 					<CardHeader>
-						<CardTitle>Outcome summary</CardTitle>
+						<CardTitle>{tr("Outcome summary")}</CardTitle>
 						<CardDescription>
-							How consultation history affects listed earnings.
+							{tr("How consultation history affects listed earnings.")}
 						</CardDescription>
 					</CardHeader>
 					<CardContent className="grid grid-cols-2 gap-4">
-						<div className="rounded-xl bg-muted p-4">
-							<p className="text-muted-foreground text-xs">Completed</p>
-							<p className="mt-1 font-semibold text-2xl">{completed.length}</p>
+						<div className="bg-muted rounded-xl p-4">
+							<p className="text-muted-foreground text-xs">{tr("Completed")}</p>
+							<p className="mt-1 text-2xl font-semibold">{completed.length}</p>
 						</div>
-						<div className="rounded-xl bg-muted p-4">
-							<p className="text-muted-foreground text-xs">Cancelled</p>
-							<p className="mt-1 font-semibold text-2xl">{cancelled.length}</p>
+						<div className="bg-muted rounded-xl p-4">
+							<p className="text-muted-foreground text-xs">{tr("Cancelled")}</p>
+							<p className="mt-1 text-2xl font-semibold">{cancelled.length}</p>
 						</div>
 					</CardContent>
 				</Card>
 			</div>
 			<Card>
 				<CardHeader>
-					<CardTitle>Consultation ledger</CardTitle>
+					<CardTitle>{tr("Consultation ledger")}</CardTitle>
 					<CardDescription>
-						Completed and cancelled sessions used in these figures.
+						{tr("Completed and cancelled sessions used in these figures.")}
 					</CardDescription>
 				</CardHeader>
 				<CardContent>
@@ -178,23 +179,27 @@ function ExpertEarnings() {
 						<Skeleton className="h-64" />
 					) : (
 						<div className="overflow-x-auto">
-							<Table>
+							<Table className="record-table">
 								<TableHeader>
 									<TableRow>
-										<TableHead>Client</TableHead>
-										<TableHead>Date</TableHead>
-										<TableHead>Status</TableHead>
-										<TableHead className="text-right">Listed value</TableHead>
+										<TableHead>{tr("Client")}</TableHead>
+										<TableHead>{tr("Date")}</TableHead>
+										<TableHead>{tr("Status")}</TableHead>
+										<TableHead className="text-right">
+											{tr("Listed value")}
+										</TableHead>
 									</TableRow>
 								</TableHeader>
 								<TableBody>
 									{history.map((booking) => (
 										<TableRow key={booking.id}>
-											<TableCell>
-												{booking.client.displayName ?? "Client"}
+											<TableCell mobileLabel={tr("Client")}>
+												{booking.client.displayName ?? tr("Client")}
 											</TableCell>
-											<TableCell>{formatDate(booking.startsAt)}</TableCell>
-											<TableCell>
+											<TableCell mobileLabel={tr("Date")}>
+												{dashboardDate(booking.startsAt, locale)}
+											</TableCell>
+											<TableCell mobileLabel={tr("Status")}>
 												<Badge
 													variant={
 														booking.status === "confirmed"
@@ -203,13 +208,16 @@ function ExpertEarnings() {
 													}
 												>
 													{booking.status === "confirmed"
-														? "Completed"
-														: "Cancelled"}
+														? tr("Completed")
+														: tr("Cancelled")}
 												</Badge>
 											</TableCell>
-											<TableCell className="text-right">
+											<TableCell
+												mobileLabel={tr("Listed value")}
+												className="text-right"
+											>
 												{booking.status === "confirmed"
-													? money(rate)
+													? money(booking.terms?.service.priceCents ?? rate)
 													: money(0)}
 											</TableCell>
 										</TableRow>
