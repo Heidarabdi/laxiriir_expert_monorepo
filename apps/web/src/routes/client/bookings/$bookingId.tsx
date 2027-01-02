@@ -47,7 +47,12 @@ import { Spinner } from "@/components/ui/spinner";
 import { WorkspaceHeading } from "@/components/workspace-heading";
 import { useCancelBooking, useClientBookings } from "@/hooks/use-consultations";
 import { dashboardDate } from "@/lib/dashboard-date";
-import { formatPrice, formatTimeRange, messageFrom } from "@/lib/format";
+import {
+	canChangeBooking,
+	formatPrice,
+	formatTimeRange,
+	messageFrom,
+} from "@/lib/format";
 import { useText as useDashboardText, useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/client/bookings/$bookingId")({
@@ -212,7 +217,14 @@ function BookingDetailPage() {
 									{tr("View expert profile")}
 								</Link>
 							</Button>
-							{booking.status === "confirmed" ? (
+							{canChangeBooking(
+								booking.startsAt,
+								booking.status,
+								booking.terms?.policy.cancellationHours,
+							) &&
+							(!booking.terms ||
+								(booking.reschedules ?? 0) <
+									booking.terms.policy.reschedules) ? (
 								<Button asChild variant="outline">
 									<Link to="/client/bookings">
 										<RefreshCwIcon data-icon="inline-start" />
@@ -220,7 +232,8 @@ function BookingDetailPage() {
 									</Link>
 								</Button>
 							) : null}
-							{booking.status === "confirmed" && !booking.terms ? (
+							{!booking.terms &&
+							canChangeBooking(booking.startsAt, booking.status) ? (
 								<AlertDialog>
 									<AlertDialogTrigger asChild>
 										<Button variant="destructive">

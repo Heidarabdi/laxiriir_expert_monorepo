@@ -1,6 +1,6 @@
 import type { PrimaryRole } from "@repo/contracts/auth";
 import { useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { Fragment, useEffect } from "react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Spinner } from "@/components/ui/spinner";
@@ -23,7 +23,7 @@ export function ProtectedPage({
 	const user = userQuery.data;
 
 	useEffect(() => {
-		if (userQuery.isPending) return;
+		if (userQuery.isPending || userQuery.isError) return;
 		if (!user) {
 			void navigate({ to: "/login" });
 			return;
@@ -42,11 +42,18 @@ export function ProtectedPage({
 		if (requireApprovedExpert && user.expertStatus !== "approved") {
 			void navigate({ to: "/expert/pending" });
 		}
-	}, [navigate, requireApprovedExpert, roles, user, userQuery.isPending]);
+	}, [
+		navigate,
+		requireApprovedExpert,
+		roles,
+		user,
+		userQuery.isPending,
+		userQuery.isError,
+	]);
 
 	if (userQuery.isPending) {
 		return (
-			<div className="flex min-h-svh items-center justify-center gap-2 text-muted-foreground">
+			<div className="text-muted-foreground flex min-h-svh items-center justify-center gap-2">
 				<Spinner />
 				Loading your workspace…
 			</div>
@@ -72,5 +79,5 @@ export function ProtectedPage({
 		return null;
 	}
 
-	return children;
+	return <Fragment key={user.userId}>{children}</Fragment>;
 }

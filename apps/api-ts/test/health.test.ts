@@ -19,7 +19,14 @@ it("limits public previews to browsing, even on the direct service URL", async (
 	]) {
 		expect((await server.inject({ method: "POST", url })).statusCode).toBe(403);
 	}
-	expect((await server.inject("/documentation/json")).statusCode).toBe(403);
+	for (const url of [
+		"/documentation/json",
+		"/api/v1/client/bookings",
+		"/api/v1/admin/users",
+		"/api/auth/get-session",
+	]) {
+		expect((await server.inject(url)).statusCode).toBe(403);
+	}
 });
 
 afterEach(async () => {

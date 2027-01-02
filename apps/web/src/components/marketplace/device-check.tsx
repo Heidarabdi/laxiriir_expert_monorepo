@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useText as useDashboardText } from "@/lib/language";
+import { deviceError } from "./device-error";
 
 export function DeviceCheck({
 	video,
@@ -12,6 +13,7 @@ export function DeviceCheck({
 	const tr = useDashboardText();
 	const [testing, start] = useState(false);
 	const [error, setError] = useState("");
+	const [ready, setReady] = useState(false);
 	const [level, setLevel] = useState(0);
 	const preview = useRef<HTMLVideoElement>(null);
 	useEffect(() => {
@@ -40,6 +42,7 @@ export function DeviceCheck({
 				audio = new AudioContext();
 				const analyser = audio.createAnalyser();
 				audio.createMediaStreamSource(stream).connect(analyser);
+				setReady(true);
 				const samples = new Uint8Array(analyser.fftSize);
 				timer = setInterval(() => {
 					analyser.getByteTimeDomainData(samples);
@@ -49,13 +52,9 @@ export function DeviceCheck({
 					);
 					setLevel(Math.min(100, peak * 3));
 				}, 120);
-			} catch {
+			} catch (error) {
 				if (!disposed) {
-					setError(
-						tr(
-							"Device access failed. Check browser permissions, or join with chat only.",
-						),
-					);
+					setError(tr(deviceError(error, video)));
 					start(false);
 				}
 			}
@@ -84,10 +83,14 @@ export function DeviceCheck({
 							<track kind="captions" />
 						</video>
 					)}
-					<label className="grid gap-1 text-sm">
-						{tr("Speak to test your microphone")}
-						<meter className="w-full" min={0} max={100} value={level} />
-					</label>
+					{ready ? (
+						<label className="grid gap-1 text-sm">
+							{tr("Speak to test your microphone")}
+							<meter className="w-full" min={0} max={100} value={level} />
+						</label>
+					) : (
+						<p role="status">{tr("Waiting for device access…")}</p>
+					)}
 				</>
 			)}
 			<Button
@@ -95,6 +98,7 @@ export function DeviceCheck({
 				variant="outline"
 				onClick={() => {
 					setError("");
+					setReady(false);
 					setLevel(0);
 					start(!testing);
 				}}

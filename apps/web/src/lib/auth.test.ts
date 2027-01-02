@@ -1,7 +1,12 @@
 import type { CurrentUserResponse } from "@repo/contracts/auth";
+import { QueryClient } from "@tanstack/react-query";
 import { describe, expect, it } from "vitest";
-
 import { getAuthRedirectPath, getRoleHomePath, userHasRole } from "./auth";
+import {
+	currentUserQueryKey,
+	forgetWorkspace,
+	replaceSession,
+} from "./session-cache";
 
 function user(
 	overrides: Partial<CurrentUserResponse> = {},
@@ -43,5 +48,45 @@ describe("web role routing", () => {
 	it("checks role access without trusting the route", () => {
 		expect(userHasRole(user(), ["client"])).toBe(true);
 		expect(userHasRole(user(), ["admin", "expert"])).toBe(false);
+	});
+});
+
+describe("workspace isolation", () => {
+	it("clears fresh account data on sign-out and identity changes", async () => {
+		const cache = new QueryClient({
+			defaultOptions: { queries: { staleTime: 30000 } },
+		});
+		await replaceSession(cache, user());
+		const inbox = ["workspace", "conversations"];
+		cache.setQueryData(inbox, ["test thread"]);
+		forgetWorkspace(cache, user());
+		expect(cache.getQueryData(inbox)).toBeDefined();
+		await replaceSession(cache, user({ userId: "other" }));
+		expect(cache.getQueryData(inbox)).toBeUndefined();
+		cache.setQueryData(["bookings"], ["test booking"]);
+		await replaceSession(cache, null);
+		expect(cache.getQueryData(currentUserQueryKey)).toBeNull();
+		expect(cache.getQueryData(["bookings"])).toBeUndefined();
+	});
+	it("drops admin data when a role changes and cancels obsolete reads", async () => {
+		const cache = new QueryClient();
+		await replaceSession(cache, user({ primaryRole: "admin" }));
+		cache.setQueryData(["auth", "admin-users"], ["private"]);
+		let finish!: () => void;
+		const pending = cache
+			.fetchQuery({
+				queryKey: ["inbox"],
+				queryFn: () =>
+					new Promise<string>((resolve) => {
+						finish = () => resolve("old account");
+					}),
+			})
+			.catch(() => null);
+		await replaceSession(cache, user());
+		finish();
+		await pending;
+		expect(cache.getQueryData(["inbox"])).toBeUndefined();
+		expect(cache.getQueryData(["auth", "admin-users"])).toBeUndefined();
+		cache.clear();
 	});
 });

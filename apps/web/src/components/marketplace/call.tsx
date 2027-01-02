@@ -2,6 +2,7 @@ import type { Communication, Frame, Side, Signal } from "@repo/contracts/room";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useText as useDashboardText } from "@/lib/language";
+import { deviceError } from "./device-error";
 import { request } from "./shared";
 
 async function description(
@@ -124,10 +125,8 @@ export function Call({
 			setStream(media);
 			mute(false);
 			hide(false);
-		} catch {
-			setMessage(
-				tr("Unable to access your devices. Allow permission or use the chat."),
-			);
+		} catch (error) {
+			setMessage(tr(deviceError(error, camera)));
 		} finally {
 			busy.current = false;
 		}

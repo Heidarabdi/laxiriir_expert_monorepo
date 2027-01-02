@@ -5,7 +5,6 @@ import type {
 	SignUpInput,
 } from "@repo/contracts/auth";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-
 import {
 	accountApi,
 	getCurrentUserOrNull,
@@ -13,8 +12,13 @@ import {
 	signOut,
 	signUp,
 } from "@/lib/api";
+import {
+	currentUserQueryKey,
+	forgetWorkspace,
+	replaceSession,
+} from "@/lib/session-cache";
 
-export const currentUserQueryKey = ["auth", "current-user"] as const;
+export { currentUserQueryKey };
 export const adminExpertsQueryKey = ["auth", "admin-experts"] as const;
 export const adminUsersQueryKey = ["auth", "admin-users"] as const;
 
@@ -57,8 +61,14 @@ export function useModerateExpert() {
 }
 
 export function useCurrentUser() {
+	const cache = useQueryClient();
 	return useQuery({
-		queryFn: getCurrentUserOrNull,
+		refetchOnWindowFocus: "always",
+		queryFn: async ({ signal }) => {
+			const next = await getCurrentUserOrNull();
+			if (!signal.aborted) forgetWorkspace(cache, next);
+			return next;
+		},
 		queryKey: currentUserQueryKey,
 		retry: false,
 	});
@@ -69,7 +79,7 @@ export function useUpdateCurrentUser() {
 	return useMutation({
 		mutationFn: (input: AccountProfileInput) =>
 			accountApi.updateCurrentUser(input),
-		onSuccess: (user) => queryClient.setQueryData(currentUserQueryKey, user),
+		onSuccess: (user) => replaceSession(queryClient, user),
 	});
 }
 
@@ -77,7 +87,7 @@ export function useSignIn() {
 	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: (input: SignInInput) => signIn(input),
-		onSuccess: (user) => queryClient.setQueryData(currentUserQueryKey, user),
+		onSuccess: (user) => replaceSession(queryClient, user),
 	});
 }
 
@@ -85,7 +95,7 @@ export function useSignUp() {
 	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: (input: SignUpInput) => signUp(input),
-		onSuccess: (user) => queryClient.setQueryData(currentUserQueryKey, user),
+		onSuccess: (user) => replaceSession(queryClient, user),
 	});
 }
 
@@ -93,6 +103,8 @@ export function useSignOut() {
 	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: signOut,
-		onSettled: () => queryClient.setQueryData(currentUserQueryKey, null),
+		onSuccess: () => replaceSession(queryClient, null),
+		onError: () =>
+			queryClient.invalidateQueries({ queryKey: currentUserQueryKey }),
 	});
 }
