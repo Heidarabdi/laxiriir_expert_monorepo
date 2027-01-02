@@ -6,9 +6,9 @@ This is the execution checklist for taking Laxiriir Expert from the completed
 Go-to-TypeScript migration to a production-ready product. Update a checkbox
 only after the implementation and its relevant tests pass.
 
-## Final MVP checks (#33)
+## Final MVP checks (planned #33, opened as [#34](https://github.com/Heidarabdi/laxiriir_expert_monorepo/pull/34))
 
-Follow the [finish plan](PRODUCT_DECISIONS.md#mvp-finish-plan). Freeze features after #33.
+Follow the [finish plan](PRODUCT_DECISIONS.md#mvp-finish-plan). Freeze features after this final PR.
 
 - [ ] Record the tested commit, preview URL and actual API target in the PR. Use synthetic accounts and the isolated dev database.
 - [ ] Verify registration, approval, booking, manual payment, chat, completion, private summaries, refunds and disputes. Check access as the client, assigned expert, admin and an unrelated user.

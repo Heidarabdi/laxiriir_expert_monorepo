@@ -60,6 +60,7 @@ import {
 } from "@/components/ui/sidebar";
 import { Spinner } from "@/components/ui/spinner";
 import { useCurrentUser, useSignOut } from "@/hooks/use-auth";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { LanguageSwitch, useText } from "@/lib/language";
 import { InboxBell, useDashboard } from "./marketplace/dashboard";
 
@@ -194,6 +195,7 @@ function isCurrentPath(pathname: string, target: string) {
 
 export function PageShell({ children }: { children: React.ReactNode }) {
 	const t = useText();
+	const isMobile = useIsMobile();
 	const { compact } = useDashboard();
 	const navigate = useNavigate();
 	const { setTheme, theme } = useTheme();
@@ -315,7 +317,7 @@ export function PageShell({ children }: { children: React.ReactNode }) {
 								<DropdownMenuContent
 									align="end"
 									className="min-w-64 rounded-lg"
-									side="right"
+									side={isMobile ? "top" : "right"}
 									sideOffset={4}
 								>
 									<DropdownMenuLabel className="font-normal">
