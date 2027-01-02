@@ -558,6 +558,11 @@ export const dashboardSomali: Record<string, string> = {
 	"Reminders appear while the dashboard is open. A saved language choice takes priority.":
 		"Xusuusintu waxay soo baxdaa marka boggu furan yahay. Luqadda la kaydiyey ayaa mudnaan leh.",
 	"Live updates": "Warar toos ah",
+	"Camera or microphone not found. Check your devices or use chat.":
+		"Kamarad ama makarafoon lama helin. Hubi qalabkaaga ama isticmaal wada sheekaysiga.",
+	"Microphone not found. Check your device or use chat.":
+		"Makarafoon lama helin. Hubi qalabkaaga ama isticmaal wada sheekaysiga.",
+	"Waiting for device access…": "Waxaan sugaynaa oggolaanshaha qalabka…",
 	"Device access failed. Check browser permissions, or join with chat only.":
 		"Qalabka lama helin. Hubi oggolaanshaha ama ku biir qoraal keliya.",
 	"Private device check · Nothing is shared during this test.":

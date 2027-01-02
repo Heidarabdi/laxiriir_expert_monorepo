@@ -1,3 +1,4 @@
+import { ChevronDown, Globe } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { somali } from "./somali";
 
@@ -36,26 +37,39 @@ export function useText() {
 export function LanguageSwitch() {
 	const language = useLanguage();
 	return (
-		<select
-			aria-label="Language / Luqadda"
-			className="bg-background h-10 max-w-28 cursor-pointer rounded-lg border px-2 text-sm font-medium"
-			value={language}
-			onChange={(e) => {
-				preference = e.target.value;
-				try {
-					localStorage.setItem(key, preference);
-				} catch {
-					/* Private browsing may disable persistence. */
-				}
-				window.dispatchEvent(new Event(key));
-			}}
-		>
-			<option value="en" lang="en">
-				English
-			</option>
-			<option value="so" lang="so">
-				Soomaali
-			</option>
-		</select>
+		<div className="text-foreground/85 hover:bg-muted focus-within:ring-ring relative inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-medium transition-colors focus-within:ring-2 sm:px-3">
+			<Globe aria-hidden="true" className="size-4" />
+			<span aria-hidden="true" className="hidden sm:inline">
+				{language === "so" ? "Soomaali" : "English"}
+			</span>
+			<span aria-hidden="true" className="text-xs uppercase sm:hidden">
+				{language}
+			</span>
+			<ChevronDown
+				aria-hidden="true"
+				className="text-muted-foreground hidden size-3.5 sm:block"
+			/>
+			<select
+				aria-label="Language / Luqadda"
+				className="absolute inset-0 size-full cursor-pointer opacity-0"
+				value={language}
+				onChange={(e) => {
+					preference = e.target.value;
+					try {
+						localStorage.setItem(key, preference);
+					} catch {
+						/* Private browsing may disable persistence. */
+					}
+					window.dispatchEvent(new Event(key));
+				}}
+			>
+				<option value="en" lang="en">
+					English
+				</option>
+				<option value="so" lang="so">
+					Soomaali
+				</option>
+			</select>
+		</div>
 	);
 }
