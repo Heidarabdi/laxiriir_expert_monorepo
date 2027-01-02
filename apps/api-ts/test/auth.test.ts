@@ -126,26 +126,34 @@ describe("authentication", () => {
 		});
 		expect(signIn.statusCode).toBe(200);
 
+		const headers = {
+			cookie: signIn.cookies.map((c) => `${c.name}=${c.value}`).join("; "),
+		};
 		const bookings = await application.server.inject({
-			headers: {
-				cookie: signIn.cookies
-					.map((cookie) => `${cookie.name}=${cookie.value}`)
-					.join("; "),
-			},
+			headers,
 			method: "GET",
 			url: "/api/v1/client/bookings",
 		});
 		expect(bookings.statusCode).toBe(200);
 		const currentUser = await application.server.inject({
-			headers: {
-				cookie: signIn.cookies
-					.map((cookie) => `${cookie.name}=${cookie.value}`)
-					.join("; "),
-			},
+			headers,
 			method: "GET",
 			url: "/api/v1/me",
 		});
 		expect(currentUser.json().emailVerified).toBe(true);
+		expect(bookings.headers["cache-control"]).toContain("no-store");
+
+		const logout = await application.server.inject({
+			method: "POST",
+			url: "/api/auth/sign-out",
+			headers,
+		});
+		expect(logout.statusCode).toBe(200);
+		for (const url of ["/api/v1/me", "/api/v1/client/bookings"]) {
+			expect(
+				(await application.server.inject({ url, headers })).statusCode,
+			).toBe(401);
+		}
 	});
 
 	it("auto-approves and provisions experts in development", async () => {

@@ -27,7 +27,11 @@ export function buildServer({
 		return503OnClosing: true,
 		trustProxy: config.TRUST_PROXY,
 	});
-	const requestErrors = new WeakMap<object, Error>();
+	server.addHook("onSend", async (request, reply, payload) => {
+		if (request.url.startsWith("/api/"))
+			reply.header("Cache-Control", "private, no-store");
+		return payload;
+	});
 	if (config.PUBLIC_PREVIEW) {
 		const publicRoutes = new Set([
 			"/health",
@@ -49,23 +53,18 @@ export function buildServer({
 		});
 	}
 
-	server.addHook("onError", async (request, _reply, error) => {
-		requestErrors.set(request, error);
-	});
 	server.addHook("onResponse", async (request, reply) => {
 		const responseTime = Math.round(reply.elapsedTime);
+		// Raw URLs and error messages can include reset tokens and account identifiers.
+		const route = request.routeOptions.url ?? "<unmatched>";
 		const context = {
 			method: request.method,
 			responseTime,
 			statusCode: reply.statusCode,
-			url: request.url,
+			url: route,
 		};
-		const message = `${request.method} ${request.url} → ${reply.statusCode} (${responseTime} ms)`;
-		const error = requestErrors.get(request);
-		if (error) {
-			request.log.error({ ...context, err: error }, message);
-			return;
-		}
+		const message = `${request.method} ${route} → ${reply.statusCode} (${responseTime} ms)`;
+
 		if (reply.statusCode >= 500) {
 			request.log.error(context, message);
 			return;

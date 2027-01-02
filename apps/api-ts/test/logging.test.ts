@@ -1,5 +1,5 @@
-import { PassThrough } from "node:stream";
 import { once } from "node:events";
+import { PassThrough } from "node:stream";
 import { describe, expect, it } from "vitest";
 
 import { createLoggerOptions } from "../src/logger.js";
@@ -38,9 +38,19 @@ describe("API logging", () => {
 			logger: { level: "info", stream },
 		});
 
+		server.get("/api/test/:id", async () => {
+			throw new Error("synthetic-secret");
+		});
 		const firstLog = once(stream, "data");
 		await server.inject({ method: "GET", url: "/api/v1/ping" });
 		await firstLog;
+		const failed = await server.inject(
+			"/api/test/private-id?token=private-token",
+		);
+		expect(failed.statusCode).toBe(500);
+		expect(failed.headers["cache-control"]).toContain("no-store");
+		expect(output).toContain("GET /api/test/:id");
+		expect(output).not.toMatch(/private-id|private-token|synthetic-secret/);
 		await server.close();
 
 		const records = output

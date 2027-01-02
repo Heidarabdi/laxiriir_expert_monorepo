@@ -34,16 +34,10 @@ const errorsPlugin: FastifyPluginAsync = async (fastify) => {
 		};
 	});
 
-	fastify.setErrorHandler<FastifyError>(async (error, request, reply) => {
+	fastify.setErrorHandler<FastifyError>(async (error, _request, reply) => {
 		const statusCode = error.validation
 			? 400
 			: Math.min(Math.max(error.statusCode ?? 500, 400), 599);
-
-		if (statusCode >= 500) {
-			request.log.error({ err: error }, "request failed");
-		} else {
-			request.log.warn({ err: error }, "request rejected");
-		}
 
 		reply.status(statusCode);
 		return {

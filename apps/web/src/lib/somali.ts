@@ -1,6 +1,8 @@
 import { dashboardSomali } from "./dashboard-so";
 export const somali: Record<string, string> = {
 	...dashboardSomali,
+	"Sign-out failed. Check your connection and try again.":
+		"Ka bixiddu way fashilantay. Hubi xiriirkaaga oo mar kale isku day.",
 	"A little perspective goes a long way.":
 		"Aragti cusub ayaa wax badan beddeli karta.",
 	"Good advice.": "Talo wanaagsan.",

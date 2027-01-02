@@ -6,6 +6,16 @@ This is the execution checklist for taking Laxiriir Expert from the completed
 Go-to-TypeScript migration to a production-ready product. Update a checkbox
 only after the implementation and its relevant tests pass.
 
+## Final MVP checks (#33)
+
+Follow the [finish plan](PRODUCT_DECISIONS.md#mvp-finish-plan). Freeze features after #33.
+
+- [ ] Record the tested commit, preview URL and actual API target in the PR. Use synthetic accounts and the isolated dev database.
+- [ ] Verify registration, approval, booking, manual payment, chat, completion, private summaries, refunds and disputes. Check access as the client, assigned expert, admin and an unrelated user.
+- [ ] Switch accounts in one browser on desktop and mobile. Check that sign-out invalidates the session and that prior bookings and messages stay hidden.
+- [ ] Test voice and video on two physical devices across different networks with TURN disabled. Record failed connections. Browser emulation alone cannot establish call readiness.
+- [ ] Confirm CI, a fresh high-severity audit and the read-only public preview checks pass. Record remaining blockers before requesting production approval.
+
 ## Current position
 
 - [x] Go API replaced by the Fastify TypeScript API.

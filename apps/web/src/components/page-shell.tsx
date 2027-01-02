@@ -25,6 +25,7 @@ import {
 	WaypointsIcon,
 } from "lucide-react";
 import { useTheme } from "next-themes";
+import { toast } from "sonner";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
 	DropdownMenu,
@@ -222,7 +223,12 @@ export function PageShell({ children }: { children: React.ReactNode }) {
 	const settingsPath = user ? `/${user.primaryRole}/settings` : null;
 
 	async function handleSignOut() {
-		await signOutMutation.mutateAsync();
+		try {
+			await signOutMutation.mutateAsync();
+		} catch {
+			toast.error(t("Sign-out failed. Check your connection and try again."));
+			return;
+		}
 		await navigate({ to: "/" });
 	}
 
